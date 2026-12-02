@@ -117,8 +117,8 @@ export function ForecastAssumptions({ assumptions: a, cushion }: { assumptions: 
         note={a.paycheques ? "From your pay schedule, moved back off weekends." : "Set a pay schedule and Tally can project the whole picture."}
       />
       <Row
-        title={`${a.bills} bill${a.bills === 1 ? "" : "s"} from Subscriptions`}
-        note={a.lumpy.length ? `${a.lumpy.join(", ")} counted whole on the day it lands, not spread.` : "A missing bill is added in Subscriptions."}
+        title={`${a.bills} bill${a.bills === 1 ? "" : "s"} from Bills`}
+        note={a.lumpy.length ? `${a.lumpy.join(", ")} counted whole on the day it lands, not spread.` : "A missing bill is added in Bills."}
       />
       {a.cardsExcluded.map((label) => (
         <Row key={label} title={`${label}: not counted`} note="No statement and no due day set." />

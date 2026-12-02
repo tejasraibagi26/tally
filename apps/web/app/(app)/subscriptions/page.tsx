@@ -70,7 +70,7 @@ export default async function SubscriptionsPage() {
   return (
     <div className="ui-page flex flex-col gap-6">
       <PageHeader
-        title="Subscriptions & recurring"
+        title="Bills"
         meta={[streams.length > 0 && `${activeCount} subscription${activeCount === 1 ? "" : "s"}`, dueThisWeek > 0 && `${dueThisWeek} due in the next 7 days`]}
         actions={<AddBillForm accounts={accounts} categories={expenseCategories} />}
       />

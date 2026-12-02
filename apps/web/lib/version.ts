@@ -733,8 +733,11 @@
  * 2.29.1: the recap and alert emails drop the Pop outlines and hard
  * shadows for the calm look the mobile app uses: 1px hairline cards, 12px
  * corners, #F6F4F0 canvas, sentence-case labels, marigold kept to badges.
+ *
+ * 2.29.2: the Subscriptions page is renamed Bills (title, side nav, Forecast
+ * copy); the route and the subscription labels elsewhere stay.
  */
-export const APP_VERSION = "2.29.1";
+export const APP_VERSION = "2.29.2";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

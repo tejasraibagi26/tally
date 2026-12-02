@@ -82,7 +82,7 @@ export default function MoreScreen() {
         <View className={ios ? "rounded-card border border-border overflow-hidden" : "rounded-card bg-surface-2 border border-border overflow-hidden"} style={card}>
           <Row icon={<TrendingDown size={19} color={colors["text-2"]} strokeWidth={1.75} />} label="Forecast" onPress={() => go("/forecast" as Href)} colors={colors} />
           <View style={soft}>
-            <Row icon={<Repeat size={19} color={colors["text-2"]} strokeWidth={1.75} />} label="Subscriptions" onPress={() => go("/subscriptions")} colors={colors} />
+            <Row icon={<Repeat size={19} color={colors["text-2"]} strokeWidth={1.75} />} label="Bills" onPress={() => go("/subscriptions")} colors={colors} />
           </View>
           <View style={soft}>
             <Row icon={<Tag size={19} color={colors["text-2"]} strokeWidth={1.75} />} label="Tags" onPress={() => go("/tags" as Href)} colors={colors} />

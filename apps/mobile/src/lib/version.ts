@@ -610,8 +610,11 @@ import Constants from "expo-constants";
  *
  * 2.25.0: re-tapping the focused tab scrolls its screen to the top
  * (useScrollToTop on Overview, Transactions, Budgets, Accounts).
+ *
+ * 2.25.1: the Subscriptions screen is renamed Bills (header, More row, Forecast
+ * copy); the route and the subscription labels elsewhere stay.
  */
-export const APP_VERSION = "2.25.0";
+export const APP_VERSION = "2.25.1";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

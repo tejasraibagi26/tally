@@ -15,6 +15,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.29.2",
+    date: "2026-12-02",
+    changes: [
+      { kind: "improved", text: "Subscriptions is now called Bills." },
+    ],
+  },
+  {
     version: "2.29.1",
     date: "2026-11-16",
     changes: [

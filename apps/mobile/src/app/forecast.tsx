@@ -187,7 +187,7 @@ export default function ForecastScreen() {
           )}
           {f.events.length === 0 && (
             <Text className="font-ui text-text-2 py-5 text-center" style={{ fontSize: rf(13) }}>
-              Nothing scheduled in this window. Bills come from Subscriptions.
+              Nothing scheduled in this window. Bills come from the Bills page.
             </Text>
           )}
         </Card>

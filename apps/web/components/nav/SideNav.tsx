@@ -75,7 +75,7 @@ function navGroups(counts: NavCounts): NavGroup[] {
       items: [
         { href: "/transactions", label: "Transactions", icon: ArrowLeftRight, meta: String(counts.transactions) },
         { href: "/budgets", label: "Budgets", icon: ChartPie },
-        { href: "/subscriptions", label: "Subscriptions", icon: Repeat },
+        { href: "/subscriptions", label: "Bills", icon: Repeat },
         { href: "/tags", label: "Tags", icon: Tag },
         { href: "/rules", label: "Rules", icon: ListFilter },
       ],

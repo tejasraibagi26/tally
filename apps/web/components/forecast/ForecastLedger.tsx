@@ -142,7 +142,7 @@ export function ForecastLedger({
       )}
       {events.length === 0 && (
         <p className="m-0 py-6 text-center text-[13.5px] text-text-2">
-          Nothing scheduled in this window. Bills come from Subscriptions and pay dates from your income schedule.
+          Nothing scheduled in this window. Bills come from the Bills page and pay dates from your income schedule.
         </p>
       )}
     </div>
