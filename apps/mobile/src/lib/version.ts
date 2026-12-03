@@ -613,8 +613,15 @@ import Constants from "expo-constants";
  *
  * 2.25.1: the Subscriptions screen is renamed Bills (header, More row, Forecast
  * copy); the route and the subscription labels elsewhere stay.
+ *
+ * 2.26.0: Android's floating tab bar becomes a morphing pill (spec:
+ * Android fluid nav, option A): the active tab is a labelled pill that
+ * springs to its label's width, the rest are icons; it tucks into a
+ * narrower icon-only pill while a tab scrolls down (lib/tabBarScroll) and
+ * expands on scroll up or 1.2 s after scrolling stops; a 10 ms Vibration
+ * tick on tab change. Never compacts with TalkBack on or font scale 1.3+.
  */
-export const APP_VERSION = "2.25.1";
+export const APP_VERSION = "2.26.0";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

@@ -42,6 +42,7 @@ import { greetingFor, leftToSpendLine } from "@tally/core/popView";
 import { featuredReviewYear } from "@tally/core/yearReview";
 import { formatCents } from "@tally/core/money";
 import { todayISO } from "@/lib/today";
+import { useTabBarScroll } from "@/lib/tabBarScroll";
 
 // MOBILE_DESIGN.md §5.2 -- hero net worth (unboxed, direct on canvas), what
 // needs a tap (banks, review backlog), "This month", Investments / Credit
@@ -51,6 +52,7 @@ export default function OverviewScreen() {
   // Tapping the already-focused tab scrolls back to the top.
   const scrollRef = useRef<ScrollView>(null);
   useScrollToTop(scrollRef);
+  const tabBarScroll = useTabBarScroll();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const tabBarClearance = useTabBarBottomClearance();
@@ -134,6 +136,7 @@ export default function OverviewScreen() {
       <ScreenGlow />
       <ScrollView
         ref={scrollRef}
+        {...tabBarScroll}
         className="flex-1"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 28 + tabBarClearance }}

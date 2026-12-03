@@ -16,6 +16,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.26.0",
+    date: "2026-12-03",
+    changes: [
+      { kind: "improved", text: "Android: a smoother tab bar. The tab you're on shows its name, the bar tucks in while you scroll and comes back when you stop, and switching tabs gives a light tap." },
+    ],
+  },
+  {
     version: "2.25.1",
     date: "2026-12-02",
     changes: [

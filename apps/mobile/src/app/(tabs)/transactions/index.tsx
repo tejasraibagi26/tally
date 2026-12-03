@@ -25,6 +25,7 @@ import { useTabBarBottomClearance } from "@/lib/useTabBarBottomClearance";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { EmptyPeriodIllustration } from "@/components/transactions/EmptyPeriodIllustration";
 import { BusyIcon } from "@/components/ui/BusyIcon";
+import { useTabBarScroll } from "@/lib/tabBarScroll";
 
 function currentMonthLabel(): string {
   return new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" });
@@ -157,6 +158,7 @@ export default function TransactionsScreen() {
   // Tapping the already-focused tab scrolls back to the top.
   const scrollRef = useRef<FlatList<(typeof groups)[number]>>(null);
   useScrollToTop(scrollRef);
+  const tabBarScroll = useTabBarScroll();
   // Headline: spend for the period/filters on screen, from the API's summary
   // (absent on a server older than this build -- the figure just hides).
   const firstPage = data?.pages[0];
@@ -181,6 +183,7 @@ export default function TransactionsScreen() {
           row list below it so both line up exactly like Overview/Accounts/Budgets. */}
       <FlatList
         ref={scrollRef}
+        {...tabBarScroll}
         data={groups}
         keyExtractor={(g) => g.date}
         // One continuous table: each day is a slice of the same card, so only the

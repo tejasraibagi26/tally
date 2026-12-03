@@ -23,6 +23,7 @@ import { GoalBudgetLine } from "@/components/overview/GoalCard";
 import { useGoal } from "@/lib/queries/goals";
 import { useAccountProfile } from "@/lib/queries/account";
 import { RunwayRow } from "@/components/goalview/RunwayRow";
+import { useTabBarScroll } from "@/lib/tabBarScroll";
 
 function shiftMonth(month: string, delta: number): string {
   const d = new Date(month + "T00:00:00Z");
@@ -48,6 +49,7 @@ export default function BudgetsScreen() {
   // Tapping the already-focused tab scrolls back to the top.
   const scrollRef = useRef<ScrollView>(null);
   useScrollToTop(scrollRef);
+  const tabBarScroll = useTabBarScroll();
   const insets = useSafeAreaInsets();
   const tabBarClearance = useTabBarBottomClearance();
   const colors = useThemeColors();
@@ -96,6 +98,7 @@ export default function BudgetsScreen() {
       <ScreenGlow />
       <ScrollView
         ref={scrollRef}
+        {...tabBarScroll}
         style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 28 + tabBarClearance }}

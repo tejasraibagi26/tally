@@ -23,6 +23,7 @@ import { useTabBarBottomClearance } from "@/lib/useTabBarBottomClearance";
 import { hairline } from "@/theme/colors";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
+import { useTabBarScroll } from "@/lib/tabBarScroll";
 
 // MOBILE_DESIGN.md §5.5 -- grouped by institution, each card as loud as its
 // connection's health (lib/connectionState.ts): summary first, an attention
@@ -35,6 +36,7 @@ export default function AccountsScreen() {
   // Tapping the already-focused tab scrolls back to the top.
   const scrollRef = useRef<ScrollView>(null);
   useScrollToTop(scrollRef);
+  const tabBarScroll = useTabBarScroll();
   const insets = useSafeAreaInsets();
   const tabBarClearance = useTabBarBottomClearance();
   const colors = useThemeColors();
@@ -137,6 +139,7 @@ export default function AccountsScreen() {
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} className="flex-1">
         <ScrollView
           ref={scrollRef}
+          {...tabBarScroll}
           className="flex-1"
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 28 + tabBarClearance }}
