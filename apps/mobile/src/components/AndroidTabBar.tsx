@@ -16,8 +16,9 @@ import { setTabBarCompact, subscribeTabBarCompact } from "@/lib/tabBarScroll";
 export const ANDROID_TAB_BAR_HEIGHT = 64;
 export const ANDROID_TAB_BAR_GAP = 10; // above the gesture/nav-bar inset
 const COMPACT_HEIGHT = 56;
-const SIDE_MARGIN = 16;
-const COMPACT_SIDE_MARGIN = 56;
+// The bar hugs its tabs and sits centred, so tabs keep a small fixed gap
+// instead of spreading across the screen (v2.26.2).
+const ITEM_GAP = 4;
 const INNER_PAD = 6;
 const SPRING = { damping: 22, stiffness: 260, mass: 0.8 };
 const COMPACT_TIMING = { duration: 260, easing: Easing.bezier(0.2, 0.9, 0.3, 1) };
@@ -26,7 +27,7 @@ const COMPACT_TIMING = { duration: 260, easing: Easing.bezier(0.2, 0.9, 0.3, 1) 
 const ICON = 22;
 const ITEM_H = 52;
 const ITEM_H_COMPACT = 44;
-const IDLE_W = 52; // an inactive tab, expanded
+const IDLE_W = 48; // an inactive tab, expanded
 const IDLE_W_COMPACT = 48;
 const ACTIVE_W_COMPACT = 60; // the active tab's icon-only pill
 const PILL_PAD_L = 15;
@@ -182,8 +183,7 @@ export function AndroidTabBar({ state, descriptors, navigation }: BottomTabBarPr
 
   const barStyle = useAnimatedStyle(() => {
     const c = compact.value;
-    const margin = SIDE_MARGIN + (COMPACT_SIDE_MARGIN - SIDE_MARGIN) * c;
-    return { left: margin, right: margin, height: ANDROID_TAB_BAR_HEIGHT + (COMPACT_HEIGHT - ANDROID_TAB_BAR_HEIGHT) * c };
+    return { height: ANDROID_TAB_BAR_HEIGHT + (COMPACT_HEIGHT - ANDROID_TAB_BAR_HEIGHT) * c };
   });
 
   const focusedRoute = state.routes[state.index]!;
@@ -214,19 +214,18 @@ export function AndroidTabBar({ state, descriptors, navigation }: BottomTabBarPr
           <Rect x={0} y={0} width="100%" height={scrimHeight} fill="url(#tabBarScrim)" />
         </Svg>
       </View>
+      <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom: insets.bottom + ANDROID_TAB_BAR_GAP, alignItems: "center" }}>
       <Animated.View
         accessibilityRole="tablist"
         style={[
           {
-            position: "absolute",
-            bottom: insets.bottom + ANDROID_TAB_BAR_GAP,
             borderRadius: ANDROID_TAB_BAR_HEIGHT / 2,
             backgroundColor: colors.raised,
             borderWidth: dark ? 1 : 0,
             borderColor: withAlpha(colors["border-strong"], 0.55),
             flexDirection: "row",
             alignItems: "center",
-            justifyContent: "space-between",
+            gap: ITEM_GAP,
             paddingHorizontal: INNER_PAD,
             elevation: 12,
             shadowColor: "#000000",
@@ -281,6 +280,7 @@ export function AndroidTabBar({ state, descriptors, navigation }: BottomTabBarPr
           );
         })}
       </Animated.View>
+      </View>
     </>
   );
 }

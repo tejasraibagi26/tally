@@ -625,8 +625,11 @@ import Constants from "expo-constants";
  * colour ran withAlpha (hex only) over dark's rgba pill, handing
  * interpolateColor rgba(NaN...) on the UI thread. The compact signal is now
  * plain JS listeners; the bar owns its own shared value.
+ *
+ * 2.26.2: the Android bar hugs its tabs (4 px apart, 48 px idle tabs) and
+ * sits centred, instead of stretching edge to edge with wide gaps.
  */
-export const APP_VERSION = "2.26.1";
+export const APP_VERSION = "2.26.2";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build
