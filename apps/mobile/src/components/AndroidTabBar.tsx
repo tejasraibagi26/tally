@@ -2,13 +2,13 @@ import { useEffect, useState, type ComponentProps } from "react";
 import { Keyboard, Pressable, Text, Vibration, View, type LayoutChangeEvent } from "react-native";
 import type { Tabs } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { Easing, interpolateColor, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { useColorScheme } from "nativewind";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { POP_FONTS } from "@/theme/pop";
 import { withAlpha } from "@/theme/colors";
-import { setTabBarCompact, tabBarCompact } from "@/lib/tabBarScroll";
+import { setTabBarCompact, subscribeTabBarCompact } from "@/lib/tabBarScroll";
 
 // Geometry shared with useTabBarBottomClearance (lib/), which pads tab
 // screens so their last row clears this floating bar. The expanded size is
@@ -20,6 +20,7 @@ const SIDE_MARGIN = 16;
 const COMPACT_SIDE_MARGIN = 56;
 const INNER_PAD = 6;
 const SPRING = { damping: 22, stiffness: 260, mass: 0.8 };
+const COMPACT_TIMING = { duration: 260, easing: Easing.bezier(0.2, 0.9, 0.3, 1) };
 
 // Item geometry (spec: Android fluid nav, option A).
 const ICON = 22;
@@ -46,7 +47,9 @@ function TabItem({
   label,
   labelWidth,
   focused,
+  compact,
   pillColor,
+  pillClear,
   icon,
   onPress,
   onLongPress,
@@ -55,7 +58,11 @@ function TabItem({
   label: string;
   labelWidth: number;
   focused: boolean;
+  compact: SharedValue<number>;
   pillColor: string;
+  // pillColor at zero alpha, built from the hex token: withAlpha only parses
+  // hex, and dark's pill is already rgba (v2.26.0 crashed on open in dark).
+  pillClear: string;
   icon: (color: string) => React.ReactNode;
   onPress: () => void;
   onLongPress: () => void;
@@ -77,10 +84,9 @@ function TabItem({
 
   // Until the label is measured, size the pill as if it had none.
   const activeW = labelWidth > 0 ? PILL_PAD_L + ICON + LABEL_GAP + labelWidth + PILL_PAD_R : IDLE_W;
-  const clear = withAlpha(pillColor, 0);
 
   const itemStyle = useAnimatedStyle(() => {
-    const c = tabBarCompact.value;
+    const c = compact.value;
     const a = active.value;
     const expandedW = IDLE_W + (activeW - IDLE_W) * a;
     const compactW = IDLE_W_COMPACT + (ACTIVE_W_COMPACT - IDLE_W_COMPACT) * a;
@@ -92,11 +98,11 @@ function TabItem({
       width: w,
       height: ITEM_H + (ITEM_H_COMPACT - ITEM_H) * c,
       paddingLeft: Math.max(0, padLeft),
-      backgroundColor: interpolateColor(a, [0, 1], [clear, pillColor]),
+      backgroundColor: interpolateColor(a, [0, 1], [pillClear, pillColor]),
     };
   });
   const iconStyle = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
-  const labelStyle = useAnimatedStyle(() => ({ opacity: labelOn.value * (1 - tabBarCompact.value) }));
+  const labelStyle = useAnimatedStyle(() => ({ opacity: labelOn.value * (1 - compact.value) }));
   const color = focused ? colors.brand : colors["text-2"];
 
   // Plain style objects only on the Pressable: NativeWind's interop wrapper
@@ -148,6 +154,17 @@ export function AndroidTabBar({ state, descriptors, navigation }: BottomTabBarPr
   const [keyboardUp, setKeyboardUp] = useState(false);
   const [labelWidths, setLabelWidths] = useState<Record<string, number>>({});
   const pillColor = dark ? withAlpha(colors.brand, 0.22) : colors["brand-subtle"];
+  const pillClear = withAlpha(dark ? colors.brand : colors["brand-subtle"], 0);
+  const compact = useSharedValue(0);
+
+  useEffect(
+    () =>
+      subscribeTabBarCompact((c) => {
+        compact.value = withTiming(c ? 1 : 0, COMPACT_TIMING);
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
   useEffect(() => {
     const show = Keyboard.addListener("keyboardDidShow", () => setKeyboardUp(true));
@@ -164,7 +181,7 @@ export function AndroidTabBar({ state, descriptors, navigation }: BottomTabBarPr
   }, [state.index]);
 
   const barStyle = useAnimatedStyle(() => {
-    const c = tabBarCompact.value;
+    const c = compact.value;
     const margin = SIDE_MARGIN + (COMPACT_SIDE_MARGIN - SIDE_MARGIN) * c;
     return { left: margin, right: margin, height: ANDROID_TAB_BAR_HEIGHT + (COMPACT_HEIGHT - ANDROID_TAB_BAR_HEIGHT) * c };
   });
@@ -246,7 +263,9 @@ export function AndroidTabBar({ state, descriptors, navigation }: BottomTabBarPr
               label={labelOf(route.key)}
               labelWidth={labelWidths[route.key] ?? 0}
               focused={focused}
+              compact={compact}
               pillColor={pillColor}
+              pillClear={pillClear}
               accessibilityLabel={options.tabBarAccessibilityLabel}
               icon={(color) => options.tabBarIcon?.({ focused, color, size: ICON })}
               onPress={() => {

@@ -620,8 +620,13 @@ import Constants from "expo-constants";
  * narrower icon-only pill while a tab scrolls down (lib/tabBarScroll) and
  * expands on scroll up or 1.2 s after scrolling stops; a 10 ms Vibration
  * tick on tab change. Never compacts with TalkBack on or font scale 1.3+.
+ *
+ * 2.26.1: fixes 2.26.0 closing on open in dark mode -- the pill's clear
+ * colour ran withAlpha (hex only) over dark's rgba pill, handing
+ * interpolateColor rgba(NaN...) on the UI thread. The compact signal is now
+ * plain JS listeners; the bar owns its own shared value.
  */
-export const APP_VERSION = "2.26.0";
+export const APP_VERSION = "2.26.1";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

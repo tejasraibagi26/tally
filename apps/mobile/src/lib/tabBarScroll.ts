@@ -1,25 +1,33 @@
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Platform, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
-import { Easing, makeMutable, withTiming } from "react-native-reanimated";
 
 /**
  * Android's floating tab bar (components/AndroidTabBar.tsx) tucks into a
  * compact, icon-only pill while a tab screen scrolls down and expands again
  * on any scroll up, at the top, or a moment after scrolling stops (mobile
- * v2.26.0, spec: Android fluid nav, option A). 0 = expanded, 1 = compact.
- * One module-level value: only the focused tab scrolls at a time, and the
- * bar resets it on every tab change.
+ * v2.26.0, spec: Android fluid nav, option A). Plain JS listeners, not a
+ * module-level shared value: the bar owns its own useSharedValue and
+ * animates it, so nothing Reanimated runs at import time. Only the focused
+ * tab scrolls at a time, and the bar resets this on every tab change.
  */
-export const tabBarCompact = makeMutable(0);
-
 const COMPACT_AFTER_Y = 40; // px scrolled before the bar may tuck in
 const DIRECTION_SLOP = 6; // px between events that count as a direction
 const RESET_AFTER_MS = 1200; // expand again this long after the last scroll event
-const TIMING = { duration: 260, easing: Easing.bezier(0.2, 0.9, 0.3, 1) };
+
+let compactNow = false;
+const listeners = new Set<(compact: boolean) => void>();
 
 export function setTabBarCompact(compact: boolean) {
-  const target = compact ? 1 : 0;
-  if (tabBarCompact.value !== target) tabBarCompact.value = withTiming(target, TIMING);
+  if (compact === compactNow) return;
+  compactNow = compact;
+  listeners.forEach((l) => l(compact));
+}
+
+export function subscribeTabBarCompact(listener: (compact: boolean) => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
 type ScrollProps = { onScroll?: (e: NativeSyntheticEvent<NativeScrollEvent>) => void; scrollEventThrottle?: number };

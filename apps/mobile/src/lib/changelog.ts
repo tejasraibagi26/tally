@@ -16,6 +16,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.26.1",
+    date: "2026-12-03",
+    changes: [
+      { kind: "fixed", text: "Android: the app no longer closes on open in dark mode." },
+    ],
+  },
+  {
     version: "2.26.0",
     date: "2026-12-03",
     changes: [
