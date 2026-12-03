@@ -628,8 +628,12 @@ import Constants from "expo-constants";
  *
  * 2.26.2: the Android bar hugs its tabs (4 px apart, 48 px idle tabs) and
  * sits centred, instead of stretching edge to edge with wide gaps.
+ *
+ * 2.26.3: back to the full-width bar (16 px margins, 56 compact); idle tabs
+ * stay 52 px (48 compact), 4 px apart, and the active pill takes all the
+ * width left over, with its icon and label centred.
  */
-export const APP_VERSION = "2.26.2";
+export const APP_VERSION = "2.26.3";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

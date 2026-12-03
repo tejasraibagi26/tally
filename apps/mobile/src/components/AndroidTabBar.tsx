@@ -1,5 +1,5 @@
 import { useEffect, useState, type ComponentProps } from "react";
-import { Keyboard, Pressable, Text, Vibration, View, type LayoutChangeEvent } from "react-native";
+import { Keyboard, Pressable, Text, Vibration, View, useWindowDimensions, type LayoutChangeEvent } from "react-native";
 import type { Tabs } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { Easing, interpolateColor, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
@@ -16,8 +16,10 @@ import { setTabBarCompact, subscribeTabBarCompact } from "@/lib/tabBarScroll";
 export const ANDROID_TAB_BAR_HEIGHT = 64;
 export const ANDROID_TAB_BAR_GAP = 10; // above the gesture/nav-bar inset
 const COMPACT_HEIGHT = 56;
-// The bar hugs its tabs and sits centred, so tabs keep a small fixed gap
-// instead of spreading across the screen (v2.26.2).
+const SIDE_MARGIN = 16;
+const COMPACT_SIDE_MARGIN = 56;
+// Tabs sit a fixed 4 px apart and the active pill takes all the width left
+// over, so the bar stays full width without wide gaps between icons (v2.26.3).
 const ITEM_GAP = 4;
 const INNER_PAD = 6;
 const SPRING = { damping: 22, stiffness: 260, mass: 0.8 };
@@ -27,11 +29,8 @@ const COMPACT_TIMING = { duration: 260, easing: Easing.bezier(0.2, 0.9, 0.3, 1) 
 const ICON = 22;
 const ITEM_H = 52;
 const ITEM_H_COMPACT = 44;
-const IDLE_W = 48; // an inactive tab, expanded
+const IDLE_W = 52; // an inactive tab, expanded
 const IDLE_W_COMPACT = 48;
-const ACTIVE_W_COMPACT = 60; // the active tab's icon-only pill
-const PILL_PAD_L = 15;
-const PILL_PAD_R = 16;
 const LABEL_GAP = 8;
 const LABEL_SIZE = 14;
 const HAPTIC_MS = 10;
@@ -47,6 +46,8 @@ const HIDE_ON_NESTED = new Set(["[id]"]);
 function TabItem({
   label,
   labelWidth,
+  activeW,
+  activeWCompact,
   focused,
   compact,
   pillColor,
@@ -58,6 +59,10 @@ function TabItem({
 }: {
   label: string;
   labelWidth: number;
+  // The active pill's width, expanded and compact: whatever the bar has
+  // left after the idle tabs and gaps.
+  activeW: number;
+  activeWCompact: number;
   focused: boolean;
   compact: SharedValue<number>;
   pillColor: string;
@@ -83,18 +88,19 @@ function TabItem({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focused]);
 
-  // Until the label is measured, size the pill as if it had none.
-  const activeW = labelWidth > 0 ? PILL_PAD_L + ICON + LABEL_GAP + labelWidth + PILL_PAD_R : IDLE_W;
+  // Icon + label, centred together in the wide pill.
+  const contentW = labelWidth > 0 ? ICON + LABEL_GAP + labelWidth : ICON;
 
   const itemStyle = useAnimatedStyle(() => {
     const c = compact.value;
     const a = active.value;
     const expandedW = IDLE_W + (activeW - IDLE_W) * a;
-    const compactW = IDLE_W_COMPACT + (ACTIVE_W_COMPACT - IDLE_W_COMPACT) * a;
+    const compactW = IDLE_W_COMPACT + (activeWCompact - IDLE_W_COMPACT) * a;
     const w = expandedW + (compactW - expandedW) * c;
     const centered = (w - ICON) / 2;
-    // Icon sits at the pill's left padding while labelled, centred otherwise.
-    const padLeft = (centered + (PILL_PAD_L - centered) * a) * (1 - c) + centered * c;
+    // Icon and label centred as a pair while labelled, the icon alone otherwise.
+    const labelled = (w - contentW) / 2;
+    const padLeft = (centered + (labelled - centered) * a) * (1 - c) + centered * c;
     return {
       width: w,
       height: ITEM_H + (ITEM_H_COMPACT - ITEM_H) * c,
@@ -157,6 +163,11 @@ export function AndroidTabBar({ state, descriptors, navigation }: BottomTabBarPr
   const pillColor = dark ? withAlpha(colors.brand, 0.22) : colors["brand-subtle"];
   const pillClear = withAlpha(dark ? colors.brand : colors["brand-subtle"], 0);
   const compact = useSharedValue(0);
+  const { width: windowWidth } = useWindowDimensions();
+  const idleCount = state.routes.length - 1;
+  const gaps = ITEM_GAP * idleCount;
+  const activeW = windowWidth - 2 * (SIDE_MARGIN + INNER_PAD) - idleCount * IDLE_W - gaps;
+  const activeWCompact = windowWidth - 2 * (COMPACT_SIDE_MARGIN + INNER_PAD) - idleCount * IDLE_W_COMPACT - gaps;
 
   useEffect(
     () =>
@@ -183,7 +194,8 @@ export function AndroidTabBar({ state, descriptors, navigation }: BottomTabBarPr
 
   const barStyle = useAnimatedStyle(() => {
     const c = compact.value;
-    return { height: ANDROID_TAB_BAR_HEIGHT + (COMPACT_HEIGHT - ANDROID_TAB_BAR_HEIGHT) * c };
+    const margin = SIDE_MARGIN + (COMPACT_SIDE_MARGIN - SIDE_MARGIN) * c;
+    return { left: margin, right: margin, height: ANDROID_TAB_BAR_HEIGHT + (COMPACT_HEIGHT - ANDROID_TAB_BAR_HEIGHT) * c };
   });
 
   const focusedRoute = state.routes[state.index]!;
@@ -214,11 +226,12 @@ export function AndroidTabBar({ state, descriptors, navigation }: BottomTabBarPr
           <Rect x={0} y={0} width="100%" height={scrimHeight} fill="url(#tabBarScrim)" />
         </Svg>
       </View>
-      <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom: insets.bottom + ANDROID_TAB_BAR_GAP, alignItems: "center" }}>
       <Animated.View
         accessibilityRole="tablist"
         style={[
           {
+            position: "absolute",
+            bottom: insets.bottom + ANDROID_TAB_BAR_GAP,
             borderRadius: ANDROID_TAB_BAR_HEIGHT / 2,
             backgroundColor: colors.raised,
             borderWidth: dark ? 1 : 0,
@@ -261,6 +274,8 @@ export function AndroidTabBar({ state, descriptors, navigation }: BottomTabBarPr
               key={route.key}
               label={labelOf(route.key)}
               labelWidth={labelWidths[route.key] ?? 0}
+              activeW={activeW}
+              activeWCompact={activeWCompact}
               focused={focused}
               compact={compact}
               pillColor={pillColor}
@@ -280,7 +295,6 @@ export function AndroidTabBar({ state, descriptors, navigation }: BottomTabBarPr
           );
         })}
       </Animated.View>
-      </View>
     </>
   );
 }
