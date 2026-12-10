@@ -13,6 +13,7 @@ import { AuthProvider, useAuth } from "@/lib/AuthContext";
 import { TransparentHeader } from "@/components/ui/ScreenHeader";
 import { PrivacyProvider } from "@/lib/PrivacyContext";
 import { resetAppIcon } from "@/lib/appIcon";
+import { scheduleInstallExpiryReminders } from "@/lib/installExpiry";
 import { popVars } from "@/theme/pop";
 import { queryClient } from "@/lib/queryClient";
 import { fontsToLoad } from "@/theme/fonts";
@@ -70,6 +71,8 @@ function RootNavigator() {
   // v2.10.0) may still show the "Classic" home-screen icon: put Pop's back.
   useEffect(() => {
     void resetAppIcon();
+    // iOS sideloaded builds lapse after 7 days: remind before they do.
+    void scheduleInstallExpiryReminders();
   }, []);
   // React Navigation's theme drives the native chrome: its \`dark\` flag sets the
   // iOS header's userInterfaceStyle (the Liquid Glass back button and bar) and

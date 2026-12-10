@@ -16,6 +16,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.27.0",
+    date: "2026-12-10",
+    changes: [
+      { kind: "new", text: "iPhone: Settings shows when this install expires and needs re-installing, and Tally reminds you the day before and 3 hours before." },
+    ],
+  },
+  {
     version: "2.26.3",
     date: "2026-12-03",
     changes: [

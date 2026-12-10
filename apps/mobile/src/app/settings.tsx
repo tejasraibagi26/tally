@@ -5,7 +5,7 @@ import { View, Text, ScrollView, Pressable, Switch, ActivityIndicator, Alert, Te
 import { useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as LocalAuthentication from "expo-local-authentication";
-import { Target, AlertTriangle, Bell, ChevronRight, Download, KeyRound, Lock, Mail, PiggyBank, ScanFace, SunMoon, Trash2, Wallet } from "lucide-react-native";
+import { Target, AlertTriangle, Bell, CalendarClock, ChevronRight, Download, KeyRound, Lock, Mail, PiggyBank, ScanFace, SunMoon, Trash2, Wallet } from "lucide-react-native";
 import { exportTransactions } from "@/lib/exportData";
 import { useAccountProfile, useUpdateAccountProfile, useUpdateRecaps, useUpdateGoalView, useChangePassword, useWipeAccount } from "@/lib/queries/account";
 import { useAlertPreferences } from "@/lib/queries/alerts";
@@ -26,6 +26,7 @@ import { type AppearanceMode, applyAppearanceMode, getStoredAppearanceMode, stor
 import { hairline } from "@/theme/colors";
 import { useRF } from "@/theme/responsiveFont";
 import { APP_VERSION } from "@/lib/version";
+import { installExpiration, describeExpiry, formatExpiryFull } from "@/lib/installExpiry";
 
 /** Let a closing sheet finish before presenting another native modal (iOS won't stack on one animating out). */
 const SHEET_CLOSE_MS = 350;
@@ -64,6 +65,7 @@ function Row({
   first,
   busy,
   accessibilityHint,
+  valueColor,
 }: {
   icon: (color: string) => ReactNode;
   label: string;
@@ -76,6 +78,8 @@ function Row({
   first?: boolean;
   busy?: boolean;
   accessibilityHint?: string;
+  /** Overrides the value's text-3 grey (e.g. warning as a deadline nears). */
+  valueColor?: string;
 }) {
   const colors = useThemeColors();
   const rf = useRF();
@@ -94,7 +98,7 @@ function Row({
         <>
           {busy && <ActivityIndicator size="small" color={colors["text-3"]} />}
           {value != null && (
-            <Text className="font-ui text-text-3" style={{ fontSize: rf(13.5), fontVariant: ["tabular-nums"] }} numberOfLines={1}>
+            <Text className="font-ui text-text-3" style={{ fontSize: rf(13.5), fontVariant: ["tabular-nums"], ...(valueColor ? { color: valueColor } : null) }} numberOfLines={1}>
               {value}
             </Text>
           )}
@@ -204,6 +208,9 @@ export default function SettingsScreen() {
   const updateRecaps = useUpdateRecaps();
   const updateGoalView = useUpdateGoalView();
   const { biometricLockEnabled, setBiometricLockEnabled, logout } = useAuth();
+  const colors = useThemeColors();
+  // iOS sideloaded builds only (null elsewhere): read once per visit.
+  const [installExpires] = useState(installExpiration);
 
   const [recapsEnabled, setRecapsEnabled] = useState(true);
   // Read straight off the profile: the mutation invalidates ["account"], so
@@ -379,6 +386,8 @@ export default function SettingsScreen() {
           />
         </Group>
 
+        {installExpires && <InstallExpiryGroup expires={installExpires} colors={colors} />}
+
         <Pressable onPress={() => router.push("/changelog")} className="self-center py-1" accessibilityRole="link">
           <Text className="font-mono text-text-3" style={{ fontSize: rf(11.5) }}>v{APP_VERSION} · Changelog</Text>
         </Pressable>
@@ -426,6 +435,35 @@ export default function SettingsScreen() {
 
       <Toast message={toast?.message ?? null} tone={toast?.tone} onHidden={hideToast} bottom={insets.bottom + 16} />
     </View>
+  );
+}
+
+/**
+ * When this sideloaded iOS build stops opening (free Apple ID profiles last
+ * 7 days). Turns warning two days out, negative on the last day.
+ */
+function InstallExpiryGroup({ expires, colors }: { expires: Date; colors: ReturnType<typeof useThemeColors> }) {
+  const { value, tone } = describeExpiry(expires);
+  const valueColor = tone === "ok" ? undefined : tone === "soon" ? colors.warning : colors.negative;
+  const when = formatExpiryFull(expires);
+  return (
+    <Group caption="This install">
+      <Row
+        first
+        icon={(c) => <CalendarClock size={15} color={tone === "ok" ? c : valueColor!} strokeWidth={1.9} />}
+        label="Re-install by"
+        value={value}
+        valueColor={valueColor}
+        onPress={() =>
+          // A system alert: the fix (re-installing from Xcode) happens outside Tally.
+          Alert.alert(
+            tone === "expired" ? "This build has expired" : "Re-install before it expires",
+            `This build of Tally is signed for 7 days and stops opening ${tone === "expired" ? "after" : "on"} ${when}. Re-install it from your Mac to get another 7 days. Tally reminds you the day before and 3 hours before.`,
+          )
+        }
+        accessibilityHint="Shows when this build expires"
+      />
+    </Group>
   );
 }
 

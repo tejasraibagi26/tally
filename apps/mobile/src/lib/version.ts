@@ -633,7 +633,7 @@ import Constants from "expo-constants";
  * stay 52 px (48 compact), 4 px apart, and the active pill takes all the
  * width left over, with its icon and label centred.
  */
-export const APP_VERSION = "2.26.3";
+export const APP_VERSION = "2.27.0";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build
