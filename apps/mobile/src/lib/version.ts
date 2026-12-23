@@ -632,8 +632,12 @@ import Constants from "expo-constants";
  * 2.26.3: back to the full-width bar (16 px margins, 56 compact); idle tabs
  * stay 52 px (48 compact), 4 px apart, and the active pill takes all the
  * width left over, with its icon and label centred.
+ *
+ * 2.28.0: swipe along the Android tab bar to move between tabs -- a
+ * PanResponder on the bar takes over once a drag goes 8 px sideways, and the
+ * tab under the finger is focused as it passes, with the usual haptic tick.
  */
-export const APP_VERSION = "2.27.0";
+export const APP_VERSION = "2.28.0";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

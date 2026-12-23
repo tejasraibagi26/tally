@@ -1,5 +1,5 @@
-import { useEffect, useState, type ComponentProps } from "react";
-import { Keyboard, Pressable, Text, Vibration, View, useWindowDimensions, type LayoutChangeEvent } from "react-native";
+import { useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
+import { Keyboard, PanResponder, Pressable, Text, Vibration, View, useWindowDimensions, type LayoutChangeEvent } from "react-native";
 import type { Tabs } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { Easing, interpolateColor, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
@@ -34,6 +34,9 @@ const IDLE_W_COMPACT = 48;
 const LABEL_GAP = 8;
 const LABEL_SIZE = 14;
 const HAPTIC_MS = 10;
+// Horizontal travel before a drag on the bar becomes a swipe between tabs
+// rather than a tap (v2.28.0).
+const SWIPE_SLOP = 8;
 
 // expo-router bundles react-navigation without exporting its types, so the
 // props come from Tabs' own tabBar prop.
@@ -150,6 +153,7 @@ function TabItem({
  * Absolutely positioned, so it reserves no layout space -- tab screens pad
  * themselves with useTabBarBottomClearance. Hides with the keyboard up and on
  * nested full-screen routes. More stays in Overview's header, as on iOS.
+ * Dragging sideways along the bar slides focus from tab to tab (v2.28.0).
  */
 export function AndroidTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const colors = useThemeColors();
@@ -168,6 +172,53 @@ export function AndroidTabBar({ state, descriptors, navigation }: BottomTabBarPr
   const gaps = ITEM_GAP * idleCount;
   const activeW = windowWidth - 2 * (SIDE_MARGIN + INNER_PAD) - idleCount * IDLE_W - gaps;
   const activeWCompact = windowWidth - 2 * (COMPACT_SIDE_MARGIN + INNER_PAD) - idleCount * IDLE_W_COMPACT - gaps;
+
+  // Swipe along the bar to move between tabs (v2.28.0): the tab under the
+  // finger becomes the focused one as it passes, so the pill slides with it.
+  // Hit-testing uses the bar's settled layout for the focused tab, which is
+  // stable: when focus moves to the tab under the finger, that tab only grows
+  // away from the finger, so the finger stays inside it and focus never
+  // flickers between neighbours. The responder is built once, so it reads
+  // the latest props through a ref.
+  const live = useRef({ state, navigation, activeW, activeWCompact });
+  live.current = { state, navigation, activeW, activeWCompact };
+  const swipe = useMemo(() => {
+    const tabAt = (pageX: number) => {
+      const { state: s, activeW: aw, activeWCompact: awc } = live.current;
+      const c = compact.value;
+      const margin = SIDE_MARGIN + (COMPACT_SIDE_MARGIN - SIDE_MARGIN) * c;
+      const idleW = IDLE_W + (IDLE_W_COMPACT - IDLE_W) * c;
+      const focusW = aw + (awc - aw) * c;
+      const x = pageX - margin - INNER_PAD;
+      let edge = 0;
+      for (let i = 0; i < s.routes.length - 1; i++) {
+        edge += (i === s.index ? focusW : idleW) + ITEM_GAP;
+        if (x < edge - ITEM_GAP / 2) return i;
+      }
+      return s.routes.length - 1;
+    };
+    const goTo = (pageX: number) => {
+      const { state: s, navigation: nav } = live.current;
+      const i = tabAt(pageX);
+      if (i === s.index) return;
+      const route = s.routes[i]!;
+      const event = nav.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
+      if (event.defaultPrevented) return;
+      Vibration.vibrate(HAPTIC_MS);
+      nav.navigate(route.name, route.params);
+    };
+    const horizontal = (dx: number, dy: number) => Math.abs(dx) > SWIPE_SLOP && Math.abs(dx) > Math.abs(dy);
+    return PanResponder.create({
+      // Capture so the drag is taken from the tab Pressable it started on
+      // once it turns sideways; a plain tap never moves far enough.
+      onMoveShouldSetPanResponderCapture: (_, g) => horizontal(g.dx, g.dy),
+      onMoveShouldSetPanResponder: (_, g) => horizontal(g.dx, g.dy),
+      onPanResponderGrant: () => setTabBarCompact(false),
+      onPanResponderMove: (e) => goTo(e.nativeEvent.pageX),
+      onPanResponderTerminationRequest: () => false,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(
     () =>
@@ -227,6 +278,7 @@ export function AndroidTabBar({ state, descriptors, navigation }: BottomTabBarPr
         </Svg>
       </View>
       <Animated.View
+        {...swipe.panHandlers}
         accessibilityRole="tablist"
         style={[
           {
