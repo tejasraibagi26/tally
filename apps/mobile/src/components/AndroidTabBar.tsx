@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
-import { Keyboard, PanResponder, Pressable, Text, Vibration, View, useWindowDimensions, type LayoutChangeEvent } from "react-native";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { Keyboard, Pressable, Text, Vibration, View, useWindowDimensions, type LayoutChangeEvent } from "react-native";
 import type { Tabs } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Animated, { Easing, interpolateColor, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
+import Animated, { Easing, interpolateColor, runOnJS, useAnimatedReaction, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { useColorScheme } from "nativewind";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -35,8 +36,9 @@ const LABEL_GAP = 8;
 const LABEL_SIZE = 14;
 const HAPTIC_MS = 10;
 // Horizontal travel before a drag on the bar becomes a swipe between tabs
-// rather than a tap (v2.28.0).
+// rather than a tap (v2.28.0), and the vertical travel that rules it out.
 const SWIPE_SLOP = 8;
+const SWIPE_FAIL_Y = 16;
 
 // expo-router bundles react-navigation without exporting its types, so the
 // props come from Tabs' own tabBar prop.
@@ -47,6 +49,8 @@ type BottomTabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>["tab
 const HIDE_ON_NESTED = new Set(["[id]"]);
 
 function TabItem({
+  index,
+  selected,
   label,
   labelWidth,
   activeW,
@@ -60,6 +64,10 @@ function TabItem({
   onLongPress,
   accessibilityLabel,
 }: {
+  index: number;
+  // The highlighted tab's index, on the UI thread. It follows the finger
+  // during a swipe, ahead of navigation, and the focused tab otherwise.
+  selected: SharedValue<number>;
   label: string;
   labelWidth: number;
   // The active pill's width, expanded and compact: whatever the bar has
@@ -83,13 +91,18 @@ function TabItem({
   const pop = useSharedValue(1);
   const [pressed, setPressed] = useState(false);
 
-  useEffect(() => {
-    active.value = withSpring(focused ? 1 : 0, SPRING);
-    // The label waits for the pill to open, and leaves before it closes.
-    labelOn.value = focused ? withDelay(120, withTiming(1, { duration: 160 })) : withTiming(0, { duration: 80 });
-    if (focused) pop.value = withSequence(withTiming(0.86, { duration: 90 }), withSpring(1, SPRING));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focused]);
+  // Driven from the UI thread, so a swipe moves the pill frame by frame
+  // without waiting on React or on the tab screen to render (v2.28.1).
+  useAnimatedReaction(
+    () => selected.value === index,
+    (on, prev) => {
+      if (prev === null || on === prev) return;
+      active.value = withSpring(on ? 1 : 0, SPRING);
+      // The label waits for the pill to open, and leaves before it closes.
+      labelOn.value = on ? withDelay(120, withTiming(1, { duration: 160 })) : withTiming(0, { duration: 80 });
+      if (on) pop.value = withSequence(withTiming(0.86, { duration: 90 }), withSpring(1, SPRING));
+    },
+  );
 
   // Icon + label, centred together in the wide pill.
   const contentW = labelWidth > 0 ? ICON + LABEL_GAP + labelWidth : ICON;
@@ -112,8 +125,16 @@ function TabItem({
     };
   });
   const iconStyle = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
-  const labelStyle = useAnimatedStyle(() => ({ opacity: labelOn.value * (1 - compact.value) }));
-  const color = focused ? colors.brand : colors["text-2"];
+  // Brand and muted icons cross-fade with the pill, so the colour moves with
+  // a swipe too, not only once navigation catches up.
+  const iconOnStyle = useAnimatedStyle(() => ({ opacity: active.value }));
+  const iconOffStyle = useAnimatedStyle(() => ({ opacity: 1 - active.value }));
+  const muted = colors["text-2"];
+  const brand = colors.brand;
+  const labelStyle = useAnimatedStyle(() => ({
+    opacity: labelOn.value * (1 - compact.value),
+    color: interpolateColor(active.value, [0, 1], [muted, brand]),
+  }));
 
   // Plain style objects only on the Pressable: NativeWind's interop wrapper
   // drops a function `style` (v1.15.1). The pressed fade is tracked in state.
@@ -131,11 +152,14 @@ function TabItem({
       style={{ opacity: pressed && !focused ? 0.6 : 1 }}
     >
       <Animated.View style={[{ borderRadius: ITEM_H / 2, overflow: "hidden", flexDirection: "row", alignItems: "center" }, itemStyle]}>
-        <Animated.View style={iconStyle}>{icon(color)}</Animated.View>
+        <Animated.View style={[{ width: ICON, height: ICON }, iconStyle]}>
+          <Animated.View style={[{ position: "absolute" }, iconOffStyle]}>{icon(muted)}</Animated.View>
+          <Animated.View style={[{ position: "absolute" }, iconOnStyle]}>{icon(brand)}</Animated.View>
+        </Animated.View>
         <Animated.Text
           numberOfLines={1}
           importantForAccessibility="no"
-          style={[{ marginLeft: LABEL_GAP, width: labelWidth || undefined, flexShrink: 0, fontFamily: POP_FONTS["ui-semibold"], fontSize: LABEL_SIZE, color }, labelStyle]}
+          style={[{ marginLeft: LABEL_GAP, width: labelWidth || undefined, flexShrink: 0, fontFamily: POP_FONTS["ui-semibold"], fontSize: LABEL_SIZE }, labelStyle]}
         >
           {label}
         </Animated.Text>
@@ -173,52 +197,59 @@ export function AndroidTabBar({ state, descriptors, navigation }: BottomTabBarPr
   const activeW = windowWidth - 2 * (SIDE_MARGIN + INNER_PAD) - idleCount * IDLE_W - gaps;
   const activeWCompact = windowWidth - 2 * (COMPACT_SIDE_MARGIN + INNER_PAD) - idleCount * IDLE_W_COMPACT - gaps;
 
-  // Swipe along the bar to move between tabs (v2.28.0): the tab under the
-  // finger becomes the focused one as it passes, so the pill slides with it.
-  // Hit-testing uses the bar's settled layout for the focused tab, which is
-  // stable: when focus moves to the tab under the finger, that tab only grows
-  // away from the finger, so the finger stays inside it and focus never
-  // flickers between neighbours. The responder is built once, so it reads
-  // the latest props through a ref.
-  const live = useRef({ state, navigation, activeW, activeWCompact });
-  live.current = { state, navigation, activeW, activeWCompact };
-  const swipe = useMemo(() => {
-    const tabAt = (pageX: number) => {
-      const { state: s, activeW: aw, activeWCompact: awc } = live.current;
+  // Swipe along the bar to move between tabs (v2.28.0). The gesture runs on
+  // the UI thread and only moves the highlight (`selected`) as the finger
+  // passes each tab; navigation happens once, on release, so no tab screen
+  // renders mid-swipe (v2.28.1 -- navigating per tab made it lag).
+  // Hit-testing uses the settled layout for the highlighted tab, which is
+  // stable: when the highlight moves to the tab under the finger, that tab
+  // only grows away from the finger, so it never flickers between neighbours.
+  const selected = useSharedValue(state.index);
+  useEffect(() => {
+    selected.value = state.index;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.index]);
+  const live = useRef({ state, navigation });
+  live.current = { state, navigation };
+  const tick = () => Vibration.vibrate(HAPTIC_MS);
+  const commit = (i: number) => {
+    const { state: s, navigation: nav } = live.current;
+    if (i === s.index) return;
+    const route = s.routes[i]!;
+    const event = nav.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
+    if (event.defaultPrevented) selected.value = s.index;
+    else nav.navigate(route.name, route.params);
+  };
+  const tabCount = state.routes.length;
+  const swipe = Gesture.Pan()
+    .activeOffsetX([-SWIPE_SLOP, SWIPE_SLOP])
+    .failOffsetY([-SWIPE_FAIL_Y, SWIPE_FAIL_Y])
+    .onStart(() => {
+      runOnJS(setTabBarCompact)(false);
+    })
+    .onUpdate((e) => {
       const c = compact.value;
       const margin = SIDE_MARGIN + (COMPACT_SIDE_MARGIN - SIDE_MARGIN) * c;
       const idleW = IDLE_W + (IDLE_W_COMPACT - IDLE_W) * c;
-      const focusW = aw + (awc - aw) * c;
-      const x = pageX - margin - INNER_PAD;
+      const focusW = activeW + (activeWCompact - activeW) * c;
+      const x = e.absoluteX - margin - INNER_PAD;
+      let i = tabCount - 1;
       let edge = 0;
-      for (let i = 0; i < s.routes.length - 1; i++) {
-        edge += (i === s.index ? focusW : idleW) + ITEM_GAP;
-        if (x < edge - ITEM_GAP / 2) return i;
+      for (let t = 0; t < tabCount - 1; t++) {
+        edge += (t === selected.value ? focusW : idleW) + ITEM_GAP;
+        if (x < edge - ITEM_GAP / 2) {
+          i = t;
+          break;
+        }
       }
-      return s.routes.length - 1;
-    };
-    const goTo = (pageX: number) => {
-      const { state: s, navigation: nav } = live.current;
-      const i = tabAt(pageX);
-      if (i === s.index) return;
-      const route = s.routes[i]!;
-      const event = nav.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
-      if (event.defaultPrevented) return;
-      Vibration.vibrate(HAPTIC_MS);
-      nav.navigate(route.name, route.params);
-    };
-    const horizontal = (dx: number, dy: number) => Math.abs(dx) > SWIPE_SLOP && Math.abs(dx) > Math.abs(dy);
-    return PanResponder.create({
-      // Capture so the drag is taken from the tab Pressable it started on
-      // once it turns sideways; a plain tap never moves far enough.
-      onMoveShouldSetPanResponderCapture: (_, g) => horizontal(g.dx, g.dy),
-      onMoveShouldSetPanResponder: (_, g) => horizontal(g.dx, g.dy),
-      onPanResponderGrant: () => setTabBarCompact(false),
-      onPanResponderMove: (e) => goTo(e.nativeEvent.pageX),
-      onPanResponderTerminationRequest: () => false,
+      if (i !== selected.value) {
+        selected.value = i;
+        runOnJS(tick)();
+      }
+    })
+    .onEnd(() => {
+      runOnJS(commit)(selected.value);
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   useEffect(
     () =>
@@ -277,8 +308,8 @@ export function AndroidTabBar({ state, descriptors, navigation }: BottomTabBarPr
           <Rect x={0} y={0} width="100%" height={scrimHeight} fill="url(#tabBarScrim)" />
         </Svg>
       </View>
+      <GestureDetector gesture={swipe}>
       <Animated.View
-        {...swipe.panHandlers}
         accessibilityRole="tablist"
         style={[
           {
@@ -324,6 +355,8 @@ export function AndroidTabBar({ state, descriptors, navigation }: BottomTabBarPr
           return (
             <TabItem
               key={route.key}
+              index={index}
+              selected={selected}
               label={labelOf(route.key)}
               labelWidth={labelWidths[route.key] ?? 0}
               activeW={activeW}
@@ -338,6 +371,7 @@ export function AndroidTabBar({ state, descriptors, navigation }: BottomTabBarPr
                 setTabBarCompact(false);
                 const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
                 if (!focused && !event.defaultPrevented) {
+                  selected.value = index;
                   Vibration.vibrate(HAPTIC_MS);
                   navigation.navigate(route.name, route.params);
                 }
@@ -347,6 +381,7 @@ export function AndroidTabBar({ state, descriptors, navigation }: BottomTabBarPr
           );
         })}
       </Animated.View>
+      </GestureDetector>
     </>
   );
 }

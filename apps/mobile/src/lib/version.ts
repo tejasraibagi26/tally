@@ -636,8 +636,13 @@ import Constants from "expo-constants";
  * 2.28.0: swipe along the Android tab bar to move between tabs -- a
  * PanResponder on the bar takes over once a drag goes 8 px sideways, and the
  * tab under the finger is focused as it passes, with the usual haptic tick.
+ *
+ * 2.28.1: smoother swipe. The gesture moved to RNGH + Reanimated on the UI
+ * thread: it only moves the highlight (a shared value each tab reacts to),
+ * icons cross-fade colour with the pill, and navigation happens once on
+ * release instead of per tab, which rendered a whole screen at every step.
  */
-export const APP_VERSION = "2.28.0";
+export const APP_VERSION = "2.28.1";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build
