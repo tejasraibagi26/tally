@@ -64,6 +64,7 @@ const ENV_VARS: { name: string; required: boolean; description: string }[] = [
   { name: "CRON_SECRET", required: true, description: "Authorizes the nightly Vercel Cron Job (app/api/cron/nightly) and the Upstash QStash-triggered sync (app/api/cron/sync-all). Generate with openssl rand -base64 32." },
   { name: "QSTASH_TOKEN / QSTASH_URL / QSTASH_CURRENT_SIGNING_KEY / QSTASH_NEXT_SIGNING_KEY", required: true, description: "Auto-provisioned by installing the Upstash QStash integration from the Vercel Marketplace. Powers the twice-daily transactions safety net, since Vercel's own Cron Jobs are capped at once/day on the Hobby plan." },
   { name: "NET_WORTH_CURRENCY", required: false, description: "Defaults to CAD. The one figure in the app that's actually currency-converted (via Frankfurter's free daily rates). Every account/holding balance elsewhere stays labeled in its own currency, unconverted." },
+  { name: "OPERATOR_NAME / OPERATOR_EMAIL", required: false, description: "Who runs this instance and how to reach them. Shown publicly on the privacy page." },
   { name: "ADMIN_EMAIL", required: true, description: "Used once by npm run seed:user to create the single admin login." },
   { name: "ADMIN_PASSWORD", required: true, description: "Used once by npm run seed:user. At least 8 characters." },
 ];
@@ -115,16 +116,17 @@ export default function DocsPage() {
         </div>
       </header>
 
-      <div className="max-w-[1120px] mx-auto px-6 pb-24 grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-12">
-        <aside className="hidden lg:block">
+      <div className="max-w-[1120px] mx-auto px-6 pb-24 grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] gap-12">
+        {/* pt-4 matches the content column, so "On this page" and the eyebrow share a line. */}
+        <aside className="hidden lg:block pt-4">
           <DocsNav items={NAV} />
         </aside>
 
-        <div className="flex flex-col gap-14">
+        <main className="min-w-0 flex flex-col gap-14">
           <div className="flex flex-col gap-4 pt-4">
             <span className="text-xs font-medium uppercase tracking-[0.08em] text-brand">Self-hosting guide</span>
             <h1 className="font-display text-[44px] leading-[1.1] text-text">Run your own copy of Tally</h1>
-            <p className="text-[17px] text-text-2 max-w-2xl leading-relaxed">
+            <p className="text-[17px] text-text-2 leading-relaxed">
               Tally is source-available under the{" "}
               <Link href="/docs#license" className="text-brand hover:underline">
                 Functional Source License
@@ -150,23 +152,28 @@ export default function DocsPage() {
 
           <Section id="environment" title="Environment variables">
             <p>Every variable the application reads, and which of them are required for it to start at all.</p>
-            <div className="overflow-x-auto -mx-2">
+            <div className="overflow-x-auto">
               <table className="w-full text-[13.5px] border-collapse">
                 <thead>
                   <tr className="text-left border-b border-border">
-                    <th className="px-2 py-2 font-medium text-text-3 uppercase text-xs tracking-wide">Variable</th>
-                    <th className="px-2 py-2 font-medium text-text-3 uppercase text-xs tracking-wide">Required</th>
-                    <th className="px-2 py-2 font-medium text-text-3 uppercase text-xs tracking-wide">Purpose</th>
+                    <th className="pr-6 py-2 font-medium text-text-3 uppercase text-xs tracking-wide">Variable</th>
+                    <th className="pr-6 py-2 font-medium text-text-3 uppercase text-xs tracking-wide">Required</th>
+                    <th className="py-2 w-full font-medium text-text-3 uppercase text-xs tracking-wide">Purpose</th>
                   </tr>
                 </thead>
                 <tbody>
                   {ENV_VARS.map((v) => (
                     <tr key={v.name} className="border-b border-border last:border-b-0">
-                      <td className="px-2 py-2.5 font-mono text-text whitespace-nowrap align-top">{v.name}</td>
-                      <td className="px-2 py-2.5 align-top">
+                      <td className="pr-6 py-2.5 font-mono text-text whitespace-nowrap align-top">
+                        {/* A group of variables takes a line each, or its one long line sets the column's width. */}
+                        {v.name.split(" / ").map((name) => (
+                          <div key={name}>{name}</div>
+                        ))}
+                      </td>
+                      <td className="pr-6 py-2.5 align-top">
                         {v.required ? <span className="text-negative">Yes</span> : <span className="text-text-3">Optional</span>}
                       </td>
-                      <td className="px-2 py-2.5 text-text-2 align-top">{v.description}</td>
+                      <td className="py-2.5 min-w-[220px] text-text-2 align-top">{v.description}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -427,7 +434,7 @@ pg_restore -d "$DATABASE_URL" --clean --if-exists tally-20260101.dump`}</CodeBlo
               Privacy policy
             </Link>
           </div>
-        </div>
+        </main>
       </div>
     </div>
   );

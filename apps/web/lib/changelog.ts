@@ -15,6 +15,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.29.4",
+    date: "2026-12-24",
+    changes: [
+      { kind: "fixed", text: "Overview's net worth now converts accounts in other currencies, so it matches the Accounts page and the chart." },
+      { kind: "fixed", text: "The privacy policy now describes what's stored, what disconnecting a bank keeps, and which services are used." },
+      { kind: "fixed", text: "The self-hosting guide no longer runs off the side of the page." },
+    ],
+  },
+  {
     version: "2.29.3",
     date: "2026-12-24",
     changes: [

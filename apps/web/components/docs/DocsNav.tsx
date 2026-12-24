@@ -56,7 +56,7 @@ export function DocsNav({ items }: { items: readonly DocsNavItem[] }) {
   }
 
   return (
-    <nav className="sticky top-16 flex flex-col gap-0.5">
+    <nav className="sticky top-16 -ml-2 flex flex-col gap-0.5">
       <span className="text-xs font-medium uppercase tracking-wide text-text-3 px-2 pb-2">On this page</span>
       {items.map((item) => (
         <div key={item.id} className="flex flex-col gap-0.5">

@@ -740,8 +740,14 @@
  * 2.29.3: signed-out pages (homepage, login, docs, privacy, email links)
  * wear the quiet skin instead of full Pop. Signing in and entering the demo
  * now load a fresh document, so <html> always carries the account's skin.
+ *
+ * 2.29.4: Overview's net worth converts each balance before summing, as
+ * Accounts and the snapshots already did (it added raw USD to CAD). The
+ * nightly cron re-seeds an existing demo (lib/demo/resetDemo.ts). /privacy
+ * matches what the app does and names the operator from OPERATOR_NAME /
+ * OPERATOR_EMAIL. /docs no longer overflows its column.
  */
-export const APP_VERSION = "2.29.3";
+export const APP_VERSION = "2.29.4";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

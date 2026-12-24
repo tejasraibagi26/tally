@@ -46,7 +46,8 @@ function makeRng(seed: number): () => number {
   };
 }
 
-const rand = makeRng(0x7a11ced);
+const SEED = 0x7a11ced;
+let rand = makeRng(SEED);
 
 /** Random float in [min, max). */
 function between(min: number, max: number): number {
@@ -154,6 +155,9 @@ const PAYCHECK = 4200;
  * always has some and the Transactions screen should show that state.
  */
 export function generateDemoTransactions(): DemoTransaction[] {
+  // Restarted per run: a warm server instance would otherwise carry on from
+  // where the last reset stopped and build a different household.
+  rand = makeRng(SEED);
   const out: DemoTransaction[] = [];
   const now = today();
   const todayIso = iso(now);

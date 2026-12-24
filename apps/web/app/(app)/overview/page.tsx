@@ -9,7 +9,7 @@ import { getBudgetsForMonth } from "@/lib/budgets";
 import { monthRange, monthLastDay, shiftMonth, computeBurnRateProjection } from "@tally/core/budgetMath";
 import { monthTotals, categoryBreakdown, cashFlowTrend, dailySpend } from "@/lib/analytics";
 import { netWorthTrend } from "@/lib/networth";
-import { NET_WORTH_CURRENCY } from "@tally/core/fx";
+import { NET_WORTH_CURRENCY, toNetWorthCurrency } from "@tally/core/fx";
 import { trimLeadingEmptyMonths } from "@tally/core/cashFlowMath";
 import { creditCardsForUser, utilizationFor } from "@/lib/liabilities";
 import { latestHoldingsForUser, portfolioValue } from "@/lib/portfolio";
@@ -138,9 +138,16 @@ export default async function OverviewPage() {
   ]);
   const categoryById = new Map(userCategories.map((c) => [c.id, c]));
 
-  const totalAssets = accounts.filter((a) => a.type === "depository" || a.type === "investment").reduce((sum, a) => sum + (a.currentBalance ?? 0), 0);
-  const totalLiabilities = accounts.filter((a) => a.type === "credit" || a.type === "loan").reduce((sum, a) => sum + (a.currentBalance ?? 0), 0);
-  const netWorth = totalAssets - totalLiabilities;
+  // Converted before summing, like the Accounts page and the snapshots this is
+  // compared with: raw USD and CAD cents can't be added together.
+  const signedBalances = await Promise.all(
+    accounts.map(async (a) => {
+      const cents = a.currentBalance != null ? await toNetWorthCurrency(a.currentBalance, a.currency) : 0;
+      if (a.type === "depository" || a.type === "investment") return cents;
+      return a.type === "credit" || a.type === "loan" ? -cents : 0;
+    }),
+  );
+  const netWorth = signedBalances.reduce((sum, c) => sum + c, 0);
   // netWorthPoints is ascending by date — walk backwards for the most recent snapshot at/before a month ago.
   // No chip at all (rather than a misleading "0%") when there's no real history to compare against yet.
   const netWorthMonthAgo = [...netWorthPoints].reverse().find((p) => p.asOfDate <= priorMonth)?.net;

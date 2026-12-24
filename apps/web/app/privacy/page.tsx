@@ -12,6 +12,11 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export default function PrivacyPage() {
+  // Set per deployment, so the repo never carries one operator's details.
+  // (Every page renders per request: app/layout.tsx reads headers().)
+  const operatorName = process.env.OPERATOR_NAME?.trim();
+  const operatorEmail = process.env.OPERATOR_EMAIL?.trim();
+
   return (
     <div className="min-h-screen bg-canvas">
       <header className="max-w-[760px] mx-auto px-6 py-6 flex items-center justify-between">
@@ -51,26 +56,53 @@ export default function PrivacyPage() {
             the authors of this software, is the party responsible for the data an instance stores.
           </p>
           <p>
-            If you are using an instance someone else operates, the operator of that instance is who this policy
-            should identify. Operators publishing their own policy should replace the placeholders below with their
-            own contact details and fill in anything specific to how they run their deployment.
+            If you are using an instance someone else operates, the operator below is who to contact about your data.
           </p>
           <div className="bg-surface-2 border border-border rounded-control p-4 text-[13.5px] text-text-2">
-            Operated by: <span className="font-mono text-text">[OPERATOR NAME]</span>
-            <br />
-            Contact: <span className="font-mono text-text">[OPERATOR CONTACT EMAIL]</span>
+            {operatorName || operatorEmail ? (
+              <>
+                {operatorName && (
+                  <div>
+                    Operated by: <span className="text-text">{operatorName}</span>
+                  </div>
+                )}
+                {operatorEmail && (
+                  <div>
+                    Contact:{" "}
+                    <a href={`mailto:${operatorEmail}`} className="text-brand underline underline-offset-2">
+                      {operatorEmail}
+                    </a>
+                  </div>
+                )}
+              </>
+            ) : (
+              "This instance's operator hasn't published contact details yet."
+            )}
           </div>
         </Section>
 
         <Section title="Information stored">
-          <p>An instance stores, in its own Postgres database, only what's needed to run the application:</p>
+          <p>An instance stores, in its own Postgres database, what it needs to run the application:</p>
           <ul className="list-disc pl-5 flex flex-col gap-1.5">
             <li>Your account email and a bcrypt hash of your password. The password itself is never stored.</li>
             <li>
               Data from any financial institution you connect through Plaid: account and balance information,
               transactions, investment holdings, and credit liabilities, exactly as Plaid returns them.
             </li>
-            <li>Data you create directly: budgets, categorization rules, and category assignments.</li>
+            <li>
+              Data you create directly: budgets, goals, categorization rules and assignments, notes, tags, bills, pay
+              schedules, and alert settings.
+            </li>
+            <li>
+              Data worked out from the above, such as net worth history, recurring charges, alerts, and monthly recaps.
+            </li>
+            <li>
+              For signing in elsewhere: a hash of each mobile session and personal API key, never the key itself.
+            </li>
+            <li>
+              Failed sign-in attempts, recorded by email or account and IP address to block password guessing. They
+              count for 15 minutes and are cleared nightly.
+            </li>
             <li>
               An encrypted Plaid access token per connected institution, used to fetch the data above. It is never
               exposed by any API response.
@@ -103,8 +135,24 @@ export default function PrivacyPage() {
             subject to Plaid's terms for that connection.
           </p>
           <p>
-            Beyond Plaid, the application makes no calls to third-party analytics, tracking, or advertising services,
-            and sends no financial data to a third-party AI or LLM provider.
+            Merchant logos load in your browser from the image address Plaid supplies, so the server hosting a logo
+            sees your IP address, but not your account or what you spent.
+          </p>
+          <p>
+            Exchange rates come from{" "}
+            <a href="https://frankfurter.dev" className="text-brand hover:underline" target="_blank" rel="noreferrer">
+              Frankfurter
+            </a>
+            . The request names a currency and nothing about you.
+          </p>
+          <p>
+            If the operator has set up email, monthly recaps, alerts, and account emails are handed to the email
+            service they chose. Those messages contain your address and the figures they report, such as a budget or a
+            large purchase. You can turn recaps and alerts off in Settings.
+          </p>
+          <p>
+            The application uses no analytics, tracking, or advertising services, and sends no financial data to an AI
+            or LLM provider.
           </p>
         </Section>
 
@@ -123,19 +171,26 @@ export default function PrivacyPage() {
 
         <Section title="Cookies and sessions">
           <p>
-            Signing in sets a single session cookie containing a signed JSON Web Token, used only to keep you signed
-            in. No tracking, advertising, or third-party cookies are set by the application.
+            Tally sets only the cookies sign-in needs: a security token and a return address when you open the site,
+            and a session cookie holding a signed JSON Web Token once you sign in. Your theme and hide-amounts choices
+            are kept in your browser. No tracking, advertising, or third-party cookies are set by the application.
+          </p>
+          <p>
+            Requests are written to the server's logs with technical details such as your user ID, device, app version,
+            and country. The operator's hosting provider keeps those logs.
           </p>
         </Section>
 
         <Section title="Data retention and deletion">
           <p>
-            Data persists until it is explicitly deleted. Disconnecting a financial institution removes that
-            institution's access token and all of its locally stored accounts, transactions, and holdings.
+            Data persists until it is explicitly deleted. Disconnecting a financial institution ends Tally's access at
+            Plaid and stops syncing, but keeps the accounts and history already stored, so reconnecting later picks up
+            where it left off. To delete that history, use the data wipe below.
           </p>
           <p>
-            The account settings page also offers a full data wipe, which disconnects every connected institution and
-            deletes all financial data for your account. It does not delete the account login itself; removing that
+            The account settings page offers a data wipe, which disconnects every connected institution and
+            deletes the accounts, transactions, holdings, and net worth history that came from them. It leaves what
+            you set up yourself, such as budgets, goals, and rules, and the account login; removing those
             requires direct access to the database, since the application doesn't expose that action in its own UI.
           </p>
           <p>
@@ -147,7 +202,7 @@ export default function PrivacyPage() {
 
         <Section title="Your choices">
           <p>
-            You can disconnect any institution or wipe your account's financial data at any time from Settings.
+            You can disconnect any institution or wipe your connected financial data at any time from Settings.
             Because each instance is self-hosted, requests beyond what the application exposes directly (such as
             deleting the account login itself) should go to the operator identified above.
           </p>

@@ -12,6 +12,8 @@ import { generateDuePaychecksForAllActiveSchedules } from "@/lib/incomeSchedule"
 import { generateDueManualBillPaymentsForAllStreams } from "@/lib/recurringBillGeneration";
 import { runSyncStep, type SyncFailure } from "@/lib/syncSteps";
 import { todayFor } from "@/lib/userTimezone";
+import { isDemoAvailable } from "@/lib/demoAccount";
+import { resetDemo } from "@/lib/demo/resetDemo";
 
 export const maxDuration = 300;
 
@@ -61,6 +63,13 @@ async function GET_handler(req: Request) {
   }
 
   await pruneAuthAttempts().catch((err) => log.error("Cron nightly: auth_attempts prune failed", err));
+
+  // The demo's dates are relative to when it was seeded, so an unattended one
+  // drifts into an empty current month. Only refreshes a demo that exists;
+  // turning one on stays a deliberate `npm run seed:demo`.
+  if (await isDemoAvailable()) {
+    await resetDemo().catch((err) => log.error("Cron nightly: demo reset failed", err));
+  }
 
   return NextResponse.json({ ok: true, itemCount: items.length, paychecksGenerated, billsGenerated });
 }
