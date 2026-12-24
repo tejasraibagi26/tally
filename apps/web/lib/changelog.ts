@@ -15,6 +15,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.31.0",
+    date: "2026-12-24",
+    changes: [
+      { kind: "improved", text: "Tagging is quicker: tap a tag you already use on any transaction or rule, or start typing to find it." },
+    ],
+  },
+  {
     version: "2.30.0",
     date: "2026-12-24",
     changes: [

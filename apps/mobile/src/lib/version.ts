@@ -641,8 +641,11 @@ import Constants from "expo-constants";
  * thread: it only moves the highlight (a shared value each tab reacts to),
  * icons cross-fade colour with the pill, and navigation happens once on
  * release instead of per tab, which rendered a whole screen at every step.
+ *
+ * 2.29.0: tags in use are one-tap chips in the transaction sheet, narrowed
+ * by typing (@tally/core/tagView's suggestTags, same as web 2.31.0).
  */
-export const APP_VERSION = "2.28.1";
+export const APP_VERSION = "2.29.0";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

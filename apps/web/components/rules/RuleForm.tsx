@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { AmountInput, CheckboxField, FormField, FormPanel, panelInputClass } from "@/components/ui/FormPanel";
+import { TagSuggestions } from "@/components/transactions/TagSuggestions";
+import { resolveTag } from "@tally/core/tagView";
 import { showToast } from "@/lib/toast";
 
 type Field = "description" | "merchant" | "amount" | "account" | "direction";
@@ -39,7 +41,7 @@ export interface RuleFormAccount {
   name: string;
 }
 
-export function RuleForm({ categories, accounts }: { categories: RuleFormCategory[]; accounts: RuleFormAccount[] }) {
+export function RuleForm({ categories, accounts, knownTags }: { categories: RuleFormCategory[]; accounts: RuleFormAccount[]; knownTags: string[] }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [field, setField] = useState<Field>("merchant");
@@ -77,7 +79,7 @@ export function RuleForm({ categories, accounts }: { categories: RuleFormCategor
   function buildActions() {
     const actions: Record<string, unknown> = {};
     if (setCategoryId) actions.setCategoryId = setCategoryId;
-    if (addTag.trim()) actions.addTag = addTag.trim();
+    if (addTag.trim()) actions.addTag = resolveTag(addTag, knownTags);
     if (exclude) actions.exclude = true;
     if (markTransfer) actions.markTransfer = true;
     return actions;
@@ -246,7 +248,12 @@ export function RuleForm({ categories, accounts }: { categories: RuleFormCategor
             className="w-full"
             options={categories.map((c) => ({ value: c.id, label: `Set category: ${c.name}`, colorSlot: c.colorSlot, indent: c.indent }))}
           />
-          <input type="text" value={addTag} onChange={(e) => setAddTag(e.target.value)} placeholder="Add tag (optional)" className={panelInputClass} />
+          <input type="text" value={addTag} onChange={(e) => setAddTag(e.target.value)} placeholder="Add tag (optional)" maxLength={40} className={panelInputClass} />
+          {knownTags.length > 0 && !knownTags.includes(addTag) && (
+            <div className="flex flex-wrap gap-1.5">
+              <TagSuggestions known={knownTags} applied={[]} typed={addTag} onPick={setAddTag} />
+            </div>
+          )}
           <div className="flex flex-col gap-3 pt-1">
             <CheckboxField checked={exclude} onChange={setExclude} label="Exclude from budget" />
             <CheckboxField checked={markTransfer} onChange={setMarkTransfer} label="Mark as transfer" />

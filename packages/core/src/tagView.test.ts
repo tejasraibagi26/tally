@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { normalizeTag, summarizeTag, type TaggedRow } from "./tagView";
+import { normalizeTag, resolveTag, suggestTags, summarizeTag, type TaggedRow } from "./tagView";
 
 let n = 0;
 function row(date: string, amount: number, category = "Hotels", overrides: Partial<TaggedRow> = {}): TaggedRow {
@@ -52,5 +52,27 @@ describe("normalizeTag", () => {
   it("trims, collapses spaces and caps the length", () => {
     expect(normalizeTag("  Japan   2026 ")).toBe("Japan 2026");
     expect(normalizeTag("x".repeat(50))).toHaveLength(40);
+  });
+});
+
+describe("suggestTags", () => {
+  const known = ["Japan 2026", "Wedding", "New Japan flat", "Work"];
+
+  it("offers unused tags in the order given, up to the limit", () => {
+    expect(suggestTags(known, ["wedding"])).toEqual(["Japan 2026", "New Japan flat", "Work"]);
+    expect(suggestTags(known, [], "", 2)).toEqual(["Japan 2026", "Wedding"]);
+  });
+
+  it("narrows as you type, tags that start with the text first", () => {
+    expect(suggestTags(known, [], "w")).toEqual(["Wedding", "Work", "New Japan flat"]);
+    expect(suggestTags(known, [], "zzz")).toEqual([]);
+  });
+});
+
+describe("resolveTag", () => {
+  it("reuses an existing tag's spelling and tidies a new one", () => {
+    expect(resolveTag(" japan  2026 ", ["Japan 2026"])).toBe("Japan 2026");
+    expect(resolveTag(" Cabin  trip ", ["Japan 2026"])).toBe("Cabin trip");
+    expect(resolveTag("  ", ["Japan 2026"])).toBe("");
   });
 });

@@ -751,8 +751,12 @@
  * HeroVisual.tsx, captured from the demo account) under a larger headline,
  * with left-aligned sections on one 120px/72px rhythm. The signed-out theme
  * switch is an icon button.
+ *
+ * 2.31.0: tags in use are one-tap chips in the transaction panel and the
+ * rule form (TagSuggestions.tsx, @tally/core/tagView's suggestTags). Typing
+ * narrows them, and a tag that only differs by case reuses the existing one.
  */
-export const APP_VERSION = "2.30.0";
+export const APP_VERSION = "2.31.0";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

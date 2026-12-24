@@ -92,7 +92,8 @@ export function useUpdateTransaction(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (patch: TransactionPatch) => apiPatch<TransactionRow>(`/api/transactions/${id}`, patch),
-    onSuccess: () => {
+    onSuccess: (_row, patch) => {
+      if (patch.tags) queryClient.invalidateQueries({ queryKey: ["tags"] });
       queryClient.invalidateQueries({ queryKey: ["transaction", id] });
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
     },

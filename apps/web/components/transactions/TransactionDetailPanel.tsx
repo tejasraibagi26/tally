@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/Button";
 import { InlineError } from "@/components/ui/InlineError";
 import { showToast } from "@/lib/toast";
 import { CategoryPicker } from "@/components/transactions/CategoryPicker";
+import { TagSuggestions } from "@/components/transactions/TagSuggestions";
+import { resolveTag } from "@tally/core/tagView";
 import { MerchantAvatar } from "@/components/transactions/MerchantAvatar";
 import { MerchantNameEditor } from "@/components/transactions/MerchantNameEditor";
 import { formatCents } from "@tally/core/money";
@@ -88,11 +90,14 @@ function dot(colorSlot: number | undefined) {
 export function TransactionDetailPanel({
   transaction,
   categories,
+  knownTags = [],
   onClose,
   onNavigate,
 }: {
   transaction: TransactionDetailData | null;
   categories: DetailCategoryOption[];
+  /** Every tag in use, most recent first: offered as one-tap chips. */
+  knownTags?: string[];
   onClose: () => void;
   /** Move to the next (1) or previous (-1) transaction without closing. */
   onNavigate?: (dir: 1 | -1) => void;
@@ -264,8 +269,8 @@ export function TransactionDetailPanel({
     void patch({ tags: next }, { undo: { tags: prev }, toast: text, onUndo: () => setTags(prev) });
   }
 
-  function addTag() {
-    const t = (tagInput ?? "").trim();
+  function addTag(input: string) {
+    const t = resolveTag(input, [...tags, ...knownTags]);
     setTagInput(null);
     if (!t || tags.includes(t)) return;
     saveTags([...tags, t], `Tagged ${t}`);
@@ -532,22 +537,24 @@ export function TransactionDetailPanel({
                     value={tagInput}
                     onChange={(e) => setTagInput(e.target.value)}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter") addTag();
+                      if (e.key === "Enter") addTag(tagInput);
                       if (e.key === "Escape") {
                         e.stopPropagation();
                         setTagInput(null);
                       }
                     }}
-                    onBlur={addTag}
+                    onBlur={() => addTag(tagInput)}
                     maxLength={40}
-                    placeholder="Tag"
-                    className="h-7 w-24 rounded-full bg-surface-2 border border-border-strong px-2.5 text-[12.5px] text-text outline-none"
+                    placeholder="Tag name"
+                    aria-label="New tag name"
+                    className="h-7 w-32 rounded-full bg-surface-2 border border-border-strong px-2.5 text-[12.5px] text-text outline-none"
                   />
                 ) : (
-                  <button type="button" onClick={() => setTagInput("")} className="h-7 px-2.5 rounded-full border border-dashed border-border-strong text-[12.5px] text-text-3">
-                    + Tag
+                  <button type="button" onClick={() => setTagInput("")} className="h-7 px-2.5 rounded-full border border-dashed border-border-strong text-[12.5px] text-text-3 hover:text-text">
+                    + New tag
                   </button>
                 )}
+                <TagSuggestions known={knownTags} applied={tags} typed={tagInput ?? ""} onPick={addTag} />
               </div>
             </Group>
 

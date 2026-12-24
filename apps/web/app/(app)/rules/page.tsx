@@ -3,6 +3,7 @@ import { Wand2 } from "lucide-react";
 import { db, schema } from "@/db";
 import { listUserCategories } from "@/lib/userCategories";
 import { requireUserId } from "@/lib/session";
+import { tagsFor } from "@/lib/tags";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -21,10 +22,11 @@ export default async function RulesPage({ searchParams }: { searchParams: Promis
   const userId = await requireUserId();
   const sp = await searchParams;
 
-  const [rules, categories, accounts] = await Promise.all([
+  const [rules, categories, accounts, tags] = await Promise.all([
     db.select().from(schema.rules).where(eq(schema.rules.userId, userId)).orderBy(asc(schema.rules.priority)),
     listUserCategories(userId),
     db.query.accounts.findMany({ where: eq(schema.accounts.userId, userId) }),
+    tagsFor(userId),
   ]);
 
   const categoryNameById = new Map(categories.map((c) => [c.id, c.name]));
@@ -53,6 +55,7 @@ export default async function RulesPage({ searchParams }: { searchParams: Promis
           <RuleForm
             categories={groupedCategories}
             accounts={accounts.map((a) => ({ id: a.id, name: `${accountDisplayName(a.name, a.nickname)} ····${a.mask ?? "----"}` }))}
+            knownTags={tags.map((t) => t.tag)}
           />
         }
       />

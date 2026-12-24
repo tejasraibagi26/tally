@@ -79,3 +79,22 @@ export function summarizeTag(tag: string, rows: TaggedRow[]): TagSummary {
 export function normalizeTag(input: string): string {
   return input.trim().replace(/\s+/g, " ").slice(0, 40);
 }
+
+/** The tag to save for what was typed: an existing tag's own spelling if it only differs by case, so "japan 2026" doesn't start a second one. */
+export function resolveTag(input: string, known: string[]): string {
+  const typed = normalizeTag(input);
+  return known.find((t) => t.toLowerCase() === typed.toLowerCase()) ?? typed;
+}
+
+/**
+ * The tags to offer as one-tap chips: those not already on the transaction,
+ * in the order given (most recently used first). Typing narrows them, with
+ * tags that start with the text ahead of ones that only contain it.
+ */
+export function suggestTags(known: string[], applied: string[], typed = "", limit = 6): string[] {
+  const has = new Set(applied.map((t) => t.toLowerCase()));
+  const q = normalizeTag(typed).toLowerCase();
+  const free = known.filter((t) => !has.has(t.toLowerCase()) && t.toLowerCase().includes(q));
+  const starts = free.filter((t) => t.toLowerCase().startsWith(q));
+  return [...starts, ...free.filter((t) => !starts.includes(t))].slice(0, limit);
+}

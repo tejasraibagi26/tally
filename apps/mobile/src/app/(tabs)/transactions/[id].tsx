@@ -9,6 +9,7 @@ import { formatCents } from "@tally/core/money";
 import { prettifyPfc } from "@tally/core/pfc";
 import { describeTransactionDetail, splitBalance, splitEvenly, spreadMonthly } from "@tally/core/transactionView";
 import { ruleTargetFor } from "@tally/core/rulesEngine";
+import { resolveTag, suggestTags } from "@tally/core/tagView";
 import {
   useTransaction,
   useUpdateTransaction,
@@ -22,6 +23,7 @@ import {
   type TransactionRow,
 } from "@/lib/queries/transactions";
 import { useCategories, type Category } from "@/lib/queries/categories";
+import { useTags } from "@/lib/queries/tags";
 import { CategoryPickerSheet } from "@/components/CategoryPickerSheet";
 import { MerchantAvatar } from "@/components/transactions/MerchantAvatar";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -52,6 +54,8 @@ export default function TransactionDetailScreen() {
   const { data: t, isLoading, isError, refetch } = useTransaction(id);
   const { data: categoriesData } = useCategories();
   const categories = categoriesData?.categories ?? [];
+  const { data: tagsData } = useTags();
+  const knownTags = (tagsData?.tags ?? []).map((x) => x.tag);
   const update = useUpdateTransaction(id ?? "");
   const del = useDeleteTransaction(id ?? "");
   const rulePreview = useRulePreview(t && !t.isTransfer ? ruleTargetFor(t)?.match : null);
@@ -171,8 +175,8 @@ export default function TransactionDetailScreen() {
     void patch({ tags: next }, { undo: { tags: prev }, toast: message, onUndo: () => setTags(prev) });
   }
 
-  function addTag() {
-    const tag = (tagDraft ?? "").trim();
+  function addTag(input: string) {
+    const tag = resolveTag(input, [...tags, ...knownTags]);
     setTagDraft(null);
     if (!tag || tags.includes(tag)) return;
     saveTags([...tags, tag], `Tagged ${tag}`);
@@ -324,10 +328,11 @@ export default function TransactionDetailScreen() {
                   autoFocus
                   value={tagDraft}
                   onChangeText={setTagDraft}
-                  onSubmitEditing={addTag}
-                  onBlur={addTag}
+                  onSubmitEditing={() => addTag(tagDraft)}
+                  onBlur={() => addTag(tagDraft)}
                   maxLength={40}
-                  placeholder="Tag"
+                  placeholder="Tag name"
+                  accessibilityLabel="New tag name"
                   placeholderTextColor={colors["text-3"]}
                   autoCapitalize="none"
                   returnKeyType="done"
@@ -336,9 +341,15 @@ export default function TransactionDetailScreen() {
                 />
               ) : (
                 <Pressable onPress={() => setTagDraft("")} className="h-8 px-3 rounded-full justify-center" style={{ borderWidth: 1, borderStyle: "dashed", borderColor: colors["border-strong"] }}>
-                  <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }}>+ Tag</Text>
+                  <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }}>+ New tag</Text>
                 </Pressable>
               )}
+              {/* Tags already in use, one tap each; typing narrows them. */}
+              {suggestTags(knownTags, tags, tagDraft ?? "").map((tag) => (
+                <Pressable key={tag} onPress={() => addTag(tag)} accessibilityRole="button" accessibilityLabel={`Add tag ${tag}`} className="h-8 px-3 rounded-full justify-center max-w-full" style={{ borderWidth: 1, borderColor: colors.border }}>
+                  <Text numberOfLines={1} className="font-ui text-text-2" style={{ fontSize: rf(13) }}>+ {tag}</Text>
+                </Pressable>
+              ))}
             </View>
           </Group>
 

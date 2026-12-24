@@ -336,7 +336,7 @@ export function TransactionsList({
         </div>
       )}
 
-      <TransactionDetailPanel transaction={selected ? toDetail(selected) : null} categories={categories} onClose={() => openTransaction(null)} onNavigate={navigate} />
+      <TransactionDetailPanel transaction={selected ? toDetail(selected) : null} categories={categories} knownTags={knownTags} onClose={() => openTransaction(null)} onNavigate={navigate} />
     </>
   );
 }
