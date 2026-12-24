@@ -746,8 +746,13 @@
  * nightly cron re-seeds an existing demo (lib/demo/resetDemo.ts). /privacy
  * matches what the app does and names the operator from OPERATOR_NAME /
  * OPERATOR_EMAIL. /docs no longer overflows its column.
+ *
+ * 2.30.0: the homepage hero shows the app itself (components/marketing/
+ * HeroVisual.tsx, captured from the demo account) under a larger headline,
+ * with left-aligned sections on one 120px/72px rhythm. The signed-out theme
+ * switch is an icon button.
  */
-export const APP_VERSION = "2.29.4";
+export const APP_VERSION = "2.30.0";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

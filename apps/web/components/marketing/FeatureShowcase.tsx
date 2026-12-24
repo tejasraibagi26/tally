@@ -114,9 +114,10 @@ function DesktopShowcase() {
               >
                 <f.icon size={18} strokeWidth={1.75} style={{ color: isActive ? color : "var(--text-3)" }} />
               </span>
-              <span className="flex flex-col gap-0.5 min-w-0 pb-1">
-                <span className={cn("text-[15px] font-medium", isActive ? "text-text" : "text-text-2")}>{f.title}</span>
-                {isActive && <span className="text-[13.5px] text-text-3 leading-snug">{f.body}</span>}
+              <span className="flex flex-col min-w-0">
+                {/* As tall as the icon tile, so the label centres on it. */}
+                <span className={cn("h-9 flex items-center text-[15px] font-medium", isActive ? "text-text" : "text-text-2")}>{f.title}</span>
+                {isActive && <span className="text-[15px] text-text-3 leading-snug pb-1.5">{f.body}</span>}
               </span>
               {isActive && (
                 <span className="absolute bottom-0 left-3.5 right-3.5 h-[2px] bg-border overflow-hidden rounded-full">
@@ -218,7 +219,7 @@ function MobileFeatureCard({ feature }: { feature: Feature }) {
         </span>
         <span className="text-[15px] font-medium text-text">{feature.title}</span>
       </div>
-      <p className="relative text-[13.5px] text-text-3 leading-snug">{feature.body}</p>
+      <p className="relative text-[15px] text-text-3 leading-snug">{feature.body}</p>
       <div
         className="relative rounded-card border border-border p-5 flex items-center justify-center min-h-[180px]"
         style={{ background: "color-mix(in srgb, var(--canvas) 82%, transparent)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)" }}

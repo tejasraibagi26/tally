@@ -42,7 +42,7 @@ export default async function RootPage() {
           <LogoMark size={28} />
           <span className="font-display text-xl text-text">Tally</span>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-3">
           <Link href="/docs" className="text-sm font-medium text-text-2 hover:text-text transition-colors">
             Docs
           </Link>
@@ -57,37 +57,43 @@ export default async function RootPage() {
       </header>
 
       <main>
-        <section className="max-w-[1120px] mx-auto px-6 pt-12 pb-24 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        {/* Sections are 72px apart on phones and 120px on desktop: half from each neighbour. */}
+        <section className="max-w-[1120px] mx-auto px-6 pt-8 lg:pt-16 pb-9 lg:pb-[60px] grid grid-cols-1 lg:grid-cols-[max-content_minmax(0,1fr)] gap-12 lg:gap-24 items-center">
           <div className="flex flex-col gap-6">
             <span className="text-xs font-medium uppercase tracking-[0.08em] text-brand">Private · Self-hosted · Plaid-powered</span>
-            <h1 className="font-display text-[56px] leading-[1.05] text-text">
+            <h1 className="font-display text-[clamp(34px,10.4vw,72px)] lg:text-[clamp(48px,5vw,72px)] leading-[1.02] text-text">
               Every account.
               <br />
               One ledger.
               <br />
               Zero guesswork.
             </h1>
-            <p className="text-[17px] text-text-2 max-w-md leading-relaxed">
+            <p className="text-[18px] text-text-2 max-w-md leading-relaxed">
               Tally connects your banks, cards, and brokerages, categorizes everything automatically, and shows you
               exactly where you stand, without a single spreadsheet.
             </p>
             {/* With a demo to show, it leads: a visitor who can't sign in to
                 an invite-only instance has nothing to do with "Sign in",
-                which steps back to secondary. Without one, the original
-                single-button hero is unchanged. */}
-            <div className="flex items-center gap-4 flex-wrap">
+                which stays in the header. Without one, signing in is the
+                only thing to do here. */}
+            <div className="flex items-center gap-4 flex-wrap max-w-md">
               {demoAvailable && <DemoCta />}
-              <Link
-                href="/login"
-                className={
-                  demoAvailable
-                    ? "ui-btn ui-btn-secondary h-11 px-5 inline-flex items-center rounded-control bg-surface border border-border-strong text-text text-[15px] font-medium hover:bg-sunken transition-colors"
-                    : "ui-btn ui-btn-primary h-11 px-5 inline-flex items-center rounded-control bg-brand text-on-brand text-[15px] font-medium hover:bg-brand-hover transition-colors"
-                }
-              >
-                Sign in →
-              </Link>
-              <span className="text-sm text-text-3">
+              {demoAvailable ? (
+                <Link
+                  href="/docs"
+                  className="ui-btn ui-btn-secondary h-11 px-5 inline-flex items-center rounded-control bg-surface border border-border-strong text-text text-[15px] font-medium hover:bg-sunken transition-colors"
+                >
+                  Self-host it
+                </Link>
+              ) : (
+                <Link
+                  href="/login"
+                  className="ui-btn ui-btn-primary h-11 px-5 inline-flex items-center rounded-control bg-brand text-on-brand text-[15px] font-medium hover:bg-brand-hover transition-colors"
+                >
+                  Sign in
+                </Link>
+              )}
+              <span className="basis-full text-sm text-text-3">
                 {demoAvailable ? (
                   <>No sign-up, and nothing to connect. The demo is sample data.</>
                 ) : (
@@ -105,19 +111,18 @@ export default async function RootPage() {
           <HeroVisual />
         </section>
 
-        <section className="max-w-[1120px] mx-auto px-6 py-20">
-          <ScrollReveal className="flex flex-col items-center gap-2 mb-10 text-center">
-            <h2 className="font-display text-3xl text-text">Everything a spreadsheet promised and never delivered</h2>
-            <p className="text-text-2 max-w-lg">Click through, or just watch it cycle.</p>
+        <section className="max-w-[1120px] mx-auto px-6 py-9 lg:py-[60px]">
+          <ScrollReveal className="mb-8 lg:mb-12 max-w-3xl">
+            <h2 className="font-display text-[clamp(28px,3.2vw,44px)] leading-[1.1] text-balance text-text">Everything a spreadsheet promised and never delivered</h2>
           </ScrollReveal>
           <ScrollReveal>
             <FeatureShowcase />
           </ScrollReveal>
         </section>
 
-        <section className="max-w-[1120px] mx-auto px-6 py-20">
-          <ScrollReveal className="text-center mb-14">
-            <h2 className="font-display text-3xl text-text">From bank login to full picture in minutes</h2>
+        <section className="max-w-[1120px] mx-auto px-6 py-9 lg:py-[60px]">
+          <ScrollReveal className="mb-8 lg:mb-12 max-w-3xl">
+            <h2 className="font-display text-[clamp(28px,3.2vw,44px)] leading-[1.1] text-balance text-text">From bank login to full picture in minutes</h2>
           </ScrollReveal>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {STEPS.map((s, i) => (
@@ -130,7 +135,7 @@ export default async function RootPage() {
           </div>
         </section>
 
-        <section className="max-w-[1120px] mx-auto px-6 pb-24">
+        <section className="max-w-[1120px] mx-auto px-6 pt-9 lg:pt-[60px] pb-[72px] lg:pb-[120px]">
           <ScrollReveal>
             <div className="relative overflow-hidden bg-surface border border-border rounded-panel p-10 flex flex-col items-center gap-5 text-center">
               <div
@@ -158,7 +163,7 @@ export default async function RootPage() {
                 href="/docs"
                 className="ui-btn ui-btn-primary relative h-11 px-6 inline-flex items-center rounded-control bg-brand text-on-brand text-[15px] font-medium hover:bg-brand-hover transition-colors"
               >
-                Read the self-hosting guide →
+                Read the self-hosting guide
               </Link>
             </div>
           </ScrollReveal>

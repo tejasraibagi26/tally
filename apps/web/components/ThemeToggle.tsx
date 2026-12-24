@@ -3,10 +3,9 @@
 import { useEffect, useState } from "react";
 import { Sun, Moon } from "lucide-react";
 import { applyTheme, getStoredTheme, type Theme } from "@/lib/theme";
-import { cn } from "@/lib/cn";
 
 /** `variant="row"` is the SideNav footer form: a full-width nav-style "Appearance" row showing the current theme; clicking flips it. */
-export function ThemeToggle({ variant = "switch" }: { variant?: "switch" | "row" }) {
+export function ThemeToggle({ variant = "icon" }: { variant?: "icon" | "row" }) {
   const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
@@ -43,23 +42,11 @@ export function ThemeToggle({ variant = "switch" }: { variant?: "switch" | "row"
   return (
     <button
       onClick={toggle}
-      role="switch"
-      aria-checked={isDark}
-      aria-label="Toggle color theme"
+      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
       title={isDark ? "Switch to light theme" : "Switch to dark theme"}
-      className={cn(
-        "relative inline-flex items-center flex-none w-[52px] h-7 rounded-full border border-border-strong transition-colors duration-300",
-        isDark ? "bg-sunken" : "bg-surface-2",
-      )}
+      className="flex-none w-9 h-9 rounded-full flex items-center justify-center text-text-2 hover:bg-sunken hover:text-text transition-colors"
     >
-      <span
-        className={cn(
-          "absolute top-0.5 left-0.5 w-6 h-6 rounded-full bg-surface shadow-raised flex items-center justify-center transition-transform duration-300 ease-out",
-          isDark && "translate-x-[24px]",
-        )}
-      >
-        {isDark ? <Moon size={13} strokeWidth={2} className="text-text-2" /> : <Sun size={13} strokeWidth={2} className="text-warning" />}
-      </span>
+      {isDark ? <Moon size={18} strokeWidth={1.75} /> : <Sun size={18} strokeWidth={1.75} />}
     </button>
   );
 }

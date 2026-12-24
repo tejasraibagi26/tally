@@ -439,6 +439,15 @@
   border-color: var(--border);
 }
 
+/* A picture that exists once per theme (the homepage's screenshots). */
+.theme-dark,
+[data-theme="dark"] .theme-light {
+  display: none;
+}
+[data-theme="dark"] .theme-dark {
+  display: block;
+}
+
 body {
   background: var(--canvas);
   color: var(--text);
@@ -654,30 +663,12 @@ body {
   }
 }
 
-@keyframes float-dot {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-}
-
 @keyframes fade-dot {
   0%, 100% {
     opacity: 1;
   }
   50% {
     opacity: 0.3;
-  }
-}
-
-@keyframes draw-line {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
   }
 }
 
@@ -689,12 +680,6 @@ body {
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@keyframes grow-bar {
-  to {
-    width: 68%;
   }
 }
 
