@@ -20,6 +20,7 @@ import { SimplePickerSheet } from "@/components/ui/SimplePickerSheet";
 import { TallyDialog, DialogError } from "@/components/ui/TallyDialog";
 import { Toast } from "@/components/ui/Toast";
 import { ScreenGlow } from "@/components/ui/ScreenGlow";
+import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { type AppearanceMode, applyAppearanceMode, getStoredAppearanceMode, storeAppearanceMode } from "@/theme/appearance";
@@ -191,7 +192,7 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const contentTop = useScreenContentTop();
   const rf = useRF();
-  const { data: profile, isLoading } = useAccountProfile();
+  const { data: profile, isLoading, isError, refetch } = useAccountProfile();
   const { data: alertPrefs } = useAlertPreferences();
   const { data: schedules } = useIncomeSchedules();
   // The Income row leads with the paycheque Tally found ("Nov 14"); the
@@ -276,9 +277,15 @@ export default function SettingsScreen() {
       <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
         <ScreenGlow />
         <View className="px-5 gap-5 pt-1">
-          <Skeleton style={{ height: 72, borderRadius: 18 }} />
-          <SkeletonList rows={4} avatar={false} />
-          <SkeletonList rows={3} avatar={false} />
+          {isError ? (
+            <NotLoaded onRetry={refetch} />
+          ) : (
+            <>
+              <Skeleton style={{ height: 72, borderRadius: 18 }} />
+              <SkeletonList rows={4} avatar={false} />
+              <SkeletonList rows={3} avatar={false} />
+            </>
+          )}
         </View>
       </View>
     );

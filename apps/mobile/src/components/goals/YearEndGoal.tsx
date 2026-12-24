@@ -6,6 +6,7 @@ import { formatCents } from "@tally/core/money";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { PillButton } from "@/components/ui/PillButton";
 import { Card } from "@/components/ui/Card";
+import { NotLoaded } from "@/components/ui/NotLoaded";
 import { FormSheet, SheetAmountInput, SheetField, SheetError } from "@/components/ui/FormSheet";
 import { GoalChart } from "@/components/charts/GoalChart";
 import { GoalCard, usePrivateMoney } from "@/components/overview/GoalCard";
@@ -43,6 +44,10 @@ export function YearEndGoal() {
         <View className="px-5 gap-4">
           <Skeleton style={{ height: 190, borderRadius: 12 }} />
           <Skeleton style={{ height: 240, borderRadius: 12 }} />
+        </View>
+      ) : goal.isError && !goal.data ? (
+        <View className="px-5">
+          <NotLoaded onRetry={goal.refetch} />
         </View>
       ) : g ? (
         <WithGoal onHow={() => setHowOpen(true)} />

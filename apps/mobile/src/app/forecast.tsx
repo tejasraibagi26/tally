@@ -7,6 +7,7 @@ import { formatCents } from "@tally/core/money";
 import { FORECAST_RANGES, type ForecastDay, type ForecastEvent, type ForecastRange } from "@tally/core/forecast";
 import { Card } from "@/components/ui/Card";
 import { ScreenGlow } from "@/components/ui/ScreenGlow";
+import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { ForecastChart } from "@/components/charts/ForecastChart";
 import { ForecastHowItWorksDialog } from "@/components/forecast/ForecastHowItWorksDialog";
@@ -52,6 +53,15 @@ export default function ForecastScreen() {
     return (
       <View className="flex-1 bg-canvas">
         <SkeletonScreen top={contentTop} />
+      </View>
+    );
+  }
+
+  if (forecast.isError && !f) {
+    return (
+      <View className="flex-1 bg-canvas px-5" style={{ paddingTop: contentTop }}>
+        <ScreenGlow />
+        <NotLoaded onRetry={forecast.refetch} />
       </View>
     );
   }

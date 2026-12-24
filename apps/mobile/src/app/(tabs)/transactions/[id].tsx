@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { View, Text, ScrollView, Pressable, TextInput, Switch, Platform, Alert } from "react-native";
 import { PillButton } from "@/components/ui/PillButton";
@@ -21,6 +22,7 @@ import {
   useSetMerchantRename,
   type TransactionPatch,
   type TransactionRow,
+  findListedTransaction,
 } from "@/lib/queries/transactions";
 import { useCategories, type Category } from "@/lib/queries/categories";
 import { useTags } from "@/lib/queries/tags";
@@ -51,7 +53,12 @@ export default function TransactionDetailScreen() {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const rf = useRF();
-  const { data: t, isLoading, isError, refetch } = useTransaction(id);
+  const queryClient = useQueryClient();
+  const detail = useTransaction(id);
+  const { isLoading, refetch } = detail;
+  // Never opened before and offline now: the list's copy has nearly all of it.
+  const t = detail.data ?? (detail.isError ? findListedTransaction(queryClient, id) : undefined);
+  const isError = detail.isError && !t;
   const { data: categoriesData } = useCategories();
   const categories = categoriesData?.categories ?? [];
   const { data: tagsData } = useTags();

@@ -127,7 +127,7 @@ export default function ReviewScreen() {
       <View className="flex-1 justify-center px-5">
         {isLoading ? (
           <Skeleton style={{ height: 320, borderRadius: 18 }} />
-        ) : isError ? (
+        ) : isError && !data ? (
           <Text className="font-ui text-text-2 text-center" style={{ fontSize: rf(14) }}>{"Couldn't load transactions to review."}</Text>
         ) : !current ? (
           <View className="items-center gap-3">

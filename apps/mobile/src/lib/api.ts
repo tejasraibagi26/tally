@@ -7,6 +7,7 @@
 
 import { Platform } from "react-native";
 import { APP_VERSION, BUILD_SHA } from "@/lib/version";
+import { isOffline, reportReached, reportUnreachable } from "@/lib/connectivity";
 
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "https://tally.useuplift.live";
 
@@ -98,16 +99,40 @@ async function rawFetch(path: string, options: RequestInit, accessToken: string 
   for (const [k, v] of Object.entries((cachedClientHeaders ??= clientHeaders()))) headers.set(k, v);
   if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
   if (options.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
-  const backoffMs = [500, 1500];
+  // Already known to be offline: fail at once, checkConnection() finds the way back.
+  const backoffMs = isOffline() ? [] : [500, 1500];
+  const startedAt = Date.now();
   for (let attempt = 0; ; attempt++) {
     try {
-      return await fetch(`${API_URL}${path}`, { ...options, headers });
+      const res = await fetch(`${API_URL}${path}`, { ...options, headers });
+      reportReached();
+      return res;
     } catch {
       if (attempt >= backoffMs.length) {
+        reportUnreachable(startedAt);
         throw new NetworkError("Couldn't reach the server. Check your connection and try again.");
       }
       await delay(backoffMs[attempt]!);
     }
+  }
+}
+
+const CHECK_TIMEOUT_MS = 8000;
+
+/**
+ * While offline: is the server back? Any answer counts (this one is a 401,
+ * it sends no token), and lib/connectivity takes it from there.
+ */
+export async function checkConnection(): Promise<void> {
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), CHECK_TIMEOUT_MS);
+  try {
+    await fetch(`${API_URL}/api/config`, { headers: (cachedClientHeaders ??= clientHeaders()), signal: abort.signal });
+    reportReached();
+  } catch {
+    // Still offline.
+  } finally {
+    clearTimeout(timer);
   }
 }
 

@@ -5,6 +5,7 @@ import { rollUpPositions, type Position } from "@tally/core/investments";
 import { Card } from "@/components/ui/Card";
 import { MoneyText } from "@/components/ui/MoneyText";
 import { ScreenGlow } from "@/components/ui/ScreenGlow";
+import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { SimplePickerSheet } from "@/components/ui/SimplePickerSheet";
 import { PositionRow, Segmented } from "@/components/investments/parts";
@@ -49,6 +50,15 @@ export default function InvestmentHoldingsScreen() {
       <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(15) }}>Sort</Text>
     </Pressable>
   );
+
+  if (data.isError) {
+    return (
+      <View className="flex-1 bg-canvas px-5" style={{ paddingTop: contentTop }}>
+        <ScreenGlow />
+        <NotLoaded onRetry={data.refetch} />
+      </View>
+    );
+  }
 
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>

@@ -1,8 +1,9 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AppState, Platform } from "react-native";
 import * as LocalAuthentication from "expo-local-authentication";
-import { apiPost, ApiError, NetworkError, setAccessToken, registerRefreshHandler, registerSessionExpiredHandler } from "@/lib/api";
+import { apiPost, ApiError, setAccessToken, registerRefreshHandler, registerSessionExpiredHandler } from "@/lib/api";
 import { getStoredTokens, storeTokens, clearTokens } from "@/lib/tokenStorage";
+import { clearOfflineCache, startOfflineCache } from "@/lib/offlineCache";
 import { getStoredBiometricLockEnabled, storeBiometricLockEnabled } from "@/lib/biometricLock";
 
 interface User {
@@ -83,11 +84,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setAccessToken(res.accessToken);
         return res.accessToken;
       } catch (err) {
-        // Offline isn't signed out: let the request fail as a network error
-        // and keep the session. Only the server refusing the refresh token
-        // (revoked by a password change, expired, signed out) ends it.
-        if (err instanceof NetworkError) throw err;
-        return null;
+        // Offline isn't signed out, and neither is a server having trouble:
+        // let the request fail and keep the session (and its offline copy).
+        // Only the server refusing the refresh token (revoked by a password
+        // change, expired, signed out) ends it.
+        if (err instanceof ApiError && err.status < 500 && err.status !== 429) return null;
+        throw err;
       }
     });
 
@@ -96,6 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setAccessToken(null);
       setUser(null);
       setStatus("unauthenticated");
+      clearOfflineCache();
     });
 
     (async () => {
@@ -103,6 +106,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setBiometricLockEnabledState(lockEnabled);
       if (tokens) {
         setAccessToken(tokens.accessToken);
+        // Before any screen mounts, so they open on the saved data.
+        await startOfflineCache();
         setStatus("authenticated");
         // A relaunch that restores an existing session is exactly the
         // "someone else opens it" case this protects against, so it starts
@@ -165,6 +170,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const res = await apiPost<LoginResponse>("/api/auth/mobile/login", { email, password, deviceInfo: `${Platform.OS} ${Platform.Version}` });
         await storeTokens(res.accessToken, res.refreshToken);
         setAccessToken(res.accessToken);
+        // Never another account's leftovers.
+        clearOfflineCache();
+        await startOfflineCache();
         setUser(res.user);
         setStatus("authenticated");
         // A stale true from a prior session (logged out while locked, say)
@@ -183,6 +191,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(null);
         setStatus("unauthenticated");
         setIsLocked(false);
+        clearOfflineCache();
       },
     }),
     [status, user, isLocked, isCovered, biometricLockEnabled],

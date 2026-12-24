@@ -16,6 +16,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.31.0",
+    date: "2026-12-24",
+    changes: [
+      { kind: "new", text: "Tally works without a connection: it opens with the last data it loaded, says how old it is, and refreshes when you're back online. Changes still need a connection." },
+      { kind: "fixed", text: "A short server problem no longer signs you out." },
+    ],
+  },
+  {
     version: "2.30.0",
     date: "2026-12-24",
     changes: [

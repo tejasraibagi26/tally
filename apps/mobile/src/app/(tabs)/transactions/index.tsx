@@ -20,6 +20,7 @@ import { useThemeColors } from "@/theme/useThemeColors";
 import { hairline } from "@/theme/colors";
 import { useRF } from "@/theme/responsiveFont";
 import { ScreenGlow } from "@/components/ui/ScreenGlow";
+import { NotLoaded } from "@/components/ui/NotLoaded";
 import { SyncBanner } from "@/components/accounts/AccountsSummary";
 import { useTabBarBottomClearance } from "@/lib/useTabBarBottomClearance";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -125,7 +126,7 @@ export default function TransactionsScreen() {
   }
 
   const { data: accountsData } = useAccounts();
-  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage, refetch, isRefetching } = useTransactions(queryFilters);
+  const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage, refetch, isRefetching } = useTransactions(queryFilters);
 
   // Matches web's transactions page (SyncButton products={["transactions"]})
   // -- syncs every item's transactions, not just balances, since this is the
@@ -340,6 +341,8 @@ export default function TransactionsScreen() {
         ListEmptyComponent={
           isLoading ? (
             <View className="mt-2"><SkeletonList rows={8} /></View>
+          ) : isError && !data ? (
+            <View className="mt-2"><NotLoaded onRetry={refetch} /></View>
           ) : activeCount === 0 && !searchQuery ? (
             <View className="rounded-card bg-surface border-card border-ink p-8 mt-2">
               <EmptyState

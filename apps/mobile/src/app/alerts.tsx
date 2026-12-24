@@ -4,6 +4,7 @@ import { View, Text, ScrollView, TextInput, Switch, KeyboardAvoidingView, Platfo
 import { PieChart, Receipt, Repeat, Landmark, Target, PiggyBank, TrendingDown, type LucideIcon } from "lucide-react-native";
 import { Card } from "@/components/ui/Card";
 import { ScreenGlow } from "@/components/ui/ScreenGlow";
+import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
@@ -130,7 +131,9 @@ export default function AlertsScreen() {
           Tally emails you when something needs a look. Each alert is sent once.
         </Text>
 
-        {prefs.isLoading || !prefs.data ? (
+        {prefs.isError && !prefs.data ? (
+          <NotLoaded onRetry={prefs.refetch} />
+        ) : prefs.isLoading || !prefs.data ? (
           <SkeletonList rows={4} avatar={false} />
         ) : (
           <>
@@ -227,6 +230,8 @@ export default function AlertsScreen() {
           <Text className="font-ui-semibold text-text-2 px-1" style={{ textTransform: "uppercase", fontSize: rf(13) }}>Recent alerts</Text>
           {history.isLoading ? (
             <SkeletonList rows={3} avatar={false} />
+          ) : history.isError && !history.data ? (
+            <NotLoaded onRetry={history.refetch} />
           ) : (history.data?.alerts.length ?? 0) === 0 ? (
             <Text className="font-ui text-text-3 px-1" style={{ fontSize: rf(13) }}>No alerts yet. They&apos;ll show up here as they&apos;re sent.</Text>
           ) : (

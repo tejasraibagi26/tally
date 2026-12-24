@@ -3,6 +3,7 @@ import { SkeletonList } from "@/components/ui/Skeleton";
 import { View, Text, ScrollView, TextInput, Switch, KeyboardAvoidingView, Platform } from "react-native";
 import { Card } from "@/components/ui/Card";
 import { ScreenGlow } from "@/components/ui/ScreenGlow";
+import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
@@ -108,7 +109,9 @@ export default function SafeToSpendScreen() {
 
         <NextPaychequeCard />
 
-        {settings.isLoading || !settings.data ? (
+        {settings.isError && !settings.data ? (
+          <NotLoaded onRetry={settings.refetch} />
+        ) : settings.isLoading || !settings.data ? (
           <SkeletonList rows={3} avatar={false} />
         ) : (
           <>

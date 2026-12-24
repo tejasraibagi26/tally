@@ -646,8 +646,13 @@ import Constants from "expo-constants";
  * by typing (@tally/core/tagView's suggestTags, same as web 2.31.0).
  *
  * 2.30.0: a tag's screen lists its transactions, biggest first (web 2.32.0).
+ *
+ * 2.31.0: opens and reads without a connection. The last data each screen
+ * loaded is kept on the phone (lib/offlineCache.ts), an "Offline" pill says
+ * how old it is (components/OfflinePill.tsx), and everything refreshes when
+ * the server can be reached again. Read-only: changes need a connection.
  */
-export const APP_VERSION = "2.30.0";
+export const APP_VERSION = "2.31.0";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

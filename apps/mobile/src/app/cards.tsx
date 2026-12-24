@@ -114,7 +114,7 @@ export default function CardsScreen() {
         }
       >
         {syncBanner && <SyncBanner tone="warning" title={syncBanner.title} body={syncBanner.body} onDismiss={() => setSyncBanner(null)} />}
-        {isError ? (
+        {isError && !data ? (
           <View className="rounded-card bg-surface border-card border-ink p-5 items-center gap-2">
             <Text className="font-ui text-text" style={{ fontSize: rf(14) }}>Couldn't load your cards</Text>
             <Pressable onPress={() => refetch()} hitSlop={8}>

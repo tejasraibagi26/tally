@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData, type QueryClient } from "@tanstack/react-query";
 import type { RuleMatch } from "@tally/core/rulesEngine";
 import { apiGet, apiPatch, apiPost, apiPut, apiDelete } from "@/lib/api";
 
@@ -60,6 +60,16 @@ export function useTransaction(id: string | undefined) {
     enabled: Boolean(id),
     queryFn: () => apiGet<TransactionRow>(`/api/transactions/${id}`),
   });
+}
+
+/** The row as any loaded transactions list has it, for when its own request can't be made. */
+export function findListedTransaction(queryClient: QueryClient, id: string | undefined): TransactionRow | undefined {
+  for (const [, data] of queryClient.getQueriesData<InfiniteData<TransactionsResponse>>({ queryKey: ["transactions"] })) {
+    // ["transactions", "review"] shares the prefix but isn't paged.
+    const row = data?.pages?.flatMap((p) => p.items).find((r) => r.id === id);
+    if (row) return row;
+  }
+  return undefined;
 }
 
 export function useTransactions(filters: Record<string, string> = {}) {

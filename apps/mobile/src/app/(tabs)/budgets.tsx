@@ -138,7 +138,7 @@ export default function BudgetsScreen() {
             <Skeleton style={{ height: 130, borderRadius: 18 }} />
             <Skeleton style={{ height: 320, borderRadius: 18 }} />
           </View>
-        ) : isError ? (
+        ) : isError && !data ? (
           <View className="px-5">
             <View className="rounded-card bg-surface border-card border-ink p-8 items-center gap-3">
               <Text className="font-ui text-text-2 text-center" style={{ fontSize: rf(14) }}>{"Couldn't load budgets."}</Text>

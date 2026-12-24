@@ -12,6 +12,7 @@ import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
 import { hairline } from "@/theme/colors";
 import { ScreenGlow } from "@/components/ui/ScreenGlow";
+import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { Trash2, Check, SplitSquareVertical, ChevronDown, ChevronRight } from "lucide-react-native";
 
@@ -90,7 +91,7 @@ export default function SubscriptionsScreen() {
   const colors = useThemeColors();
   const rf = useRF();
   const contentTop = useScreenContentTop();
-  const { data, isLoading } = useSubscriptions();
+  const { data, isLoading, isError, refetch } = useSubscriptions();
   const deleteSubscription = useDeleteSubscription();
   const [addOpen, setAddOpen] = useState(false);
   const streams = (data?.streams ?? []).filter((s) => s.status !== "cancelled");
@@ -138,6 +139,8 @@ export default function SubscriptionsScreen() {
 
       {isLoading ? (
         <SkeletonList rows={5} />
+      ) : isError && !data ? (
+        <NotLoaded onRetry={refetch} />
       ) : (
         <Card className="px-5">
           {streams.map((s, i, arr) => (

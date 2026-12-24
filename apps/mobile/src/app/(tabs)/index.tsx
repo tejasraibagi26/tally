@@ -205,14 +205,14 @@ export default function OverviewScreen() {
             />
             {/* Web's goal view ends its lead group on this card too. */}
             <Card className="p-4">
-              <NetWorthHero variant="card" netCents={netCents} points={trend.data?.points ?? []} loading={accounts.isLoading} onScrubChange={setIsScrubbingChart} />
+              <NetWorthHero variant="card" netCents={netCents} points={trend.data?.points ?? []} loading={!accounts.data} onScrubChange={setIsScrubbingChart} />
             </Card>
           </View>
         ) : (
         <>
         {/* Hero net worth -- unboxed, per MOBILE_DESIGN.md */}
         <HeroSurface>
-          <NetWorthHero netCents={netCents} points={trend.data?.points ?? []} loading={accounts.isLoading} onScrubChange={setIsScrubbingChart} />
+          <NetWorthHero netCents={netCents} points={trend.data?.points ?? []} loading={!accounts.data} onScrubChange={setIsScrubbingChart} />
         </HeroSurface>
         </>
         )}

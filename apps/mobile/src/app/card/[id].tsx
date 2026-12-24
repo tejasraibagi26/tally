@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter, Stack, type Href } from "expo-router";
 import { ChevronRight } from "lucide-react-native";
 import { formatCents, formatPercent } from "@tally/core/money";
 import { ScreenGlow } from "@/components/ui/ScreenGlow";
+import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Sheet } from "@/components/ui/Sheet";
@@ -38,7 +39,7 @@ export default function CardScreen() {
   const colors = useThemeColors();
   const contentTop = useScreenContentTop();
   const { hidden } = usePrivacy();
-  const { data, isLoading } = useLiabilities();
+  const { data, isLoading, isError, refetch } = useLiabilities();
   const row = cardRows(data?.cards ?? [], data?.institutions).find((r) => r.card.accountId === id) ?? null;
   const [limitOpen, setLimitOpen] = useState(false);
 
@@ -47,7 +48,9 @@ export default function CardScreen() {
       <Stack.Screen options={{ headerTitle: row?.displayName ?? "Card" }} />
       <ScreenGlow />
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 26, paddingBottom: 40 }}>
-        {isLoading || !row ? (
+        {isError && !data ? (
+          <NotLoaded onRetry={refetch} />
+        ) : isLoading || !row ? (
           isLoading ? (
             <View className="gap-3">
               <Skeleton style={{ width: 88, height: 56, borderRadius: 12 }} />
@@ -181,7 +184,7 @@ function Charges({ row, hidden }: { row: CardRowData; hidden: boolean }) {
   const router = useRouter();
   const from = row.card.liability?.lastStatementIssueDate ?? null;
   const filters: Record<string, string> = { account: row.card.accountId, ...(from ? { from, to: todayISO() } : {}) };
-  const { data, isLoading } = useTransactions(filters);
+  const { data, isLoading, isError, refetch } = useTransactions(filters);
   const items = data?.pages[0]?.items.slice(0, 5) ?? [];
   const total = data?.pages[0]?.pagination.total ?? 0;
   return (
@@ -192,6 +195,8 @@ function Charges({ row, hidden }: { row: CardRowData; hidden: boolean }) {
             <Skeleton key={i} style={{ height: 36, borderRadius: 10 }} />
           ))}
         </View>
+      ) : isError && !data ? (
+        <NotLoaded onRetry={refetch} />
       ) : items.length === 0 ? (
         <Text className="font-ui text-text-3 px-1" style={{ fontSize: rf(13.5) }}>No charges yet this cycle.</Text>
       ) : (

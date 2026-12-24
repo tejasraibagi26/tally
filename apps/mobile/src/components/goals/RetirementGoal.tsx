@@ -7,6 +7,7 @@ import { useRouter } from "expo-router";
 import { formatCents, formatPercent } from "@tally/core/money";
 import { ageAsOf, fireMilestones, fireNumber, fireProgressPct, fireWhatIfs, projectionSeries, realReturn, requiredMonthlySaving, yearsToFire } from "@tally/core/fireMath";
 import { Card } from "@/components/ui/Card";
+import { NotLoaded } from "@/components/ui/NotLoaded";
 import { MoneyText } from "@/components/ui/MoneyText";
 import { AppSlider } from "@/components/ui/AppSlider";
 import { FireChart } from "@/components/charts/FireChart";
@@ -53,10 +54,19 @@ interface Plan {
 // nothing here pads for the header.
 export function RetirementGoal() {
   const contentTop = 0;
-  const { data: defaults, isLoading: loadingDefaults } = useFireDefaults();
-  const { data: settingsData, isLoading: loadingSettings } = useFireSettings();
+  const defaultsQuery = useFireDefaults();
+  const settingsQuery = useFireSettings();
+  const { data: defaults, isLoading: loadingDefaults } = defaultsQuery;
+  const { data: settingsData, isLoading: loadingSettings } = settingsQuery;
   const [startFromZero, setStartFromZero] = useState(false);
 
+  if ((defaultsQuery.isError && !defaults) || (settingsQuery.isError && !settingsData)) {
+    return (
+      <View className="flex-1 px-5">
+        <NotLoaded onRetry={() => Promise.all([defaultsQuery.refetch(), settingsQuery.refetch()])} />
+      </View>
+    );
+  }
   if (loadingDefaults || loadingSettings || !defaults || settingsData === undefined) {
     // Full-width blocks in the planner's shape (answer, chart, inputs), like
     // the Year-end tab's skeleton -- not the generic screen skeleton, whose

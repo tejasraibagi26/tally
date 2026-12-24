@@ -10,6 +10,7 @@ import { apiGet } from "@/lib/api";
 import { Card } from "@/components/ui/Card";
 import { MoneyText } from "@/components/ui/MoneyText";
 import { ScreenGlow } from "@/components/ui/ScreenGlow";
+import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
@@ -85,7 +86,9 @@ export default function YearInReviewScreen() {
           </View>
         </View>
 
-        {q.isLoading || !r ? (
+        {q.isError && !r ? (
+          <NotLoaded onRetry={q.refetch} />
+        ) : q.isLoading || !r ? (
           <SkeletonList rows={6} avatar={false} />
         ) : r.months.length === 0 ? (
           <Text className="font-ui text-text-2 px-1" style={{ fontSize: rf(14) }}>Nothing recorded for {r.year}.</Text>

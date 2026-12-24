@@ -7,6 +7,7 @@ import { PillButton } from "@/components/ui/PillButton";
 import { formatCents } from "@tally/core/money";
 import { Card } from "@/components/ui/Card";
 import { ScreenGlow } from "@/components/ui/ScreenGlow";
+import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { useLoans, type LoanSummary } from "@/lib/queries/loans";
 import { usePrivacy } from "@/lib/PrivacyContext";
@@ -43,7 +44,7 @@ export default function LoansScreen() {
   const router = useRouter();
   const contentTop = useScreenContentTop();
   const { hidden } = usePrivacy();
-  const { data, isLoading, refetch, isRefetching } = useLoans();
+  const { data, isLoading, isError, refetch, isRefetching } = useLoans();
   const money = (c: number, currency: string) => (hidden ? "••••" : formatCents(c) + (currency !== "CAD" ? ` ${currency}` : ""));
   const loans = data?.loans ?? [];
 
@@ -67,7 +68,9 @@ export default function LoansScreen() {
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40, gap: 12 }}
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} />}
       >
-        {loans.length === 0 ? (
+        {isError && !data ? (
+          <NotLoaded onRetry={refetch} />
+        ) : loans.length === 0 ? (
           // The app's one empty-state shape (EmptyState in a card, like Tags), with a way forward.
           <Card className="py-10 px-5 gap-6">
             <EmptyState

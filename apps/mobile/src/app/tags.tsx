@@ -6,6 +6,7 @@ import { formatCents } from "@tally/core/money";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ScreenGlow } from "@/components/ui/ScreenGlow";
+import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
@@ -25,7 +26,7 @@ export default function TagsScreen() {
   const colors = useThemeColors();
   const router = useRouter();
   const contentTop = useScreenContentTop();
-  const { data, isLoading } = useTags();
+  const { data, isLoading, isError, refetch } = useTags();
 
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
@@ -33,6 +34,8 @@ export default function TagsScreen() {
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 12, paddingBottom: 40 }}>
         {isLoading ? (
           <SkeletonList rows={4} avatar={false} />
+        ) : isError && !data ? (
+          <NotLoaded onRetry={refetch} />
         ) : (data?.tags.length ?? 0) === 0 ? (
           // Same card, icon and words as web's Tags page (app/(app)/tags/page.tsx), with mobile's own way to tag.
           <Card className="py-10 px-5">

@@ -9,6 +9,7 @@ import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
 import { hairline } from "@/theme/colors";
 import { ScreenGlow } from "@/components/ui/ScreenGlow";
+import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { FormSheet, SheetField, SheetInput } from "@/components/ui/FormSheet";
 import { HeaderTextAction } from "@/components/ui/HeaderTextAction";
@@ -62,7 +63,7 @@ export default function ApiTokensScreen() {
   const colors = useThemeColors();
   const rf = useRF();
   const contentTop = useScreenContentTop();
-  const { data, isLoading } = useApiTokens();
+  const { data, isLoading, isError, refetch } = useApiTokens();
   const createToken = useCreateApiToken();
 
   const [open, setOpen] = useState(false);
@@ -108,6 +109,8 @@ export default function ApiTokensScreen() {
 
         {isLoading ? (
           <SkeletonList rows={2} avatar={false} />
+        ) : isError && !data ? (
+          <NotLoaded onRetry={refetch} />
         ) : (
           <>
             {revealedKey && (

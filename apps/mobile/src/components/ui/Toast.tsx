@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { View, Text, Pressable, Animated } from "react-native";
+import { OFFLINE_PILL_CLEARANCE } from "@/components/OfflinePill";
+import { useConnectivity } from "@/lib/connectivity";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
 
@@ -28,6 +30,7 @@ export function Toast({
 }) {
   const rf = useRF();
   const colors = useThemeColors();
+  const { offline } = useConnectivity();
   const [opacity] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
@@ -46,7 +49,7 @@ export function Toast({
 
   if (!message) return null;
   return (
-    <Animated.View pointerEvents={action ? "box-none" : "none"} style={{ position: "absolute", left: 0, right: 0, bottom, alignItems: "center", opacity }}>
+    <Animated.View pointerEvents={action ? "box-none" : "none"} style={{ position: "absolute", left: 0, right: 0, bottom: bottom + (offline ? OFFLINE_PILL_CLEARANCE : 0), alignItems: "center", opacity }}>
       <View className="flex-row items-center gap-2 rounded-full bg-raised px-4 py-2.5" style={{ borderWidth: 1, borderColor: colors.border }} accessibilityLiveRegion="polite">
         <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: tone === "negative" ? colors.negative : colors.positive }} />
         <Text className="font-ui-medium text-text" style={{ fontSize: rf(13) }}>{message}</Text>

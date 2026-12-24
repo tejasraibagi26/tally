@@ -372,6 +372,14 @@ notice and at most one action. Cards only render what it returns.
 - Loading is shape-matched skeletons; no data + error is a "Couldn't load"
   card with Try again; cached data + error keeps the data with a banner.
 
+**Offline (v2.31.0, every screen).** The last data each screen loaded is kept
+on the phone (`lib/offlineCache.ts`; private cache folder, deleted on
+sign-out) and shown when the server can't be reached. `OfflinePill` floats at
+the bottom with the age of the oldest data on screen; tapping it checks again.
+A screen that never loaded shows `NotLoaded` (`isError && !data`), never its
+empty state. Offline is read-only: a change that fails turns the pill into
+"Not saved. Changes need a connection".
+
 ### 5.5b Investments
 
 Pushed screen from the More sheet, same order and shared logic as web

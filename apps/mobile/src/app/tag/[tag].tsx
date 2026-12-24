@@ -7,6 +7,7 @@ import { formatCents, formatPercent } from "@tally/core/money";
 import { Card } from "@/components/ui/Card";
 import { MerchantAvatar } from "@/components/transactions/MerchantAvatar";
 import { ScreenGlow } from "@/components/ui/ScreenGlow";
+import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
@@ -32,7 +33,7 @@ export default function TagScreen() {
   const series = chartSeries[colorScheme === "dark" ? "dark" : "light"];
   const { tag: raw } = useLocalSearchParams<{ tag: string }>();
   const tag = decodeURIComponent(raw ?? "");
-  const { data: s, isLoading } = useTag(tag);
+  const { data: s, isLoading, isError, refetch } = useTag(tag);
 
   const maxDay = Math.max(1, ...(s?.byDay.map((d) => d.total) ?? [1]));
   const span: { date: string; total: number }[] = [];
@@ -51,7 +52,9 @@ export default function TagScreen() {
       <Stack.Screen options={{ title: tag }} />
       <ScreenGlow />
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 14, paddingBottom: 40 }}>
-        {isLoading || !s ? (
+        {isError && !s ? (
+          <NotLoaded onRetry={refetch} />
+        ) : isLoading || !s ? (
           <>
             <Skeleton style={{ height: 36, width: 180, marginTop: 8 }} />
             <SkeletonList rows={5} />

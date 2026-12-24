@@ -16,11 +16,13 @@ import { resetAppIcon } from "@/lib/appIcon";
 import { scheduleInstallExpiryReminders } from "@/lib/installExpiry";
 import { popVars } from "@/theme/pop";
 import { queryClient } from "@/lib/queryClient";
+import { hasRestoredData } from "@/lib/offlineCache";
 import { fontsToLoad } from "@/theme/fonts";
 import { applyStoredAppearanceModeSync } from "@/theme/appearance";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useResponsiveFontScale } from "@/theme/responsiveFont";
 import { moreSheetDetent } from "@/lib/moreSheet";
+import { OfflinePill } from "@/components/OfflinePill";
 import { BootSplash, PrivacyCover } from "@/components/BootSplash";
 
 SplashScreen.preventAutoHideAsync();
@@ -29,6 +31,8 @@ applyStoredAppearanceModeSync();
 
 // Longest the boot screen waits on first data before letting go anyway.
 const BOOT_DATA_TIMEOUT_MS = 6000;
+// With saved data to open on, a slow or missing connection isn't worth waiting out.
+const BOOT_SAVED_DATA_TIMEOUT_MS = 2500;
 
 /**
  * True once the first screen's initial queries have settled (or after
@@ -49,7 +53,7 @@ function useInitialDataSettled(active: boolean): boolean {
   useEffect(() => {
     if (!active) return;
     const grace = setTimeout(() => setGraceOver(true), 1200);
-    const cap = setTimeout(() => setTimedOut(true), BOOT_DATA_TIMEOUT_MS);
+    const cap = setTimeout(() => setTimedOut(true), hasRestoredData() ? BOOT_SAVED_DATA_TIMEOUT_MS : BOOT_DATA_TIMEOUT_MS);
     return () => {
       clearTimeout(grace);
       clearTimeout(cap);
@@ -244,6 +248,7 @@ function RootNavigator() {
               <Stack.Screen name="login" />
             </Stack.Protected>
           </Stack>
+          <OfflinePill />
           </ThemeProvider>
           </View>
         </>

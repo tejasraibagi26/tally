@@ -19,6 +19,7 @@ import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
 import { hairline } from "@/theme/colors";
 import { ScreenGlow } from "@/components/ui/ScreenGlow";
+import { NotLoaded } from "@/components/ui/NotLoaded";
 import { FormSheet, SheetAmountInput, SheetField, SheetInput, SheetPickerRow } from "@/components/ui/FormSheet";
 import { HeaderTextAction } from "@/components/ui/HeaderTextAction";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
@@ -91,7 +92,7 @@ function ScheduleRow({ schedule, isLast }: { schedule: IncomeSchedule; isLast: b
 export default function IncomeSchedulesScreen() {
   const rf = useRF();
   const contentTop = useScreenContentTop();
-  const { data, isLoading } = useIncomeSchedules();
+  const { data, isLoading, isError, refetch } = useIncomeSchedules();
   const { data: accountsData } = useAccounts();
   const { data: categoriesData } = useCategories();
   const createSchedule = useCreateIncomeSchedule();
@@ -163,6 +164,8 @@ export default function IncomeSchedulesScreen() {
         </View>
         {isLoading ? (
           <SkeletonList rows={2} avatar={false} />
+        ) : isError && !data ? (
+          <NotLoaded onRetry={refetch} />
         ) : (data?.schedules.length ?? 0) > 0 ? (
           <Card className="px-5">
             {data!.schedules.map((s, i, arr) => (
