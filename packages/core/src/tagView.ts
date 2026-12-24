@@ -9,6 +9,8 @@
 
 export interface TaggedRow {
   id: string;
+  name: string;
+  logoUrl: string | null;
   date: string; // YYYY-MM-DD
   amount: number; // cents, signed (spend negative)
   isTransfer: boolean;
@@ -32,6 +34,8 @@ export interface TagSummary {
   /** spend ÷ days; null for one day or none. */
   perDay: number | null;
   byCategory: { key: string; label: string; colorSlot: number; total: number; share: number }[];
+  /** What went into the total, biggest cost first; money back in comes last. */
+  byTransaction: { id: string; name: string; logoUrl: string | null; date: string; amount: number; categoryLabel: string }[];
   /** Spend per day with any, ascending. */
   byDay: { date: string; total: number }[];
 }
@@ -71,6 +75,9 @@ export function summarizeTag(tag: string, rows: TaggedRow[]): TagSummary {
     days,
     perDay: days > 1 ? Math.round(spend / days) : null,
     byCategory: positive.sort((a, b) => b.total - a.total).map((c) => ({ ...c, share: c.total / catTotal })),
+    byTransaction: [...counted]
+      .sort((a, b) => a.amount - b.amount || b.date.localeCompare(a.date))
+      .map((r) => ({ id: r.id, name: r.name, logoUrl: r.logoUrl, date: r.date, amount: r.amount, categoryLabel: r.categoryName ?? "Uncategorized" })),
     byDay: [...perDay.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([date, total]) => ({ date, total })),
   };
 }

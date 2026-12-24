@@ -2,16 +2,16 @@ import Image, { type StaticImageData } from "next/image";
 import { cn } from "@/lib/cn";
 import overviewDesktopLight from "./shots/overview-desktop-light.webp";
 import overviewDesktopDark from "./shots/overview-desktop-dark.webp";
-import overviewPhoneLight from "./shots/overview-phone-light.webp";
-import overviewPhoneDark from "./shots/overview-phone-dark.webp";
-import budgetsPhoneLight from "./shots/budgets-phone-light.webp";
-import budgetsPhoneDark from "./shots/budgets-phone-dark.webp";
+import appLight from "./shots/app-overview-light.webp";
+import appDark from "./shots/app-overview-dark.webp";
 
 /**
  * The homepage hero: the real app, captured from the seeded demo account
  * (npm run seed:demo) with the demo banner hidden -- never a real user's
- * data. Overview and Budgets in both themes: 1280x800 for the desktop
- * window, 390x844 for the phone. Recapture when either page changes shape.
+ * data. Overview in both themes: the website at 1280x800 in the window, and
+ * the iOS app (iPhone 17 Pro simulator) in the phone, not the website at
+ * phone width. Take both on the same day so their figures agree, and again
+ * when either Overview changes shape.
  *
  * The pair for each shot is swapped by CSS (.theme-light / .theme-dark), as
  * the server can't know the visitor's theme. Lazy loading is what keeps the
@@ -41,10 +41,10 @@ export function HeroVisual() {
       <div className="lg:hidden flex justify-center overflow-hidden max-h-[460px] pt-1 border-b border-border">
         <Phone className="w-[290px] flex-none self-start">
           <Shot
-            light={overviewPhoneLight}
-            dark={overviewPhoneDark}
+            light={appLight}
+            dark={appDark}
             sizes="290px"
-            alt="Tally's Overview on a phone: net worth, progress to a year-end goal, and safe to spend"
+            alt="Tally's mobile app: net worth, progress to a year-end goal, and safe to spend"
           />
         </Phone>
       </div>
@@ -60,7 +60,7 @@ export function HeroVisual() {
           />
         </div>
         <Phone className="absolute bottom-0 -left-10 w-[190px]">
-          <Shot light={budgetsPhoneLight} dark={budgetsPhoneDark} sizes="190px" alt="Tally's Budgets on a phone" />
+          <Shot light={appLight} dark={appDark} sizes="190px" alt="Tally's mobile app" />
         </Phone>
       </div>
     </>

@@ -755,8 +755,15 @@
  * 2.31.0: tags in use are one-tap chips in the transaction panel and the
  * rule form (TagSuggestions.tsx, @tally/core/tagView's suggestTags). Typing
  * narrows them, and a tag that only differs by case reuses the existing one.
+ *
+ * 2.31.1: Overview's net worth change "this month" measured from the start of
+ * last month; it now starts from the last snapshot before this month, like
+ * mobile. The homepage's phone shows the iOS app.
+ *
+ * 2.32.0: a tag's page lists its transactions, biggest first (tagView's
+ * byTransaction, also in GET /api/tags/[tag]).
  */
-export const APP_VERSION = "2.31.0";
+export const APP_VERSION = "2.32.0";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

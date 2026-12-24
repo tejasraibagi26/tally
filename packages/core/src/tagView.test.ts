@@ -3,7 +3,7 @@ import { normalizeTag, resolveTag, suggestTags, summarizeTag, type TaggedRow } f
 
 let n = 0;
 function row(date: string, amount: number, category = "Hotels", overrides: Partial<TaggedRow> = {}): TaggedRow {
-  return { id: `t${n++}`, date, amount, isTransfer: false, categoryId: category.toLowerCase(), categoryName: category, colorSlot: 1, categoryKind: "expense", ...overrides };
+  return { id: `t${n++}`, name: category, logoUrl: null, date, amount, isTransfer: false, categoryId: category.toLowerCase(), categoryName: category, colorSlot: 1, categoryKind: "expense", ...overrides };
 }
 
 describe("summarizeTag", () => {
@@ -32,6 +32,12 @@ describe("summarizeTag", () => {
     const s = summarizeTag("Japan 2026", rows);
     expect(s.byCategory.map((c) => c.label)).toEqual(["Flights", "Hotels", "Dining"]);
     expect(s.byCategory[1]!.total).toBe(45000);
+  });
+
+  it("lists transactions biggest cost first, refunds last, transfers left out", () => {
+    const s = summarizeTag("Japan 2026", rows);
+    expect(s.byTransaction.map((t) => t.amount)).toEqual([-120000, -60000, -4500, -3500, 15000]);
+    expect(-s.byTransaction.reduce((sum, t) => sum + t.amount, 0)).toBe(s.spend);
   });
 
   it("sums spend per day", () => {

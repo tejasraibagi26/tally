@@ -644,8 +644,10 @@ import Constants from "expo-constants";
  *
  * 2.29.0: tags in use are one-tap chips in the transaction sheet, narrowed
  * by typing (@tally/core/tagView's suggestTags, same as web 2.31.0).
+ *
+ * 2.30.0: a tag's screen lists its transactions, biggest first (web 2.32.0).
  */
-export const APP_VERSION = "2.29.0";
+export const APP_VERSION = "2.30.0";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

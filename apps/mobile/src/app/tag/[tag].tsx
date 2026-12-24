@@ -1,9 +1,11 @@
-import { View, Text, ScrollView } from "react-native";
+import { useState } from "react";
+import { View, Text, ScrollView, Pressable } from "react-native";
 import { Skeleton, SkeletonList } from "@/components/ui/Skeleton";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useColorScheme } from "nativewind";
 import { formatCents, formatPercent } from "@tally/core/money";
 import { Card } from "@/components/ui/Card";
+import { MerchantAvatar } from "@/components/transactions/MerchantAvatar";
 import { ScreenGlow } from "@/components/ui/ScreenGlow";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -13,6 +15,9 @@ import { useTag } from "@/lib/queries/tags";
 
 // Native port of web's app/(app)/tags/[tag]/page.tsx: one tag added up.
 
+/** Shown before "Show all". */
+const FIRST_TRANSACTIONS = 10;
+
 function day(d: string, withYear = false): string {
   return new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: withYear ? "numeric" : undefined, timeZone: "UTC" });
 }
@@ -20,6 +25,8 @@ function day(d: string, withYear = false): string {
 export default function TagScreen() {
   const rf = useRF();
   const colors = useThemeColors();
+  const router = useRouter();
+  const [showAll, setShowAll] = useState(false);
   const contentTop = useScreenContentTop();
   const { colorScheme } = useColorScheme();
   const series = chartSeries[colorScheme === "dark" ? "dark" : "light"];
@@ -106,6 +113,40 @@ export default function TagScreen() {
                 </View>
               ))}
             </Card>
+
+            {/* Optional: a self-hosted server older than web 2.32.0 doesn't send it. */}
+            {(s.byTransaction?.length ?? 0) > 0 && (
+              <Card className="overflow-hidden">
+                <View className="flex-row items-baseline justify-between px-5 pt-4 pb-2">
+                  <Text className="font-display text-text" style={{ fontSize: rf(17) }}>By transaction</Text>
+                  <Text className="font-ui text-text-3" style={{ fontSize: rf(12.5) }}>Biggest first</Text>
+                </View>
+                {s.byTransaction.slice(0, showAll ? undefined : FIRST_TRANSACTIONS).map((t, i) => (
+                  <Pressable
+                    key={t.id}
+                    onPress={() => router.push(`/transactions/${t.id}` as Href)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${t.name}, ${day(t.date)}, ${formatCents(Math.abs(t.amount))}${t.amount > 0 ? " back in" : ""}`}
+                    className="flex-row items-center gap-3 px-5 py-3"
+                    style={i > 0 ? { borderTopWidth: 1, borderTopColor: colors.border } : undefined}
+                  >
+                    <MerchantAvatar name={t.name} logoUrl={t.logoUrl} size={36} radius={10} fontSize={14} />
+                    <View className="flex-1">
+                      <Text className="font-ui-medium text-text" style={{ fontSize: rf(14) }} numberOfLines={1}>{t.name}</Text>
+                      <Text className="font-ui text-text-3" style={{ fontSize: rf(12.5) }} numberOfLines={1}>{day(t.date)} · {t.categoryLabel}</Text>
+                    </View>
+                    <Text className={t.amount > 0 ? "font-ui text-positive" : "font-ui text-text"} style={{ fontSize: rf(14), fontVariant: ["tabular-nums"] }}>
+                      {t.amount > 0 ? "+" : ""}{formatCents(Math.abs(t.amount))}
+                    </Text>
+                  </Pressable>
+                ))}
+                {!showAll && s.byTransaction.length > FIRST_TRANSACTIONS && (
+                  <Pressable onPress={() => setShowAll(true)} accessibilityRole="button" className="px-5 py-3.5 items-center" style={{ borderTopWidth: 1, borderTopColor: colors.border }}>
+                    <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13.5) }}>Show all {s.byTransaction.length}</Text>
+                  </Pressable>
+                )}
+              </Card>
+            )}
           </>
         )}
       </ScrollView>

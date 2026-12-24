@@ -1,5 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { resolveMerchantLogos } from "@/lib/merchantLogos";
 import { userCategories } from "@/lib/userCategories";
 import { summarizeTag, type TagSummary } from "@tally/core/tagView";
 
@@ -36,6 +37,10 @@ export async function tagSummaryFor(userId: string, tag: string): Promise<TagSum
   const rows = await db
     .select({
       id: schema.transactions.id,
+      name: schema.transactions.name,
+      merchantName: schema.transactions.merchantName,
+      logoUrl: schema.transactions.logoUrl,
+      counterparties: schema.transactions.counterparties,
       date: schema.transactions.postedDate,
       amount: schema.transactions.amount,
       isTransfer: schema.transactions.isTransfer,
@@ -47,5 +52,9 @@ export async function tagSummaryFor(userId: string, tag: string): Promise<TagSum
     .from(schema.transactions)
     .leftJoin(uc, eq(schema.transactions.categoryId, uc.id))
     .where(and(eq(schema.transactions.userId, userId), sql`${schema.transactions.tags} @> ${JSON.stringify([tag])}::jsonb`));
-  return summarizeTag(tag, rows);
+  const logos = await resolveMerchantLogos(userId, rows);
+  return summarizeTag(
+    tag,
+    rows.map((r) => ({ ...r, name: r.merchantName ?? r.name, logoUrl: logos.get(r.id) ?? null })),
+  );
 }

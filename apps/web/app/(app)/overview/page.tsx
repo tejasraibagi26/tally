@@ -148,10 +148,11 @@ export default async function OverviewPage() {
     }),
   );
   const netWorth = signedBalances.reduce((sum, c) => sum + c, 0);
-  // netWorthPoints is ascending by date — walk backwards for the most recent snapshot at/before a month ago.
+  // netWorthPoints is ascending by date: walk backwards for the last snapshot before this month began,
+  // the same baseline as mobile's Overview.
   // No chip at all (rather than a misleading "0%") when there's no real history to compare against yet.
-  const netWorthMonthAgo = [...netWorthPoints].reverse().find((p) => p.asOfDate <= priorMonth)?.net;
-  const netWorthDelta = netWorthMonthAgo != null ? pctChip(netWorth, netWorthMonthAgo) : null;
+  const netWorthAtMonthStart = [...netWorthPoints].reverse().find((p) => p.asOfDate < month)?.net;
+  const netWorthDelta = netWorthAtMonthStart != null ? pctChip(netWorth, netWorthAtMonthStart) : null;
 
   const brokenItems = items.filter((i) => i.status !== "healthy").length;
   const utilization = await utilizationFor(cards);
@@ -182,7 +183,7 @@ export default async function OverviewPage() {
   // The goal view's accountability band (lib/goalLedger.ts). Only loaded for
   // the accounts that opted in, so the classic page costs nothing extra.
   const ledger = goalView ? await savingLedger(userId) : null;
-  const netWorthDeltaLine = netWorthMonthAgo != null ? `${netWorth >= netWorthMonthAgo ? "+" : "−"}${formatCents(Math.abs(netWorth - netWorthMonthAgo))} this month` : null;
+  const netWorthDeltaLine = netWorthAtMonthStart != null ? `${netWorth >= netWorthAtMonthStart ? "+" : "−"}${formatCents(Math.abs(netWorth - netWorthAtMonthStart))} this month` : null;
   // The right-hand column: safe to spend over the on-pace card, at equal
   // heights; either alone fills it. With neither, Connections takes it.
   const showSafe = safe.cash.length > 0;

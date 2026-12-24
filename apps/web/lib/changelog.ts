@@ -15,6 +15,21 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.32.0",
+    date: "2026-12-24",
+    changes: [
+      { kind: "new", text: "A tag's page now lists its transactions, biggest first. Tap one to open it." },
+    ],
+  },
+  {
+    version: "2.31.1",
+    date: "2026-12-24",
+    changes: [
+      { kind: "fixed", text: "Overview's net worth change this month now starts from the beginning of this month. It was counting last month too." },
+      { kind: "improved", text: "The homepage shows the real mobile app." },
+    ],
+  },
+  {
     version: "2.31.0",
     date: "2026-12-24",
     changes: [
