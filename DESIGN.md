@@ -102,6 +102,7 @@ chart legend) in both light and dark.
 
 **The look**
 - Web: `app/layout.tsx` always renders `<html data-ui="pop">`. Pop's styles live under that attribute in `app/globals.css`, on top of the base tokens. The attribute is a fixed hook now, not a switch: there is no toggle, cookie, `/labs/pop` or classic stylesheet.
+- Web, quiet skin: `data-skin="quiet"` on `<html>` turns the outlines and hard shadows down to hairlines. It is on for accounts using the goal view and for every signed-out page (homepage, login, docs, privacy, email links).
 - Mobile: the root view always carries Pop's NativeWind `vars()` and `useThemeColors()` always returns Pop's palette.
 - Icons: `app/icon.svg` and the mobile app icon are Pop's. Mobile resets an install still showing the retired "Classic" alternate icon once at launch (`lib/appIcon.ts`); the alternate stays in `app.json` until the next native build.
 - `users.ui_look` (the old switch's account copy) is no longer read or written.

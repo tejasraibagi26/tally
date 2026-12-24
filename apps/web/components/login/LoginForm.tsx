@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { signIn } from "next-auth/react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { InlineError } from "@/components/ui/InlineError";
@@ -23,7 +23,6 @@ function sameSiteDestination(callbackUrl: string | null): string {
 }
 
 export function LoginForm({ demoMode }: { demoMode: boolean }) {
-  const router = useRouter();
   const params = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -35,13 +34,14 @@ export function LoginForm({ demoMode }: { demoMode: boolean }) {
     setLoading(true);
     setError(null);
     const res = await signIn("credentials", { email, password, redirect: false });
-    setLoading(false);
     if (res?.error) {
+      setLoading(false);
       setError(res.code === "rate_limited" ? "Too many attempts. Wait 15 minutes and try again." : "Incorrect email or password.");
       return;
     }
-    router.push(sameSiteDestination(params.get("callbackUrl")));
-    router.refresh();
+    // A full load, not router.push: the root layout picks the account's skin
+    // (data-skin on <html>), which a client-side navigation leaves stale.
+    window.location.assign(sameSiteDestination(params.get("callbackUrl")));
   }
 
   return (

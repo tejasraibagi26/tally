@@ -838,7 +838,7 @@ body {
    The quiet skin: Pop with the sticker treatment dialled off.
 
    Carried by data-skin="quiet" on <html>, set in app/layout.tsx for accounts
-   on the goal view (lib/goalView.ts). Pop's identity is the grape and the
+   on the goal view (lib/goalView.ts) and for every signed-out page. Pop's identity is the grape and the
    display face, and both stay; what reads loud is the 2px ink outline, the
    hard offset shadow, the big radii and marigold everywhere, so that is what
    comes off. Pulling grape off the nav row and the buttons leaves the

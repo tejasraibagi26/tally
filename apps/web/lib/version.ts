@@ -736,8 +736,12 @@
  *
  * 2.29.2: the Subscriptions page is renamed Bills (title, side nav, Forecast
  * copy); the route and the subscription labels elsewhere stay.
+ *
+ * 2.29.3: signed-out pages (homepage, login, docs, privacy, email links)
+ * wear the quiet skin instead of full Pop. Signing in and entering the demo
+ * now load a fresh document, so <html> always carries the account's skin.
  */
-export const APP_VERSION = "2.29.2";
+export const APP_VERSION = "2.29.3";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

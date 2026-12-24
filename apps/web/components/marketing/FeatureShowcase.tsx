@@ -102,7 +102,9 @@ function DesktopShowcase() {
               key={f.title}
               onClick={() => setActive(i)}
               className={cn(
-                "relative text-left flex items-start gap-3 p-3.5 rounded-card border transition-colors duration-300 overflow-hidden",
+                // rounded-control, not rounded-card: globals.css outlines every
+                // bordered card, which would box in the idle rows too.
+                "relative text-left flex items-start gap-3 p-3.5 rounded-control border transition-colors duration-300 overflow-hidden",
                 isActive ? "border-border bg-surface" : "border-transparent hover:bg-surface-2",
               )}
             >

@@ -80,10 +80,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   // The quiet skin rides the goal-view opt-in (lib/goalView.ts). Read here
   // rather than in app/(app)/layout.tsx because it belongs on <html>, and
-  // stamped server-side so the page never paints Pop and then flips.
+  // stamped server-side so the page never paints Pop and then flips. With
+  // nobody signed in (homepage, login, docs, privacy, email links) it is on:
+  // the public pages wear the same look the app does.
   const session = await auth().catch(() => null);
   const userId = (session?.user as { id?: string } | undefined)?.id;
-  const quiet = userId ? await prefersGoalView(userId).catch(() => false) : false;
+  const quiet = userId ? await prefersGoalView(userId).catch(() => false) : true;
   return (
     <html lang="en" data-theme="light" data-ui="pop" data-skin={quiet ? "quiet" : undefined} data-hide-amounts="false" suppressHydrationWarning>
       <head>

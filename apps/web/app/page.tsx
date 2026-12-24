@@ -156,7 +156,7 @@ export default async function RootPage() {
 
               <Link
                 href="/docs"
-                className="relative h-11 px-6 inline-flex items-center rounded-control bg-brand text-on-brand text-[15px] font-medium hover:bg-brand-hover transition-colors"
+                className="ui-btn ui-btn-primary relative h-11 px-6 inline-flex items-center rounded-control bg-brand text-on-brand text-[15px] font-medium hover:bg-brand-hover transition-colors"
               >
                 Read the self-hosting guide →
               </Link>

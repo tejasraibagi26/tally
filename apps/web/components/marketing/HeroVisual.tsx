@@ -48,7 +48,7 @@ export function HeroVisual() {
           <polyline
             points={SPARK_POINTS}
             fill="none"
-            stroke="var(--series-1)"
+            stroke="var(--brand)"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
