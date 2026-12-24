@@ -683,52 +683,6 @@ body {
   }
 }
 
-/* components/marketing/FeatureShowcase.tsx + FeatureDemos.tsx */
-@keyframes grow-width {
-  from {
-    width: 0%;
-  }
-  to {
-    width: var(--target-width, 100%);
-  }
-}
-
-/* FeatureShowcase's demo-card glow (components/marketing/FeatureShowcase.tsx):
-   a slow breathing pulse so the glow reads as alive rather than a static
-   backdrop tint. */
-@keyframes glow-pulse {
-  0%, 100% {
-    opacity: 0.5;
-  }
-  50% {
-    opacity: 0.8;
-  }
-}
-
-@keyframes progress-fill {
-  from {
-    width: 0%;
-  }
-  to {
-    width: 100%;
-  }
-}
-
-@keyframes tag-pop {
-  0% {
-    opacity: 0;
-    transform: scale(0.7);
-  }
-  60% {
-    opacity: 1;
-    transform: scale(1.08);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 /* components/ui/EmptyState.tsx — badge pop-in plus a small, slow idle motion on the icon. */
 @keyframes empty-pop {
   0% {

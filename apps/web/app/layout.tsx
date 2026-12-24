@@ -51,6 +51,8 @@ const bricolage = localFont({
 });
 
 export const metadata: Metadata = {
+  // Absolute URLs for the link preview image (app/opengraph-image.png).
+  metadataBase: process.env.APP_URL ? new URL(process.env.APP_URL) : undefined,
   title: "Tally",
   description: "Every dollar, counted. A private finance dashboard that keeps track of it all.",
 };

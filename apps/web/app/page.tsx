@@ -1,28 +1,44 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { ScrollReveal } from "@/components/marketing/ScrollReveal";
 import { LogoMark } from "@/components/Logo";
-import { FeatureShowcase } from "@/components/marketing/FeatureShowcase";
+import { FeatureGrid } from "@/components/marketing/FeatureGrid";
+import { Faq } from "@/components/marketing/Faq";
 import { HeroVisual } from "@/components/marketing/HeroVisual";
-import { ShieldCheck, Check } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { isDemoAvailable } from "@/lib/demoAccount";
 import { DemoCta } from "@/components/demo/DemoCta";
+import { SOURCE_URL } from "@/lib/source";
+import { APP_VERSION } from "@/lib/version";
 
 const TRUST_POINTS = ["No ads", "No data resale", "Nothing sent to a third-party LLM"] as const;
 
 const STEPS = [
-  { n: "01", title: "Connect", body: "Link your checking, credit card, and brokerage accounts through Plaid in minutes." },
-  { n: "02", title: "Sync automatically", body: "Webhooks and a nightly safety net keep everything current without you clicking anything." },
-  { n: "03", title: "See everything at once", body: "One dashboard for net worth, spend, budgets, and upcoming bills." },
+  { n: "01", title: "Connect", body: "Link your bank, card and brokerage accounts through Plaid. Your bank password never reaches Tally." },
+  { n: "02", title: "It stays current", body: "New transactions and balances appear on their own, already sorted into categories." },
+  { n: "03", title: "Decide", body: "Check what's safe to spend, which budget is running hot, and whether you'll reach your goal." },
 ] as const;
+
+const H2 = "font-display text-[clamp(28px,3.2vw,44px)] leading-[1.1] text-balance text-text";
+
+const TITLE = "Tally: self-hosted personal finance dashboard";
+const DESCRIPTION = "A personal finance dashboard you run yourself. See every account, budget and bill in one place, on your own server.";
+
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { title: TITLE, description: DESCRIPTION, siteName: "Tally", type: "website" },
+  twitter: { card: "summary_large_image" },
+};
 
 export default async function RootPage() {
   const session = await auth();
   if (session?.user) redirect("/overview");
 
   const demoAvailable = await isDemoAvailable();
+  const operatorName = process.env.OPERATOR_NAME?.trim();
 
   return (
     <div className="min-h-screen bg-canvas overflow-x-hidden">
@@ -47,12 +63,22 @@ export default async function RootPage() {
             Docs
           </Link>
           <ThemeToggle />
-          <Link
-            href="/login"
-            className="ui-btn ui-btn-primary h-9 px-4 inline-flex items-center rounded-control bg-brand text-on-brand text-sm font-medium hover:bg-brand-hover transition-colors"
-          >
-            Sign in
-          </Link>
+          {/* Invite-only, so signing in is for the few with an account: the demo gets the button. */}
+          {demoAvailable ? (
+            <>
+              <Link href="/login" className="text-sm font-medium text-text-2 hover:text-text transition-colors">
+                Sign in
+              </Link>
+              <DemoCta className="hidden md:inline-flex h-9 px-4 ml-2 text-sm" />
+            </>
+          ) : (
+            <Link
+              href="/login"
+              className="ui-btn ui-btn-primary h-9 px-4 inline-flex items-center rounded-control bg-brand text-on-brand text-sm font-medium hover:bg-brand-hover transition-colors"
+            >
+              Sign in
+            </Link>
+          )}
         </div>
       </header>
 
@@ -69,8 +95,8 @@ export default async function RootPage() {
               Zero guesswork.
             </h1>
             <p className="text-[18px] text-text-2 max-w-md leading-relaxed">
-              Tally connects your banks, cards, and brokerages, categorizes everything automatically, and shows you
-              exactly where you stand, without a single spreadsheet.
+              A personal finance dashboard you run yourself. See every account, budget and bill in one place, on your
+              own server.
             </p>
             {/* With a demo to show, it leads: a visitor who can't sign in to
                 an invite-only instance has nothing to do with "Sign in",
@@ -112,72 +138,81 @@ export default async function RootPage() {
         </section>
 
         <section className="max-w-[1120px] mx-auto px-6 py-9 lg:py-[60px]">
-          <ScrollReveal className="mb-8 lg:mb-12 max-w-3xl">
-            <h2 className="font-display text-[clamp(28px,3.2vw,44px)] leading-[1.1] text-balance text-text">Everything a spreadsheet promised and never delivered</h2>
-          </ScrollReveal>
-          <ScrollReveal>
-            <FeatureShowcase />
-          </ScrollReveal>
+          <h2 className={`${H2} mb-8 lg:mb-12 max-w-3xl`}>Everything a spreadsheet promised and never delivered</h2>
+          <FeatureGrid />
+          <div className="mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <p className="text-[15px] text-text-2 leading-relaxed max-w-2xl">
+              Also inside: rules that categorize for you, tags for trips and projects, card due dates, loans,
+              early-retirement planning, and a mobile app.
+            </p>
+            {demoAvailable && <DemoCta variant="secondary" className="flex-none self-start sm:self-auto" />}
+          </div>
         </section>
 
         <section className="max-w-[1120px] mx-auto px-6 py-9 lg:py-[60px]">
-          <ScrollReveal className="mb-8 lg:mb-12 max-w-3xl">
-            <h2 className="font-display text-[clamp(28px,3.2vw,44px)] leading-[1.1] text-balance text-text">From bank login to full picture in minutes</h2>
-          </ScrollReveal>
+          <h2 className={`${H2} mb-8 lg:mb-12 max-w-3xl`}>Connect once. Tally keeps up.</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {STEPS.map((s, i) => (
-              <ScrollReveal key={s.n} delay={i * 120} className="flex flex-col gap-2">
+            {STEPS.map((s) => (
+              <div key={s.n} className="flex flex-col gap-2">
                 <span className="font-display text-4xl text-brand">{s.n}</span>
-                <span className="text-[17px] font-semibold text-text">{s.title}</span>
-                <span className="text-[15px] text-text-2 leading-relaxed">{s.body}</span>
-              </ScrollReveal>
+                <h3 className="text-[17px] font-semibold text-text">{s.title}</h3>
+                <p className="text-[15px] text-text-2 leading-relaxed">{s.body}</p>
+              </div>
             ))}
           </div>
         </section>
 
-        <section className="max-w-[1120px] mx-auto px-6 pt-9 lg:pt-[60px] pb-[72px] lg:pb-[120px]">
-          <ScrollReveal>
-            <div className="relative overflow-hidden bg-surface border border-border rounded-panel p-10 flex flex-col items-center gap-5 text-center">
-              <div
-                className="absolute -top-24 left-1/2 -translate-x-1/2 w-[420px] h-[420px] rounded-full opacity-[0.16] pointer-events-none"
-                style={{ background: "var(--brand)", filter: "blur(80px)" }}
-                aria-hidden
-              />
+        <section className="max-w-[1120px] mx-auto px-6 pt-9 lg:pt-[60px] pb-[72px] lg:pb-[120px] grid grid-cols-1 lg:grid-cols-[1fr_2fr] gap-8 lg:gap-16">
+          <h2 className={H2}>Before you ask</h2>
+          <Faq />
+        </section>
 
-              <div className="relative w-14 h-14 rounded-full bg-brand-subtle flex items-center justify-center">
-                <ShieldCheck size={26} strokeWidth={1.75} className="text-brand" />
-              </div>
-
-              <span className="relative font-display text-3xl text-text">Your money, your server, your rules.</span>
-
-              <div className="relative flex items-center gap-x-6 gap-y-2 flex-wrap justify-center">
-                {TRUST_POINTS.map((point) => (
-                  <span key={point} className="inline-flex items-center gap-1.5 text-[15px] text-text-2">
-                    <Check size={15} strokeWidth={2} className="text-positive flex-none" />
-                    {point}
-                  </span>
-                ))}
-              </div>
-
-              <Link
-                href="/docs"
-                className="ui-btn ui-btn-primary relative h-11 px-6 inline-flex items-center rounded-control bg-brand text-on-brand text-[15px] font-medium hover:bg-brand-hover transition-colors"
-              >
+        {/* The one loud moment: the net worth card's grape, the same in both themes. */}
+        <section className="bg-[#5B3BF5] text-white">
+          <div className="max-w-[1120px] mx-auto px-6 py-[72px] lg:py-[104px] flex flex-col items-center gap-7 text-center">
+            <h2 className="font-display text-[clamp(34px,5vw,64px)] leading-[1.05] text-balance">Your money, your server, your rules.</h2>
+            <ul className="m-0 p-0 list-none flex items-center gap-x-6 gap-y-2 flex-wrap justify-center">
+              {TRUST_POINTS.map((point) => (
+                <li key={point} className="inline-flex items-center gap-1.5 text-[15px]">
+                  <Check size={15} strokeWidth={2.5} aria-hidden className="flex-none text-[#FFC53D]" />
+                  {point}
+                </li>
+              ))}
+            </ul>
+            <div className="flex items-center gap-3 flex-wrap justify-center">
+              {demoAvailable && (
+                <a href="/demo" className="h-12 px-6 inline-flex items-center gap-2 rounded-full bg-white text-[#4527D9] text-[15px] font-semibold hover:bg-white/90 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                  Explore the demo
+                  <ArrowRight size={16} strokeWidth={2} aria-hidden />
+                </a>
+              )}
+              <Link href="/docs" className="h-12 px-6 inline-flex items-center rounded-full border border-white/50 text-[15px] font-semibold hover:bg-white/10 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                 Read the self-hosting guide
               </Link>
             </div>
-          </ScrollReveal>
+          </div>
         </section>
       </main>
 
-      <footer className="max-w-[1120px] mx-auto px-6 py-8 flex items-center justify-between text-xs text-text-3 flex-wrap gap-2">
-        <span>Tally · self-hosted personal finance</span>
-        <div className="flex items-center gap-4">
-          <Link href="/privacy" className="hover:text-text-2 transition-colors">
+      <footer className="max-w-[1120px] mx-auto px-6 py-10 flex items-center justify-between text-[13px] text-text-3 flex-wrap gap-x-8 gap-y-4">
+        <span>
+          Tally {APP_VERSION}
+          {operatorName ? ` · Run by ${operatorName}` : ""}
+        </span>
+        <nav aria-label="Footer" className="flex items-center gap-x-5 gap-y-2 flex-wrap">
+          <Link href="/docs" className="hover:text-text transition-colors">
+            Self-hosting guide
+          </Link>
+          <a href={SOURCE_URL} target="_blank" rel="noreferrer" className="hover:text-text transition-colors">
+            Source on GitHub
+          </a>
+          <Link href="/docs#license" className="hover:text-text transition-colors">
+            License
+          </Link>
+          <Link href="/privacy" className="hover:text-text transition-colors">
             Privacy
           </Link>
-          <span>Built on Plaid · Next.js · Postgres</span>
-        </div>
+        </nav>
       </footer>
     </div>
   );

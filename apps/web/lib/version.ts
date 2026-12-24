@@ -762,8 +762,13 @@
  *
  * 2.32.0: a tag's page lists its transactions, biggest first (tagView's
  * byTransaction, also in GET /api/tags/[tag]).
+ *
+ * 2.33.0: homepage: features shown by real app crops (FeatureGrid.tsx, which
+ * replaces the rotating mock demos), a FAQ, a grape closing band, the demo as
+ * the main button throughout, and a source link. The self-hosting guide opens
+ * with what it takes. Links shared to the site have a preview image.
  */
-export const APP_VERSION = "2.32.0";
+export const APP_VERSION = "2.33.0";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

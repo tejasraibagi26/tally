@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { DocsNav, type DocsNavItem } from "@/components/docs/DocsNav";
 import { LogoMark } from "@/components/Logo";
+import { SOURCE_URL } from "@/lib/source";
 
 // Read the repo's LICENSE file directly rather than duplicating its text here, so there is one source of truth.
 // It lives at the monorepo root, one level up from this app's own directory.
@@ -11,7 +12,14 @@ function readLicenseText(): string {
   return readFileSync(join(process.cwd(), "..", "..", "LICENSE"), "utf-8");
 }
 
+const GLANCE = [
+  { title: "What you need", body: "A Vercel account or another Next.js host, a Postgres database, and a Plaid account." },
+  { title: "What it costs", body: "Tally is free to run for yourself. Hosting can fit free plans. Plaid bills you for connected accounts." },
+  { title: "What takes longest", body: "Plaid's production approval. You can set up everything else while you wait." },
+] as const;
+
 const NAV: DocsNavItem[] = [
+  { id: "overview", label: "The short version" },
   { id: "requirements", label: "Requirements" },
   { id: "environment", label: "Environment variables" },
   {
@@ -95,6 +103,8 @@ function Subsection({ id, title, children }: { id: string; title: string; childr
   );
 }
 
+export const metadata = { title: "Self-hosting guide · Tally" };
+
 export default function DocsPage() {
   const licenseText = readLicenseText();
 
@@ -109,7 +119,7 @@ export default function DocsPage() {
           <ThemeToggle />
           <Link
             href="/login"
-            className="ui-btn ui-btn-primary h-9 px-4 inline-flex items-center rounded-control bg-brand text-on-brand text-sm font-medium hover:bg-brand-hover transition-colors"
+            className="text-sm font-medium text-text-2 hover:text-text transition-colors"
           >
             Sign in
           </Link>
@@ -126,17 +136,40 @@ export default function DocsPage() {
           <div className="flex flex-col gap-4 pt-4">
             <span className="text-xs font-medium uppercase tracking-[0.08em] text-brand">Self-hosting guide</span>
             <h1 className="font-display text-[44px] leading-[1.1] text-text">Run your own copy of Tally</h1>
-            <p className="text-[17px] text-text-2 leading-relaxed">
-              Tally is source-available under the{" "}
-              <Link href="/docs#license" className="text-brand hover:underline">
-                Functional Source License
-              </Link>
-              . This is a self-hosted app: you provide your own Postgres database and Plaid account, and it runs
-              entirely on infrastructure you control. <strong className="text-text font-medium">Deploying to production</strong> below
-              is the primary path: a real instance connected to your own accounts. Local development with mock data
-              is for iterating on the code itself, not a substitute for actually standing up an instance.
+            <p className="text-[17px] text-text-2 leading-relaxed max-w-2xl">
+              You bring a host, a database and a Plaid account. Tally runs on them, and your data stays there. You should
+              be comfortable with a terminal and environment variables.
             </p>
+            <div className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {GLANCE.map((g) => (
+                <div key={g.title} className="bg-surface border border-border rounded-card p-5 flex flex-col gap-1.5">
+                  <span className="text-[15px] font-semibold text-text">{g.title}</span>
+                  <span className="text-[13.5px] text-text-2 leading-relaxed">{g.body}</span>
+                </div>
+              ))}
+            </div>
           </div>
+
+          <Section id="overview" title="The short version">
+            <ol className="list-decimal pl-5 flex flex-col gap-2">
+              <li>
+                Get the code{" "}
+                <a href={SOURCE_URL} className="text-brand underline underline-offset-2" target="_blank" rel="noreferrer">
+                  from GitHub
+                </a>
+                , and try it on your own machine with <a href="#local-dev" className="text-brand underline underline-offset-2">mock data</a>. No Plaid account needed.
+              </li>
+              <li>
+                Apply for <a href="#production-plaid" className="text-brand underline underline-offset-2">Plaid production access</a>. Do this early, because it needs Plaid&apos;s approval.
+              </li>
+              <li>
+                Set up <a href="#production-infra" className="text-brand underline underline-offset-2">the database and scheduled sync</a>, and add your{" "}
+                <a href="#environment" className="text-brand underline underline-offset-2">environment variables</a>.
+              </li>
+              <li>Deploy, run the migrations, and create your sign-in.</li>
+              <li>Sign in and connect your first account.</li>
+            </ol>
+          </Section>
 
           <Section id="requirements" title="Requirements">
             <ul className="list-disc pl-5 flex flex-col gap-1.5">

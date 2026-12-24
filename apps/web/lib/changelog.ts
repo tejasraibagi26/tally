@@ -15,6 +15,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.33.0",
+    date: "2026-12-24",
+    changes: [
+      { kind: "improved", text: "The homepage shows real screens for each feature and answers common questions about cost, Plaid and your data. The self-hosting guide starts with a short overview." },
+    ],
+  },
+  {
     version: "2.32.0",
     date: "2026-12-24",
     changes: [

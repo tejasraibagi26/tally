@@ -1,5 +1,5 @@
-import Image, { type StaticImageData } from "next/image";
 import { cn } from "@/lib/cn";
+import { ThemedShot } from "@/components/marketing/ThemedShot";
 import overviewDesktopLight from "./shots/overview-desktop-light.webp";
 import overviewDesktopDark from "./shots/overview-desktop-dark.webp";
 import appLight from "./shots/app-overview-light.webp";
@@ -12,20 +12,7 @@ import appDark from "./shots/app-overview-dark.webp";
  * the iOS app (iPhone 17 Pro simulator) in the phone, not the website at
  * phone width. Take both on the same day so their figures agree, and again
  * when either Overview changes shape.
- *
- * The pair for each shot is swapped by CSS (.theme-light / .theme-dark), as
- * the server can't know the visitor's theme. Lazy loading is what keeps the
- * hidden one from downloading.
  */
-function Shot({ light, dark, alt, sizes }: { light: StaticImageData; dark: StaticImageData; alt: string; sizes: string }) {
-  return (
-    <>
-      <Image src={light} alt={alt} sizes={sizes} fetchPriority="high" className="theme-light w-full h-auto" />
-      <Image src={dark} alt={alt} sizes={sizes} fetchPriority="high" className="theme-dark w-full h-auto" />
-    </>
-  );
-}
-
 function Phone({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <div className={cn("overflow-hidden rounded-[30px] border-[5px] border-[#1D1B2F] bg-canvas shadow-overlay", className)}>
@@ -40,7 +27,8 @@ export function HeroVisual() {
       {/* Phones and tablets: the phone app alone, standing behind a line that crops it. */}
       <div className="lg:hidden flex justify-center overflow-hidden max-h-[460px] pt-1 border-b border-border">
         <Phone className="w-[290px] flex-none self-start">
-          <Shot
+          <ThemedShot
+            priority
             light={appLight}
             dark={appDark}
             sizes="290px"
@@ -52,7 +40,8 @@ export function HeroVisual() {
       {/* Desktop: wider than its column on purpose, so it runs off the right edge (the page clips it). */}
       <div className="hidden lg:block relative w-[900px] pb-14">
         <div className="overflow-hidden rounded-[16px] border border-border bg-surface shadow-overlay">
-          <Shot
+          <ThemedShot
+            priority
             light={overviewDesktopLight}
             dark={overviewDesktopDark}
             sizes="900px"
@@ -60,7 +49,7 @@ export function HeroVisual() {
           />
         </div>
         <Phone className="absolute bottom-0 -left-10 w-[190px]">
-          <Shot light={appLight} dark={appDark} sizes="190px" alt="Tally's mobile app" />
+          <ThemedShot priority light={appLight} dark={appDark} sizes="190px" alt="Tally's mobile app" />
         </Phone>
       </div>
     </>
