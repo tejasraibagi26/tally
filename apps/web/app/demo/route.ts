@@ -2,6 +2,10 @@ import { redirect } from "next/navigation";
 import { auth, signIn } from "@/lib/auth";
 import { DEMO_PROVIDER_ID } from "@/lib/demo";
 import { isDemoAvailable } from "@/lib/demoAccount";
+import { refreshOutdatedDemo } from "@/lib/demo/refreshOutdatedDemo";
+
+// Normally instant; the one visit that rebuilds an outdated demo takes longer.
+export const maxDuration = 300;
 
 /**
  * `GET /demo` — the whole demo experience behind one shareable link.
@@ -22,6 +26,9 @@ export async function GET() {
   // Nothing to offer if this instance never seeded a demo — don't hint
   // that it exists, just send them where a stranger belongs.
   if (!(await isDemoAvailable())) redirect("/");
+
+  // Before the session check, so someone already in the demo gets it too.
+  await refreshOutdatedDemo();
 
   const session = await auth();
   if (session?.user) {

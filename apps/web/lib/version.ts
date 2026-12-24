@@ -769,8 +769,11 @@
  * with what it takes. Links shared to the site have a preview image.
  *
  * 2.33.1: the homepage's feature shots have transparent gaps between cards.
+ *
+ * 2.33.2: opening /demo rebuilds a demo that predates goal view, once
+ * (lib/demo/refreshOutdatedDemo.ts), instead of waiting for the nightly job.
  */
-export const APP_VERSION = "2.33.1";
+export const APP_VERSION = "2.33.2";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build
