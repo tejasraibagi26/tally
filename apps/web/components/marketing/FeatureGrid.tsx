@@ -30,7 +30,8 @@ interface Feature {
  * What the app does, each shown by a real piece of it: cards captured from
  * the seeded demo account (the same household as HeroVisual, so the figures
  * agree) at phone width, where their text is large enough to read here.
- * Recapture them together with the hero.
+ * Capture them on a transparent background, or the page shows as a dark strip
+ * between two cards. Recapture them together with the hero.
  */
 const FEATURES: Feature[] = [
   {
@@ -91,8 +92,8 @@ export function FeatureGrid() {
             <h3 className="font-display text-[22px] leading-[1.2] text-balance text-text">{f.title}</h3>
             <p className="text-[15px] text-text-2 leading-relaxed max-w-lg">{f.body}</p>
           </div>
-          {/* Runs off the bottom of the tile. */}
-          <div className="flex-1 min-h-0 mx-6 overflow-hidden rounded-t-[14px] border border-b-0 border-border">
+          {/* Runs off the bottom of the tile. No frame: the cards in the shot bring their own borders. */}
+          <div className="flex-1 min-h-0 mx-6 overflow-hidden">
             <ThemedShot light={f.light} dark={f.dark} alt={f.alt} sizes={f.wide ? "(min-width: 768px) 660px, 90vw" : "(min-width: 768px) 320px, 90vw"} />
           </div>
         </li>

@@ -767,8 +767,10 @@
  * replaces the rotating mock demos), a FAQ, a grape closing band, the demo as
  * the main button throughout, and a source link. The self-hosting guide opens
  * with what it takes. Links shared to the site have a preview image.
+ *
+ * 2.33.1: the homepage's feature shots have transparent gaps between cards.
  */
-export const APP_VERSION = "2.33.0";
+export const APP_VERSION = "2.33.1";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

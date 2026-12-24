@@ -15,6 +15,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.33.1",
+    date: "2026-12-24",
+    changes: [
+      { kind: "fixed", text: "The app screens on the homepage no longer show dark strips between cards." },
+    ],
+  },
+  {
     version: "2.33.0",
     date: "2026-12-24",
     changes: [
