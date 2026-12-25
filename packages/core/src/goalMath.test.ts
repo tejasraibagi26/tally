@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultDeadline, firstReached, firstReachedLine, goalDaysLeft, isNearDeadline, leadsWithNextGoal, monthlyNeed, monthsLeft, netWorthPace, nextGoalYear, projectGoal, reachedMark, savingPace, suggestCuts, suggestTarget } from "./goalMath";
+import { defaultDeadline, lastReached, reachedLine, goalDaysLeft, goalSkipKey, isNearDeadline, leadsWithNextGoal, monthlyNeed, monthsLeft, netWorthPace, nextGoalYear, projectGoal, reachedMark, savingPace, suggestCuts, suggestTarget } from "./goalMath";
 
 describe("monthsLeft / defaultDeadline", () => {
   it("counts fractional months to the deadline and stops at 0", () => {
@@ -102,13 +102,21 @@ describe("a reached goal", () => {
     { asOfDate: "2026-12-12", net: 4_510_000 },
     { asOfDate: "2026-12-20", net: 4_482_000 },
   ];
-  it("remembers the first day it was passed, through a dip, from the goal's own start", () => {
-    expect(firstReached(points, 4_500_000, "2026-03-04")).toBe("2026-12-12");
-    expect(firstReached(points, 5_000_000, "2026-03-04")).toBeNull();
+  it("remembers the day it was passed, through a dip, from the goal's own start", () => {
+    expect(lastReached(points, 4_500_000, "2026-03-04")).toBe("2026-12-12");
+    expect(lastReached(points, 5_000_000, "2026-03-04")).toBeNull();
   });
-  it("says when it was first reached, as a date", () => {
-    expect(firstReachedLine("2026-10-29")).toBe(" First reached Oct 29.");
-    expect(firstReachedLine(null)).toBe("");
+  it("uses the latest climb past the target when it dropped in between", () => {
+    const p = (asOfDate: string, net: number) => ({ asOfDate, net });
+    const dipped = [p("2026-10-28", 90), p("2026-10-29", 101), p("2026-10-30", 105), p("2026-11-10", 95), p("2026-12-12", 100), p("2026-12-20", 110)];
+    expect(lastReached(dipped, 100, "2026-01-01")).toBe("2026-12-12");
+    expect(lastReached([...dipped, p("2026-12-24", 99)], 100, "2026-01-01")).toBe("2026-12-12");
+    expect(lastReached(dipped, 100, "2026-10-30")).toBe("2026-12-12");
+    expect(lastReached(dipped.slice(1, 3), 100, "2026-01-01")).toBe("2026-10-29");
+  });
+  it("says when it was reached, as a date", () => {
+    expect(reachedLine("2026-10-29")).toBe(" Reached Oct\u00a029.");
+    expect(reachedLine(null)).toBe("");
   });
   it("leads with next year from November", () => {
     expect(leadsWithNextGoal("2026-12-31", "2026-10-31")).toBe(false);
@@ -116,6 +124,13 @@ describe("a reached goal", () => {
     expect(nextGoalYear("2026-12-31", "2026-12-25")).toBe(2027);
     expect(nextGoalYear("2026-12-31", "2027-02-01")).toBe(2027);
     expect(nextGoalYear("2025-12-31", "2027-02-01")).toBe(2027);
+  });
+  it("remembers a skip for this goal and target, and asks again in November", () => {
+    const g = { id: "g", targetCents: 100, deadline: "2026-12-31" };
+    expect(goalSkipKey(g, "2026-06-01")).toBe(goalSkipKey(g, "2026-10-31"));
+    expect(goalSkipKey({ ...g, targetCents: 200 }, "2026-06-01")).not.toBe(goalSkipKey(g, "2026-06-01"));
+    expect(goalSkipKey(g, "2026-11-01")).not.toBe(goalSkipKey(g, "2026-10-31"));
+    expect(goalSkipKey(g, "2026-11-01")).toBe(goalSkipKey(g, "2026-12-31"));
   });
   it("marks the target on the bar", () => {
     expect(reachedMark(0, 80, 100)).toBeCloseTo(0.8);

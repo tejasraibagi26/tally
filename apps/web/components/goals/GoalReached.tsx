@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { GoalReachedActions } from "@/components/goals/GoalReachedActions";
 import { formatCents } from "@tally/core/money";
-import { firstReachedLine, leadsWithNextGoal, reachedMark } from "@tally/core/goalMath";
+import { leadsWithNextGoal, reachedMark } from "@tally/core/goalMath";
 import { DrawnTally } from "@/components/goals/DrawnTally";
 import type { GoalSummary } from "@/lib/goals";
 import { deadlineLabel } from "@/lib/goalCopy";
@@ -25,26 +26,21 @@ export function GoalReached({ summary, today, hero = false }: { summary: GoalSum
   const mark = reachedMark(goal.startCents, p.target, p.current) * 100;
   const open = goal.deadline >= today;
   const nextFirst = leadsWithNextGoal(goal.deadline, today) || !open;
-  const primary = cn(
-    "ui-btn inline-flex items-center h-9 px-4 rounded-control text-[15px] font-medium",
-    hero ? "bg-text text-[var(--hero-bg)]" : "ui-btn-primary bg-brand text-on-brand hover:bg-brand-hover",
-  );
-  const secondary = cn("inline-flex items-center h-9 px-1 text-[15px] font-medium underline underline-offset-2", hero ? "text-text" : "text-brand");
   const setNext = nextYear != null && !next && { href: "/goals#next", label: `Set your ${nextYear} goal` };
   const raise = open && { href: "/goals#target", label: "Raise this year's target" };
-  const actions = (nextFirst ? [setNext, raise] : [raise, setNext]).filter((a) => a !== false);
+  // One at a time; Goals has both.
+  const action = nextFirst ? setNext || raise : raise || setNext;
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-4">
         <DrawnTally seenKey={`${goal.id}:${p.target}`} />
         <div className="flex flex-col gap-1 min-w-0">
-          <span className="font-display text-[28px] leading-tight text-text tabular">
-            You passed <M cents={p.target} />
+          <span className="flex flex-col sm:block font-display text-[28px] leading-tight text-text tabular">
+            <span className="max-sm:font-ui max-sm:text-[14px] max-sm:text-text-2">You passed</span> <M cents={p.target} />
           </span>
           <span className="text-[14px] text-text-2 tabular">
             {p.current > p.target ? <><M cents={p.current - p.target} /> past your goal</> : <>Right on your goal</>}
-            .{firstReachedLine(reachedOn)}
           </span>
         </div>
       </div>
@@ -64,6 +60,7 @@ export function GoalReached({ summary, today, hero = false }: { summary: GoalSum
           <span>
             Up <M cents={p.current - goal.startCents} /> since {deadlineLabel(goal.startDate)}
           </span>
+          {reachedOn && <span>Reached {deadlineLabel(reachedOn)}</span>}
           <span>
             Now <span className="font-medium text-text"><M cents={p.current} /></span>
           </span>
@@ -76,14 +73,8 @@ export function GoalReached({ summary, today, hero = false }: { summary: GoalSum
           <Link href="/goals#next" className="font-medium text-text underline underline-offset-2">Change</Link>
         </p>
       )}
-      {actions.length > 0 && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          {actions.map((a, i) => (
-            <Link key={a.href} href={a.href} className={i === 0 ? primary : secondary}>
-              {a.label}
-            </Link>
-          ))}
-        </div>
+      {action && !summary.skipped && (
+        <GoalReachedActions action={action} canSkip={open} hero={hero} />
       )}
     </div>
   );

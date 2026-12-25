@@ -659,8 +659,11 @@ import Constants from "expo-constants";
  *
  * v2.33.0: the goal view is the default (Settings has "Classic overview"),
  * and next year's goal can be set early. Needs migration 0046 on the server.
+ *
+ * v2.34.0: "Not now" on a reached goal (POST /api/goals/skip, web 2.37.0);
+ * Budgets sorted by amount (core byBudgetSize).
  */
-export const APP_VERSION = "2.33.0";
+export const APP_VERSION = "2.34.0";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

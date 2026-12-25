@@ -138,18 +138,24 @@ export function monthlyNeed(p: Pick<GoalProjection, "monthsLeft" | "status" | "n
   return p.neededPerMonth;
 }
 
-/** The first day net worth got to the target since the goal began, or null. A later dip doesn't undo it. */
-export function firstReached(points: { asOfDate: string; net: number }[], target: number, startDate: string): string | null {
-  return points.find((pt) => pt.asOfDate >= startDate && pt.net >= target)?.asOfDate ?? null;
+/**
+ * The day net worth last climbed to the target since the goal began, or
+ * null. If it dipped under and came back, that's the day it came back, not
+ * the first time; a dip it hasn't recovered from doesn't undo it.
+ */
+export function lastReached(points: { asOfDate: string; net: number }[], target: number, startDate: string): string | null {
+  const since = points.filter((pt) => pt.asOfDate >= startDate);
+  return since.filter((pt, i) => pt.net >= target && !(i > 0 && since[i - 1]!.net >= target)).at(-1)?.asOfDate ?? null;
 }
 
 /**
- * " First reached Oct 29.": the day the target was first passed, to follow a
- * sentence. A date, not "63 days to spare", which read as 63 days left.
+ * " Reached Oct 29.": the day from lastReached, to follow a sentence. A
+ * date, not "63 days to spare", which read as 63 days left.
  */
-export function firstReachedLine(reachedOn: string | null | undefined): string {
+export function reachedLine(reachedOn: string | null | undefined): string {
   if (!reachedOn) return "";
-  return ` First reached ${new Date(`${reachedOn}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}.`;
+  const day = new Date(`${reachedOn}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  return ` Reached ${day.replace(" ", "\u00a0")}.`; // the date stays on one line
 }
 
 /** The year the next goal is for: the one after this goal's, or this year if that has gone by. */
@@ -160,6 +166,15 @@ export function nextGoalYear(deadline: string, today: string): number {
 /** From November on, a reached goal leads with next year's; before that, with raising this one. */
 export function leadsWithNextGoal(deadline: string, today: string): boolean {
   return today >= `${deadline.slice(0, 4)}-11-01`;
+}
+
+/**
+ * What "Not now" on a reached goal is remembered under: this goal at this
+ * target, so raising it and passing it again asks again. From November the
+ * card leads with next year's goal instead, which is asked separately.
+ */
+export function goalSkipKey(goal: { id: string; targetCents: number; deadline: string }, today: string): `goal-skip:${string}` {
+  return `goal-skip:${goal.id}:${goal.targetCents}${leadsWithNextGoal(goal.deadline, today) ? ":next" : ""}`;
 }
 
 /** Where the target sits on a reached goal's bar, which runs from the start value to today's. 0..1. */

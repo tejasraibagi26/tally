@@ -1,6 +1,7 @@
 import { and, asc, eq, isNull, lte } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { cashFlowTrend, categoryBreakdown } from "@/lib/analytics";
+import { markAnnouncementSeen, seenAnnouncements } from "@/lib/announcements";
 import { netWorthTrend } from "@/lib/networth";
 import { getUserTimezone, todayFor } from "@/lib/userTimezone";
 import { shiftMonth } from "@tally/core/budgetMath";
@@ -8,7 +9,8 @@ import { todayInZone } from "@tally/core/zonedDate";
 import {
   PACE_MONTHS,
   defaultDeadline,
-  firstReached,
+  lastReached,
+  goalSkipKey,
   isNearDeadline,
   monthsLeft,
   netWorthPace,
@@ -40,13 +42,15 @@ export interface GoalSummary {
   projection: GoalProjection;
   /** Off track only: where the shortfall could come from. */
   cuts: Cut[];
-  /** The first day net worth got to the target; stays through a later dip. */
+  /** The day net worth last climbed to the target; stays through a later dip. */
   reachedOn: string | null;
   /** Next year's goal, once set: it takes over on Jan 1 without replacing this one. */
   next: GoalRow | null;
   /** The year "Set your ... goal" is for, and a target to start from. */
   nextYear: number;
   suggestedNextCents: number | null;
+  /** "Not now" was pressed on this reached goal: its buttons stay hidden while the goal runs. */
+  skipped: boolean;
 }
 
 const goalColumns = {
@@ -100,7 +104,7 @@ export async function goalSummary(userId: string): Promise<GoalSummary | null> {
   const today = await todayFor(userId);
   const { current: row, next } = await goalsInForce(userId, today);
   if (!row) return null;
-  const [points, cashFlow, timeZone] = await Promise.all([netWorthTrend(userId, 400), cashFlowTrend(userId, PACE_MONTHS + 2), getUserTimezone(userId)]);
+  const [points, cashFlow, timeZone, seen] = await Promise.all([netWorthTrend(userId, 400), cashFlowTrend(userId, PACE_MONTHS + 2), getUserTimezone(userId), seenAnnouncements(userId)]);
   const goal = pick(row);
   // A goal set in December for next year starts from where net worth stood
   // when that year began, not from the day it was typed in.
@@ -124,10 +128,11 @@ export async function goalSummary(userId: string): Promise<GoalSummary | null> {
     goal,
     projection,
     cuts,
-    reachedOn: firstReached(points, goal.targetCents, goal.startDate) ?? (projection.status === "reached" ? today : null),
+    reachedOn: lastReached(points, goal.targetCents, goal.startDate) ?? (projection.status === "reached" ? today : null),
     next,
     nextYear: nextGoalYear(goal.deadline, today),
     suggestedNextCents: suggestTarget({ current, pace, months: 12 }),
+    skipped: goal.deadline >= today && seen.includes(goalSkipKey(goal, today)),
   };
 }
 
@@ -188,6 +193,13 @@ export async function archiveGoal(userId: string): Promise<void> {
     .update(schema.goals)
     .set({ archivedAt: new Date() })
     .where(and(eq(schema.goals.userId, userId), isNull(schema.goals.archivedAt), lte(schema.goals.deadline, current.deadline)));
+}
+
+/** "Not now" on the reached goal in force (web and mobile share it). */
+export async function skipReachedGoal(userId: string): Promise<void> {
+  const today = await todayFor(userId);
+  const { current } = await goalsInForce(userId, today);
+  if (current) await markAnnouncementSeen(userId, goalSkipKey(current, today));
 }
 
 /** Whether the one-time year-end goals announcement was dismissed (users.goals_intro_seen_at). */

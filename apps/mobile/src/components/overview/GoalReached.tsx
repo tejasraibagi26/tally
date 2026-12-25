@@ -1,9 +1,9 @@
 import { Pressable, Text, View } from "react-native";
 import { useRouter, type Href } from "expo-router";
-import { firstReachedLine, leadsWithNextGoal, reachedMark } from "@tally/core/goalMath";
+import { leadsWithNextGoal, reachedMark } from "@tally/core/goalMath";
 import { DrawnTally } from "@/components/overview/DrawnTally";
 import { deadlineLabel, usePrivateMoney } from "@/lib/goalCopy";
-import type { GoalSummary } from "@/lib/queries/goals";
+import { useSkipReachedGoal, type GoalSummary } from "@/lib/queries/goals";
 import { usePrivacy } from "@/lib/PrivacyContext";
 import { todayISO } from "@/lib/today";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -32,6 +32,7 @@ export function GoalReached({ summary, tones, showNow = true }: { summary: GoalS
   const rf = useRF();
   const money = usePrivateMoney();
   const { hidden } = usePrivacy();
+  const skip = useSkipReachedGoal();
   const goal = summary.goal!;
   const p = summary.projection!;
   const { next, nextYear } = summary;
@@ -50,21 +51,24 @@ export function GoalReached({ summary, tones, showNow = true }: { summary: GoalS
   const mark = reachedMark(goal.startCents, p.target, p.current) * 100;
   const open = goal.deadline >= today;
   const past = p.current - p.target;
-  const title = hidden ? "You passed your goal" : `You passed ${money(p.target)}`;
-  const when = firstReachedLine(summary.reachedOn);
-  const line = hidden ? when.trim() || null : `${past > 0 ? `${money(past)} past your goal` : "Right on your goal"}.${when}`;
+  const figure = hidden ? "Your goal" : money(p.target);
+  const line = hidden ? null : past > 0 ? `${money(past)} past your goal` : "Right on your goal";
+  const reached = summary.reachedOn ? `Reached ${deadlineLabel(summary.reachedOn)}` : null;
 
   const setNext = nextYear != null && !next ? { href: "/goals?next=1", label: `Set your ${nextYear} goal` } : null;
   const raise = open ? { href: "/goals?edit=1", label: "Raise this year's target" } : null;
-  const actions = (leadsWithNextGoal(goal.deadline, today) || !open ? [setNext, raise] : [raise, setNext]).filter((a) => a != null);
+  // One at a time; Goals has both.
+  const action = leadsWithNextGoal(goal.deadline, today) || !open ? (setNext ?? raise) : (raise ?? setNext);
   const small = { fontSize: rf(13), color: c.dim, fontVariant: ["tabular-nums" as const] };
 
   return (
     <View className="gap-4">
-      <View className="flex-row items-center gap-3.5" accessible accessibilityLabel={[title, line].filter(Boolean).join(". ")}>
+      <View className="flex-row items-center gap-3.5" accessible accessibilityLabel={[`You passed ${figure}`, line].filter(Boolean).join(". ")}>
         <DrawnTally seenKey={`${goal.id}.${p.target}`} color={c.text} accent={c.accent} />
-        <View className="flex-1 gap-0.5">
-          <Text className="font-display" style={{ fontSize: rf(24), lineHeight: rf(29), color: c.text }}>{title}</Text>
+        {/* The amount has a line to itself, so it never wraps on a narrow phone. */}
+        <View className="flex-1">
+          <Text className="font-ui-medium" style={{ fontSize: rf(14), lineHeight: rf(19), color: c.dim }}>You passed</Text>
+          <Text className="font-display" style={{ fontSize: rf(28), lineHeight: rf(33), color: c.text }} numberOfLines={1} adjustsFontSizeToFit>{figure}</Text>
           {line && <Text className="font-ui" style={{ fontSize: rf(14), lineHeight: rf(20), color: c.dim, fontVariant: ["tabular-nums"] }}>{line}</Text>}
         </View>
       </View>
@@ -75,6 +79,7 @@ export function GoalReached({ summary, tones, showNow = true }: { summary: GoalS
         </View>
         <View className="flex-row flex-wrap justify-between" style={{ columnGap: 12, rowGap: 2 }}>
           <Text className="font-ui" style={small}>{hidden ? `Since ${deadlineLabel(goal.startDate)}` : `Up ${money(p.current - goal.startCents)} since ${deadlineLabel(goal.startDate)}`}</Text>
+          {reached && <Text className="font-ui" style={small}>{reached}</Text>}
           {showNow && !hidden && <Text className="font-ui" style={small}>Now {money(p.current)}</Text>}
         </View>
       </View>
@@ -87,19 +92,21 @@ export function GoalReached({ summary, tones, showNow = true }: { summary: GoalS
         </Pressable>
       )}
 
-      {actions.length > 0 && (
-        <View className="gap-1">
-          {actions.map((a, i) => (
-            <Pressable
-              key={a.href}
-              onPress={() => router.push(a.href as Href)}
-              accessibilityRole="button"
-              className="rounded-full items-center justify-center px-5 active:opacity-80"
-              style={{ minHeight: 44, backgroundColor: i === 0 ? c.button : "transparent" }}
-            >
-              <Text className="font-ui-semibold" style={{ fontSize: rf(14.5), color: i === 0 ? c.onButton : c.link }}>{a.label}</Text>
+      {action && !summary.skipped && (
+        <View className="flex-row flex-wrap items-center" style={{ gap: 4 }}>
+          <Pressable
+            onPress={() => router.push(action.href as Href)}
+            accessibilityRole="button"
+            className="rounded-full items-center justify-center px-4 active:opacity-80"
+            style={{ minHeight: 44, flexGrow: 6, backgroundColor: c.button }}
+          >
+            <Text className="font-ui-semibold" style={{ fontSize: rf(14.5), color: c.onButton }}>{action.label}</Text>
+          </Pressable>
+          {open && (
+            <Pressable onPress={() => skip.mutate()} accessibilityRole="button" className="rounded-full items-center justify-center px-4 active:opacity-70" style={{ minHeight: 44, flexGrow: 1 }}>
+              <Text className="font-ui-semibold" style={{ fontSize: rf(14.5), color: c.dim }}>Not now</Text>
             </Pressable>
-          ))}
+          )}
         </View>
       )}
     </View>

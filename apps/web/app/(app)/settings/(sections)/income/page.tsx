@@ -85,7 +85,7 @@ export default async function IncomeSettingsPage() {
           ) : paycheque ? (
             <div className="flex flex-col gap-0.5 min-w-0">
               <span className="text-xs font-bold uppercase tracking-[0.08em] text-text-3">Next paycheque</span>
-              <span className="text-[13.5px] text-text">Your pay from {paycheque.label} hasn&apos;t landed on a steady schedule lately.</span>
+              <span className="text-[13.5px] text-text">Your pay from {paycheque.label} hasn&apos;t landed on a steady schedule lately. The last few came {paycheque.dates.slice(-4).map(paydayLabel).join("; ")}.</span>
               <span className="text-[13.5px] text-text-2">Until it does, payday comes from your income schedule, or the end of the month.</span>
             </div>
           ) : (

@@ -8,7 +8,7 @@ import { ChevronLeft, ChevronRight, Plus } from "lucide-react-native";
 import { monthLastDay } from "@tally/core/budgetMath";
 import { Card } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { groupBudgets, monthSummary, type MonthContext } from "@tally/core/budgetView";
+import { byBudgetSize, groupBudgets, monthSummary, type MonthContext } from "@tally/core/budgetView";
 import { useBudgets, useBudgetSetup, currentMonthParam, type BudgetLine } from "@/lib/queries/budgets";
 import { BudgetRowItem, fmtBudget } from "@/components/budgets/BudgetRowItem";
 import { BudgetDetailSheet } from "@/components/budgets/BudgetDetailSheet";
@@ -193,7 +193,7 @@ export default function BudgetsScreen() {
 
             <Card className="overflow-hidden">
               {goalView
-                ? budgets.map((b, i) => (
+                ? byBudgetSize(budgets).map((b, i) => (
                     <RunwayRow
                       key={b.categoryId}
                       line={b}

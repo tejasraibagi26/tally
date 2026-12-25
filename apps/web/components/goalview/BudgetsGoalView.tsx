@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatCents } from "@tally/core/money";
-import { monthSummary, type MonthContext } from "@tally/core/budgetView";
+import { byBudgetSize, monthSummary, type MonthContext } from "@tally/core/budgetView";
 import { budgetRunway, type RunwayContext } from "@tally/core/budgetRunway";
 import { budgetStatus, type BudgetTone } from "@tally/core/budgetStatus";
 import { goalCost, goalCostTotal } from "@tally/core/goalCost";
@@ -90,7 +90,7 @@ export function BudgetsGoalView({
   const { neededPerMonth, ...runway } = runwayCtx;
   const current = runway.daysElapsed != null;
 
-  const rows = budgets.map((line) => {
+  const rows = byBudgetSize(budgets).map((line) => {
     const available = line.amount + line.rolloverFromPrior;
     const projectedSpend =
       !line.isFixedAmount && runway.daysElapsed != null

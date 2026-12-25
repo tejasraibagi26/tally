@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { budgetRowState, groupBudgets, monthSummary, type MonthContext } from "./budgetView";
+import { budgetRowState, byBudgetSize, groupBudgets, monthSummary, type MonthContext } from "./budgetView";
 
 const money = (c: number) => `$${Math.round(c / 100)}`;
 const day5: MonthContext = { phase: "current", daysElapsed: 5, daysInMonth: 31 };
@@ -53,6 +53,18 @@ describe("monthSummary", () => {
     const s = monthSummary([line(60_000, 14_200), line(25_000, 21_200), line(20_000, 24_600)], day5);
     expect(s).toMatchObject({ budgeted: 105_000, spent: 60_000, left: 45_000, daysLeft: 27, overCount: 1 });
     expect(s.perDay).toBe(Math.floor(45_000 / 27));
+  });
+});
+
+describe("byBudgetSize", () => {
+  it("orders by budget amount with rollover, not by what's spent", () => {
+    const rows = [
+      { ...line(10_000, 90_000), categoryName: "Coffee", parentName: null },
+      { ...line(150_000, 0), categoryName: "Rent", parentName: null },
+      { ...line(20_000, 5_000), categoryName: "Transit", parentName: null },
+      { ...line(15_000, 0), rolloverFromPrior: 10_000, categoryName: "Gifts", parentName: null },
+    ];
+    expect(byBudgetSize(rows).map((r) => r.categoryName)).toEqual(["Rent", "Gifts", "Transit", "Coffee"]);
   });
 });
 

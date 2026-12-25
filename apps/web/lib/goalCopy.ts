@@ -1,5 +1,5 @@
 import { formatCents } from "@tally/core/money";
-import { firstReachedLine, goalDaysLeft, isNearDeadline, type GoalStatus } from "@tally/core/goalMath";
+import { reachedLine, goalDaysLeft, isNearDeadline, type GoalStatus } from "@tally/core/goalMath";
 import type { GoalSummary } from "@/lib/goals";
 
 /**
@@ -28,7 +28,7 @@ export function daysLeftLabel(p: Pick<GoalSummary["projection"], "monthsLeft">):
 export function goalLine({ projection: p, goal, reachedOn }: GoalSummary): string {
   const by = deadlineLabel(goal.deadline);
   if (reachedOn && p.status !== "reached") return `You passed it on ${deadlineLabel(reachedOn)}. Now ${formatCents(p.gap)} under.`;
-  if (p.status === "reached") return `You passed ${formatCents(p.target)}${p.current > p.target ? `, ${formatCents(p.current - p.target)} past your goal` : ""}.${firstReachedLine(reachedOn)}`;
+  if (p.status === "reached") return `You passed ${formatCents(p.target)}${p.current > p.target ? `, ${formatCents(p.current - p.target)} past your goal` : ""}.${reachedLine(reachedOn)}`;
   if (p.status === "ended") return `Ended ${formatCents(p.gap)} short of the target.`;
   if (isNearDeadline(p)) return `${formatCents(p.gap)} to go, ${daysLeftLabel(p)}.`;
   if (p.status === "unknown") return `Needs ${formatCents(Math.round(p.neededPerMonth ?? 0))} a month to get there by ${by}.`;

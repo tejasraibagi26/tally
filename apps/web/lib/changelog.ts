@@ -15,6 +15,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.37.0",
+    date: "2026-12-25",
+    changes: [
+      { kind: "new", text: "Passed your goal and happy with it? \"Not now\" hides the button to raise it or set the next one, on web and in the app. Both stay in Goals." },
+      { kind: "improved", text: "Budgets are listed from the biggest amount to the smallest." },
+      { kind: "fixed", text: "A goal you passed shows the most recent day you got there, not the first, in case it dipped in between." },
+      { kind: "improved", text: "The card for a goal you passed fits small screens: the amount stays on one line." },
+      { kind: "fixed", text: "Steady pay is recognised more often: when a payday lands a day or two early for a holiday, after a raise, and when your pay moves to another account." },
+    ],
+  },
+  {
     version: "2.36.0",
     date: "2026-12-25",
     changes: [

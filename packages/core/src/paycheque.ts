@@ -5,7 +5,8 @@
  *
  * Unlike recurringDetection's $1 amount band, a paycheque's amount moves
  * with overtime and tax, so deposits from one payer group within ±15% of
- * their median. Semi-monthly pay (the 15th and the last day) is predicted
+ * their median -- or, when that leaves no steady run (a raise, changing
+ * hours), within ±50%, as long as the dates still keep time. Semi-monthly pay (the 15th and the last day) is predicted
  * from its day-of-month anchors with resolvePayDate, not by adding the
  * median gap, which would drift.
  */
@@ -35,9 +36,12 @@ export interface Paycheque {
   /** The last three deposits landed within PAYDAY_TOLERANCE_DAYS of where the cadence put them, and the next isn't overdue. */
   confident: boolean;
   depositIds: string[];
+  /** The days those landed, oldest first. */
+  dates: string[];
 }
 
 const AMOUNT_TOLERANCE = 0.15;
+const WIDE_AMOUNT_TOLERANCE = 0.5;
 const PAYDAY_TOLERANCE_DAYS = 2;
 const MIN_DEPOSITS = 3;
 
@@ -50,12 +54,6 @@ function median(values: number[]): number {
   const s = [...values].sort((a, b) => a - b);
   const mid = Math.floor(s.length / 2);
   return s.length % 2 ? s[mid]! : (s[mid - 1]! + s[mid]!) / 2;
-}
-
-function mode(values: number[]): number {
-  const counts = new Map<number, number>();
-  for (const v of values) counts.set(v, (counts.get(v) ?? 0) + 1);
-  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]![0];
 }
 
 function dayOfMonth(date: string): number {
@@ -83,86 +81,135 @@ function nearestAnchorGap(date: string, anchors: DayAnchor[]): number {
   return Math.min(...anchorDates(anchors, date).map((d) => Math.abs(gapDays(d, date))));
 }
 
-function classify(dates: string[]): { cadence: PaychequeCadence; anchors: DayAnchor[] } | null {
-  const gaps = dates.slice(1).map((d, i) => gapDays(dates[i]!, d));
-  const g = median(gaps);
-  const sameWeekday = new Set(dates.map((d) => new Date(`${d}T00:00:00Z`).getUTCDay())).size === 1;
-  if (g >= 6 && g <= 8) return { cadence: "weekly", anchors: [] };
-  if (g >= 13 && g <= 15 && sameWeekday) return { cadence: "biweekly", anchors: [] };
-  if (g >= 12 && g <= 18) {
-    const anchors = [...new Set(dates.map(anchorOf))];
-    if (anchors.length > 2) {
-      // Weekend shifts spread the days a little: keep the two most common.
-      const counts = dates.map(anchorOf);
-      const first = mode(counts);
-      const second = mode(counts.filter((a) => a !== first));
-      return { cadence: "semimonthly", anchors: [first, second] };
-    }
-    return { cadence: "semimonthly", anchors };
+interface Shape {
+  cadence: PaychequeCadence;
+  /** Twice-a-month and monthly pay: the days of the month. */
+  anchors: DayAnchor[];
+  /** Weekly and biweekly pay: a payday (day number) the rest are whole periods from. */
+  start: number;
+}
+
+/** Days from `date` to the nearest payday `period` days apart from `start`. */
+function gridGap(date: string, start: number, period: number): number {
+  const m = (((toDay(date) - start) % period) + period) % period;
+  return Math.min(m, period - m);
+}
+
+/** The payday rhythm that fits best, so one early (holiday) payday doesn't set it. Ties go to the latest date. */
+function bestStart(dates: string[], period: number): { start: number; miss: number } {
+  let best = { start: 0, miss: Infinity };
+  for (const d of dates) {
+    const miss = dates.reduce((sum, x) => sum + gridGap(x, toDay(d), period), 0);
+    if (miss <= best.miss) best = { start: toDay(d), miss };
   }
-  if (g >= 27 && g <= 33) return { cadence: "monthly", anchors: [mode(dates.map(anchorOf))] };
+  return best;
+}
+
+const anchorMiss = (dates: string[], anchors: DayAnchor[]) => dates.reduce((sum, d) => sum + nearestAnchorGap(d, anchors), 0);
+
+/** The day of the month (or two) the deposits fall nearest to; weekend shifts spread them a little. Ties go to the commoner day. */
+function bestAnchors(dates: string[], count: 1 | 2): DayAnchor[] {
+  const all = dates.map(anchorOf);
+  const days = [...new Set(all)].sort((x, y) => all.filter((d) => d === y).length - all.filter((d) => d === x).length || x - y);
+  if (days.length <= count) return days;
+  const choices = count === 1 ? days.map((d) => [d]) : days.flatMap((d, i) => days.slice(i + 1).map((e) => [d, e]));
+  let best = { anchors: choices[0]!, miss: Infinity };
+  for (const anchors of choices) {
+    const miss = anchorMiss(dates, anchors);
+    if (miss < best.miss) best = { anchors, miss };
+  }
+  return best.anchors;
+}
+
+function classify(dates: string[]): Shape | null {
+  const g = median(dates.slice(1).map((d, i) => gapDays(dates[i]!, d)));
+  if (g >= 6 && g <= 8) return { cadence: "weekly", anchors: [], start: bestStart(dates, 7).start };
+  if (g >= 12 && g <= 18) {
+    // Every other week or twice a month: whichever puts the paydays nearer
+    // to where they fell. Holidays move either by a day or two.
+    const { start, miss } = bestStart(dates, 14);
+    const anchors = bestAnchors(dates, 2);
+    return miss <= anchorMiss(dates, anchors) && g <= 15 ? { cadence: "biweekly", anchors: [], start } : { cadence: "semimonthly", anchors, start: 0 };
+  }
+  if (g >= 27 && g <= 33) return { cadence: "monthly", anchors: bestAnchors(dates, 1), start: 0 };
   return null;
 }
 
-function intervalDays(cadence: PaychequeCadence): number {
-  return cadence === "weekly" ? 7 : 14;
+function periodOf(cadence: PaychequeCadence): number | null {
+  return cadence === "weekly" ? 7 : cadence === "biweekly" ? 14 : null;
 }
 
-/** The first payday after `last` the cadence puts next. */
-function nextAfter(last: string, cadence: PaychequeCadence, anchors: DayAnchor[]): string {
-  if (cadence === "weekly" || cadence === "biweekly") return fromDay(toDay(last) + intervalDays(cadence));
-  // Strictly after last, and clear of last's own (possibly weekend-shifted) anchor date.
+/** The first payday after `last` the cadence puts next, clear of last's own (possibly shifted) payday. */
+function nextAfter(last: string, { cadence, anchors, start }: Shape): string {
+  const period = periodOf(cadence);
+  if (period) {
+    let next = toDay(last) + 1;
+    while (next - toDay(last) <= PAYDAY_TOLERANCE_DAYS || gridGap(fromDay(next), start, period) !== 0) next++;
+    return fromDay(next);
+  }
   return anchorDates(anchors, last).find((d) => gapDays(last, d) > PAYDAY_TOLERANCE_DAYS)!;
 }
 
 /** Did each of the last three deposits land where the cadence put it? */
-function onTime(dates: string[], cadence: PaychequeCadence, anchors: DayAnchor[]): boolean {
-  const recent = dates.slice(-MIN_DEPOSITS);
-  if (cadence === "weekly" || cadence === "biweekly") {
-    return recent.slice(1).every((d, i) => Math.abs(gapDays(recent[i]!, d) - intervalDays(cadence)) <= PAYDAY_TOLERANCE_DAYS);
+function onTime(dates: string[], { cadence, anchors, start }: Shape): boolean {
+  const period = periodOf(cadence);
+  return dates.slice(-MIN_DEPOSITS).every((d) => (period ? gridGap(d, start, period) : nearestAnchorGap(d, anchors)) <= PAYDAY_TOLERANCE_DAYS);
+}
+
+/** One payer's deposits as a paycheque, counting those within `tolerance` of the median amount. */
+function readRun(label: string, rows: IncomeDeposit[], tolerance: number, today: string): Paycheque | null {
+  const mid = median(rows.map((r) => r.amount));
+  // Two deposits on one day (a split cheque) count once, as the bigger.
+  const byDate = new Map<string, IncomeDeposit>();
+  for (const r of rows) {
+    if (Math.abs(r.amount - mid) <= mid * tolerance && r.amount > (byDate.get(r.date)?.amount ?? 0)) byDate.set(r.date, r);
   }
-  return recent.every((d) => nearestAnchorGap(d, anchors) <= PAYDAY_TOLERANCE_DAYS);
+  const recent = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date)).slice(-6);
+  if (recent.length < MIN_DEPOSITS) return null;
+  const dates = recent.map((r) => r.date);
+  const shape = classify(dates);
+  if (!shape) return null;
+
+  const nextDate = nextAfter(dates.at(-1)!, shape);
+  const overdue = gapDays(nextDate, today) > PAYDAY_TOLERANCE_DAYS;
+  return {
+    accountId: recent.at(-1)!.accountId,
+    label,
+    cadence: shape.cadence,
+    amount: Math.round(median(recent.slice(-MIN_DEPOSITS).map((r) => r.amount))),
+    lastDate: dates.at(-1)!,
+    nextDate,
+    confident: onTime(dates, shape) && !overdue,
+    depositIds: recent.map((r) => r.id),
+    dates,
+  };
+}
+
+/** The strict reading, unless only the wider amounts make a steady run. */
+function readPayer(label: string, rows: IncomeDeposit[], today: string): Paycheque | null {
+  const strict = readRun(label, rows, AMOUNT_TOLERANCE, today);
+  if (strict?.confident) return strict;
+  const wide = readRun(label, rows, WIDE_AMOUNT_TOLERANCE, today);
+  return wide?.confident ? wide : (strict ?? wide);
 }
 
 /** Every payer with a steady cadence, most money a month first. */
 export function detectPaycheques(deposits: IncomeDeposit[], today: string): Paycheque[] {
-  const groups = new Map<string, { label: string; rows: IncomeDeposit[] }>();
+  const payers = new Map<string, { label: string; accounts: Map<string, IncomeDeposit[]> }>();
   for (const d of deposits) {
     if (d.amount <= 0 || d.date > today) continue;
-    const target = ruleTargetFor(d);
-    const label = target?.label ?? d.name;
-    const key = `${d.accountId}::${label.toLowerCase()}`;
-    const g = groups.get(key) ?? { label, rows: [] };
-    g.rows.push(d);
-    groups.set(key, g);
+    const label = ruleTargetFor(d)?.label ?? d.name;
+    const payer = payers.get(label.toLowerCase()) ?? { label, accounts: new Map<string, IncomeDeposit[]>() };
+    payer.accounts.set(d.accountId, [...(payer.accounts.get(d.accountId) ?? []), d]);
+    payers.set(label.toLowerCase(), payer);
   }
 
   const found: Paycheque[] = [];
-  for (const { label, rows } of groups.values()) {
-    const mid = median(rows.map((r) => r.amount));
-    const fit = rows.filter((r) => Math.abs(r.amount - mid) <= mid * AMOUNT_TOLERANCE).sort((a, b) => a.date.localeCompare(b.date));
-    // Two deposits on one day (a split cheque) count once.
-    const byDate = fit.filter((r, i) => i === 0 || r.date !== fit[i - 1]!.date);
-    if (byDate.length < MIN_DEPOSITS) continue;
-
-    const recent = byDate.slice(-6);
-    const dates = recent.map((r) => r.date);
-    const shape = classify(dates);
-    if (!shape) continue;
-
-    const last = dates.at(-1)!;
-    const nextDate = nextAfter(last, shape.cadence, shape.anchors);
-    const overdue = gapDays(nextDate, today) > PAYDAY_TOLERANCE_DAYS;
-    found.push({
-      accountId: recent[0]!.accountId,
-      label,
-      cadence: shape.cadence,
-      amount: Math.round(median(recent.slice(-MIN_DEPOSITS).map((r) => r.amount))),
-      lastDate: last,
-      nextDate,
-      confident: onTime(dates, shape.cadence, shape.anchors) && !overdue,
-      depositIds: recent.map((r) => r.id),
-    });
+  for (const { label, accounts } of payers.values()) {
+    const each = [...accounts.values()].map((rows) => readPayer(label, rows, today)).filter((p) => p != null);
+    // Pay that moved to another account (or a reconnected bank) is only steady across both.
+    const across = accounts.size > 1 && !each.some((p) => p.confident) ? readPayer(label, [...accounts.values()].flat(), today) : null;
+    found.push(...(across?.confident ? [across] : each));
   }
 
   const perMonth = (p: Paycheque) => p.amount * (p.cadence === "weekly" ? 52 / 12 : p.cadence === "biweekly" ? 26 / 12 : p.cadence === "semimonthly" ? 2 : 1);

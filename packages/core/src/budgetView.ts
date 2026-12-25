@@ -137,6 +137,12 @@ export interface BudgetGroup<T extends GroupableLine> {
   spent: number;
 }
 
+/** Biggest budget first, by the amount a row shows (rollover included); ties by name. */
+export function byBudgetSize<T extends GroupableLine>(lines: T[]): T[] {
+  const size = (l: T) => l.amount + l.rolloverFromPrior;
+  return [...lines].sort((a, b) => size(b) - size(a) || a.categoryName.localeCompare(b.categoryName));
+}
+
 /**
  * Rows grouped by parent category (a top-level budget is its own group's
  * name), groups ordered by budget size so the big fixed costs come first.
@@ -150,7 +156,7 @@ export function groupBudgets<T extends GroupableLine>(lines: T[]): BudgetGroup<T
   return [...groups.entries()]
     .map(([name, ls]) => ({
       name,
-      lines: [...ls].sort((a, b) => b.amount + b.rolloverFromPrior - (a.amount + a.rolloverFromPrior)),
+      lines: byBudgetSize(ls),
       budgeted: ls.reduce((s, l) => s + l.amount + l.rolloverFromPrior, 0),
       spent: ls.reduce((s, l) => s + l.spend, 0),
     }))
