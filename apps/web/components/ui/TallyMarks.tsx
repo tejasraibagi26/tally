@@ -14,7 +14,7 @@ export function TallyMarks({ count, height = 40, max = 15 }: { count: number; he
   const width = groups.length * groupWidth + Math.max(0, groups.length - 1) * gap;
   if (groups.length === 0) return null;
   return (
-    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true" className="flex-none">
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true" className="flex-none overflow-visible">
       {groups.map((strokes, g) => {
         const x0 = g * (groupWidth + gap) + stroke;
         const crossed = g < full;

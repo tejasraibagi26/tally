@@ -15,6 +15,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.37.3",
+    date: "2026-12-25",
+    changes: [
+      { kind: "fixed", text: "The tally mark on a passed goal is white on the purple card in light mode, and its gold stroke isn't cut off." },
+    ],
+  },
+  {
     version: "2.37.2",
     date: "2026-12-25",
     changes: [
