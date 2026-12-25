@@ -234,6 +234,11 @@ function weekday(date: string): number {
  */
 const HIT_WINDOW_DAYS: Record<ForecastFrequency, number> = { weekly: 3, biweekly: 5, monthly: 5, quarterly: 5, annual: 5 };
 
+/** The stream's last charge already paid the one due on `due`. */
+export function alreadyCharged(s: Pick<ForecastStreamInput, "lastDate" | "frequency">, due: string): boolean {
+  return s.lastDate != null && s.lastDate >= daysBefore(due, HIT_WINDOW_DAYS[s.frequency]);
+}
+
 const STEP: Record<ForecastFrequency, (d: string) => string> = {
   weekly: (d) => addDays(d, 7),
   biweekly: (d) => addDays(d, 14),
@@ -281,7 +286,7 @@ export function occurrencesFor(s: ForecastStreamInput, from: string, to: string)
     // before this date, but detection hasn't moved predicted_next_date on
     // yet. Listing it would show a paid bill as "Overdue" and take it out
     // of cash a second time.
-    if (!(s.lastDate && s.lastDate >= daysBefore(d, HIT_WINDOW_DAYS[s.frequency]))) dates.push(d);
+    if (!alreadyCharged(s, d)) dates.push(d);
     d = step(d);
   }
   return dates;

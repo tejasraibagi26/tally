@@ -1,12 +1,12 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { detectRecurringStreams, normalizeMerchantKey, type RecurringCandidate } from "@tally/core/recurringDetection";
+import { detectRecurringStreams, normalizeMerchantKey, settleStreams, type RecurringCandidate } from "@tally/core/recurringDetection";
 import { excludeAmortizedRealCharges, generateDueManualBillPaymentsForAllStreams } from "@/lib/recurringBillGeneration";
 import { todayFor } from "@/lib/userTimezone";
 
 /**
- * Re-runs recurring detection (§7.5) over the user's full non-transfer,
- * non-pending transaction history. Cheap enough to run after every sync at
+ * Re-runs recurring detection (§7.5) over the user's full non-transfer
+ * history; a pending charge can mark a bill paid but never starts one. Cheap enough to run after every sync at
  * this app's scale (hundreds–thousands of transactions); a previously
  * detected stream naturally transitions active → at_risk → cancelled on
  * later runs since its transactions remain in the candidate set. A stream
@@ -24,9 +24,10 @@ export async function detectRecurringForUser(userId: string): Promise<void> {
       amount: schema.transactions.amount,
       postedDate: schema.transactions.postedDate,
       authorizedDate: schema.transactions.authorizedDate,
+      isPending: schema.transactions.isPending,
     })
     .from(schema.transactions)
-    .where(and(eq(schema.transactions.userId, userId), eq(schema.transactions.isTransfer, false), eq(schema.transactions.isPending, false)));
+    .where(and(eq(schema.transactions.userId, userId), eq(schema.transactions.isTransfer, false)));
 
   const candidates: RecurringCandidate[] = rows.map((r) => ({
     id: r.id,
@@ -37,10 +38,11 @@ export async function detectRecurringForUser(userId: string): Promise<void> {
     amount: r.amount,
     postedDate: r.postedDate,
     billedDate: r.authorizedDate,
+    pending: r.isPending,
   }));
 
   const today = await todayFor(userId);
-  const streams = detectRecurringStreams(candidates, today);
+  const streams = settleStreams(detectRecurringStreams(candidates, today), candidates, today);
 
   for (const s of streams) {
     const values = {

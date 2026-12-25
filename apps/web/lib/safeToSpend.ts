@@ -8,6 +8,7 @@ import { getUserTimezone } from "@/lib/userTimezone";
 import { todayInZone } from "@tally/core/zonedDate";
 import { toNetWorthCurrency } from "@tally/core/fx";
 import { accountDisplayName } from "@tally/core/accountName";
+import { alreadyCharged, type ForecastFrequency } from "@tally/core/forecast";
 import { daysBefore, qualifiesAsUpcoming, UPCOMING_GRACE_DAYS } from "@tally/core/overviewView";
 import { detectPaycheques, primaryPaycheque, type Paycheque } from "@tally/core/paycheque";
 import { accountKindLabel, effectiveSubtype } from "@tally/core/accountKind";
@@ -98,6 +99,8 @@ export async function safeToSpendFor(userId: string): Promise<SafeToSpendResult>
         predictedNextDate: schema.recurringStreams.predictedNextDate,
         manualNextDueDate: schema.recurringStreams.manualNextDueDate,
         status: schema.recurringStreams.status,
+        frequency: schema.recurringStreams.frequency,
+        lastDate: schema.recurringStreams.lastDate,
         accountId: schema.recurringStreams.accountId,
         isManual: schema.recurringStreams.isManual,
       })
@@ -134,7 +137,7 @@ export async function safeToSpendFor(userId: string): Promise<SafeToSpendResult>
   const bills = await Promise.all(
     streamRows
       .map((s) => ({ ...s, dueDate: s.manualNextDueDate ?? s.predictedNextDate }))
-      .filter((s) => qualifiesAsUpcoming(s, from, cutoff))
+      .filter((s) => qualifiesAsUpcoming(s, from, cutoff) && !alreadyCharged({ lastDate: s.lastDate, frequency: s.frequency as ForecastFrequency }, s.dueDate!))
       .map(async (s) => ({
         id: s.id,
         label: s.description ?? s.merchantKey,

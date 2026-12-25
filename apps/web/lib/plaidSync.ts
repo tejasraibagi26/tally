@@ -160,8 +160,9 @@ export async function syncTransactionsForItem(itemId: string, trigger: SyncTrigg
       }
       if (result.added > 0 || result.modified > 0) {
         await detectTransfersForUser(item.userId);
-        await detectRecurringForUser(item.userId);
       }
+      // Every sync, not only one with new rows: whether a bill is due or late also moves with the date.
+      await detectRecurringForUser(item.userId);
       // Keeps today's net-worth snapshot live-updated intraday as balances
       // change; once the date rolls over, today's final value becomes a
       // permanent history point rather than being overwritten again.

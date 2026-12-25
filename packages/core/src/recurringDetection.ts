@@ -20,6 +20,7 @@ export interface RecurringCandidate {
   amount: number; // cents, signed
   postedDate: string; // YYYY-MM-DD
   billedDate?: string | null; // YYYY-MM-DD, Plaid's authorized_date -- see isMonthlyPair
+  pending?: boolean; // settles a bill (settleStreams) but is never detected from
 }
 
 export interface DetectedStream {
@@ -126,7 +127,8 @@ function isMonthlyPair(a: RecurringCandidate, b: RecurringCandidate): boolean {
 export function detectRecurringStreams(candidates: RecurringCandidate[], now: string): DetectedStream[] {
   const groups = new Map<string, RecurringCandidate[]>();
   for (const c of candidates) {
-    const key = `${c.accountId}::${c.merchantKey}::${amountBand(c.amount)}`;
+    if (c.pending) continue;
+    const key = `${c.accountId}::${c.merchantKey}::${c.amount < 0 ? "out" : "in"}::${amountBand(c.amount)}`; // a refund isn't a payment
     groups.set(key, [...(groups.get(key) ?? []), c]);
   }
 
@@ -186,4 +188,57 @@ export function detectRecurringStreams(candidates: RecurringCandidate[], now: st
   }
 
   return streams;
+}
+
+// A bill's total moves (tax, usage, a new price), so the charge that pays
+// this cycle can fall outside the $1 band its stream was found in.
+const SETTLE_AMOUNT_TOLERANCE = 0.25;
+/** How early a charge can come and still be this cycle's. Under half the period. */
+const SETTLE_EARLY_DAYS: Record<RecurringFrequency, number> = { weekly: 3, biweekly: 5, monthly: 5, quarterly: 5, annual: 5 };
+
+function relatedKeys(a: string, b: string): boolean {
+  return a === b || a.startsWith(`${b} `) || b.startsWith(`${a} `);
+}
+
+/** Whether a charge outside the stream's own run pays its next cycle. */
+function settles(s: DetectedStream, c: RecurringCandidate, now: string): boolean {
+  if (c.postedDate > now || c.postedDate <= s.lastDate) return false;
+  if (c.postedDate < addDays(s.predictedNextDate, -SETTLE_EARLY_DAYS[s.frequency])) return false;
+  if (Math.sign(c.amount) !== Math.sign(s.averageAmount) || !relatedKeys(s.merchantKey, c.merchantKey)) return false;
+  const off = Math.abs(c.amount - s.averageAmount);
+  // The same merchant on the same account may have a new total; a slightly
+  // different name, or another card, has to be the same amount.
+  const same = s.merchantKey === c.merchantKey && s.accountId === c.accountId;
+  return off <= (same ? Math.abs(s.averageAmount) * SETTLE_AMOUNT_TOLERANCE : 100);
+}
+
+/**
+ * Moves each stream on once this cycle is paid by a charge detection didn't
+ * group with it: a different total, a pending charge, another card or a
+ * longer name. Without it a paid bill reads "Overdue". Then keeps one
+ * stream per merchant and account, the most recently charged, since that's
+ * how they are stored (an old price must not replace the current one).
+ */
+export function settleStreams(streams: DetectedStream[], candidates: RecurringCandidate[], now: string): DetectedStream[] {
+  const taken = new Set(streams.flatMap((s) => s.transactionIds));
+  const free = candidates.filter((c) => !taken.has(c.id)).sort((a, b) => b.postedDate.localeCompare(a.postedDate));
+
+  const byKey = new Map<string, DetectedStream>();
+  for (const s of [...streams].sort((a, b) => b.lastDate.localeCompare(a.lastDate))) {
+    const charge = free.find((c) => !taken.has(c.id) && settles(s, c, now));
+    if (charge) taken.add(charge.id);
+    const settled: DetectedStream = charge
+      ? {
+          ...s,
+          lastDate: charge.postedDate,
+          predictedNextDate: addDays(charge.postedDate, daysBetween(s.lastDate, s.predictedNextDate)),
+          status: "active",
+          transactionIds: charge.pending ? s.transactionIds : [...s.transactionIds, charge.id],
+        }
+      : s;
+    const key = `${s.accountId}::${s.merchantKey}`;
+    const kept = byKey.get(key);
+    if (!kept || settled.lastDate > kept.lastDate) byKey.set(key, settled);
+  }
+  return [...byKey.values()];
 }
