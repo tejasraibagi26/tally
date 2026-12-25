@@ -15,6 +15,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.37.6",
+    date: "2026-12-25",
+    changes: [
+      { kind: "fixed", text: "Interest, dividends and refunds are never taken for your paycheque, and steady pay is found in more cases: paydays late in the month, a payer whose name changed, and an extra deposit between paydays." },
+    ],
+  },
+  {
     version: "2.37.5",
     date: "2026-12-25",
     changes: [

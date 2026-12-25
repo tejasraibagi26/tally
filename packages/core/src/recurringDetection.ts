@@ -207,7 +207,8 @@ export const PAID_EARLY_DAYS: Record<RecurringFrequency, number> = { weekly: 3, 
 /** Words that open many merchants' names, so sharing one says nothing. */
 const SHARED_FIRST_WORDS = new Set(["the", "paypal", "google", "apple", "amazon", "payment", "bill", "preauthorized", "online", "visa", "interac"]);
 
-function sameMerchant(a: string, b: string): boolean {
+/** Two normalized names for one merchant: "rogers", "rogers wireless", "rogers communications". */
+export function sameMerchant(a: string, b: string): boolean {
   if (a === b || a.startsWith(`${b} `) || b.startsWith(`${a} `)) return true;
   const [x, y] = [a.split(" ")[0]!, b.split(" ")[0]!];
   return x === y && x.length >= 4 && !SHARED_FIRST_WORDS.has(x);

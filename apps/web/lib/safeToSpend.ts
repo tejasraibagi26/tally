@@ -24,7 +24,9 @@ export interface SafeToSpendResult extends SafeToSpend {
   paycheque: Paycheque | null;
 }
 
-/** Synced income deposits the paycheque detector reads: income-categorised, or Plaid's INCOME. */
+const NOT_PAY_PFC = new Set(["INCOME_INTEREST_EARNED", "INCOME_DIVIDENDS", "INCOME_TAX_REFUND"]);
+
+/** Synced deposits the paycheque detector reads: income (by category, or Plaid's INCOME), and the rest marked as weaker evidence. */
 async function incomeDeposits(userId: string, today: string) {
   const rows = await db
     .select({
@@ -36,6 +38,8 @@ async function incomeDeposits(userId: string, today: string) {
       postedDate: schema.transactions.postedDate,
       authorizedDate: schema.transactions.authorizedDate,
       pfcPrimary: schema.transactions.pfcPrimary,
+      pfcDetailed: schema.transactions.pfcDetailed,
+      isTransfer: schema.transactions.isTransfer,
       categoryKind: schema.categories.kind,
     })
     .from(schema.transactions)
@@ -44,7 +48,6 @@ async function incomeDeposits(userId: string, today: string) {
       and(
         eq(schema.transactions.userId, userId),
         gt(schema.transactions.amount, 0),
-        eq(schema.transactions.isTransfer, false),
         eq(schema.transactions.isPending, false),
         // An income schedule's own generated paycheques aren't evidence of a real one.
         isNull(schema.transactions.incomeScheduleId),
@@ -52,8 +55,16 @@ async function incomeDeposits(userId: string, today: string) {
       ),
     );
   return rows
-    .filter((r) => r.categoryKind === "income" || r.pfcPrimary === "INCOME")
-    .map((r) => ({ id: r.id, accountId: r.accountId, merchantName: r.merchantName, name: r.name, amount: r.amount, date: r.authorizedDate ?? r.postedDate }));
+    .filter((r) => !NOT_PAY_PFC.has(r.pfcDetailed ?? ""))
+    .map((r) => ({
+      evidence: r.isTransfer ? ("transfer" as const) : r.categoryKind === "income" || r.pfcPrimary === "INCOME" ? undefined : ("other" as const),
+      id: r.id,
+      accountId: r.accountId,
+      merchantName: r.merchantName,
+      name: r.name,
+      amount: r.amount,
+      date: r.authorizedDate ?? r.postedDate,
+    }));
 }
 
 /** The user's paycheque (the biggest steady one), whether or not it's confident yet. */

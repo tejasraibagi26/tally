@@ -84,4 +84,36 @@ describe("detectPaycheques", () => {
     const rows = run(fridays.slice(0, 6)).map((d, i) => (i > 3 ? { ...d, accountId: "new" } : d));
     expect(primaryPaycheque(detectPaycheques(rows, "2026-12-20"))).toBeNull();
   });
+
+  const adp = (date: string, more: Partial<IncomeDeposit> = {}): IncomeDeposit => ({ ...dep(date, 240000, "ADP"), merchantName: "ADP Paycheck", ...more });
+  const interest = ["2026-09-30", "2026-10-31", "2026-11-30"].map((d) => ({ ...dep(d, 200, "INTEREST PAID"), merchantName: "Interest" }));
+  const steady = (rows: IncomeDeposit[], today = "2026-12-25") => primaryPaycheque(detectPaycheques(rows, today));
+
+  it("never takes interest for pay", () => {
+    expect(detectPaycheques(interest, "2026-12-25")).toHaveLength(0);
+  });
+  it("doesn't let small steady income stand in for a bigger unsteady payer", () => {
+    const side = ["2026-10-01", "2026-11-02", "2026-12-01"].map((d) => dep(d, 200, "TINY 00123 PAYOUT"));
+    const found = detectPaycheques([...side, ...["2026-08-21", "2026-09-04", "2026-09-18"].map((d) => adp(d))], "2026-12-20");
+    expect(primaryPaycheque(found)).toBeNull();
+    expect(found[0]!.label).toBe("ADP Paycheck");
+  });
+  it("reads paydays late in the month that aren't the last day", () => {
+    const rows = ["2026-10-13", "2026-10-28", "2026-11-13", "2026-11-27", "2026-12-11"].map((d) => adp(d));
+    expect(steady(rows, "2026-12-20")).toMatchObject({ cadence: "semimonthly", nextDate: "2026-12-28" });
+    expect(steady(["2026-09-25", "2026-10-27", "2026-11-27"].map((d) => adp(d)), "2026-12-20")).toMatchObject({ cadence: "monthly", nextDate: "2026-12-25" });
+  });
+  it("looks past one off-cycle deposit, and counts deposits a day apart once", () => {
+    expect(steady(["2026-10-15", "2026-10-29", "2026-11-12", "2026-11-26", "2026-12-02", "2026-12-10"].map((d) => adp(d)))).toMatchObject({ cadence: "biweekly", nextDate: "2026-12-24" });
+    expect(steady(["2026-11-12", "2026-11-13", "2026-11-26", "2026-11-27", "2026-12-10", "2026-12-11"].map((d) => adp(d)))).toMatchObject({ cadence: "biweekly" });
+  });
+  it("follows pay that changed name, or was marked a transfer or not income", () => {
+    const old = ["2026-10-02", "2026-10-16", "2026-10-30"].map((d) => adp(d));
+    const later = ["2026-11-13", "2026-11-27", "2026-12-11"];
+    for (const more of [{ merchantName: "ADP" }, { evidence: "transfer" as const }, { evidence: "other" as const, merchantName: "Acme Payroll" }]) {
+      expect(steady([...old, ...later.map((d) => adp(d, more))], "2026-12-20")).toMatchObject({ label: "ADP Paycheck", nextDate: "2026-12-25" });
+    }
+    // A transfer of about that size from someone else isn't pay.
+    expect(steady([...old, ...later.map((d) => adp(d, { merchantName: "Savings", evidence: "transfer" }))], "2026-12-20")).toBeNull();
+  });
 });

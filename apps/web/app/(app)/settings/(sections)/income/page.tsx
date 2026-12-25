@@ -79,7 +79,7 @@ export default async function IncomeSettingsPage() {
               </span>
               <span className="text-[13.5px] text-text-2">
                 From {paycheque.label}
-                {paychequeAccount ? ` into ${labelOf(paychequeAccount)}` : ""} · {CADENCE_LABEL[paycheque.cadence]} · the last 3 landed on time
+                {paychequeAccount ? ` into ${labelOf(paychequeAccount)}` : ""} · {CADENCE_LABEL[paycheque.cadence]}
               </span>
             </div>
           ) : paycheque ? (
