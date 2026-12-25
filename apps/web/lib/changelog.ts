@@ -15,6 +15,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.37.2",
+    date: "2026-12-25",
+    changes: [
+      { kind: "fixed", text: "More paid bills are recognised instead of showing as Overdue: ones you added yourself, ones charged early, and ones where the name or total changed." },
+    ],
+  },
+  {
     version: "2.37.1",
     date: "2026-12-25",
     changes: [

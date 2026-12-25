@@ -1,6 +1,6 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { detectRecurringStreams, normalizeMerchantKey, settleStreams, type RecurringCandidate } from "@tally/core/recurringDetection";
+import { detectRecurringStreams, latestPerMerchant, nextAfterPayment, normalizeMerchantKey, paymentFor, type RecurringCandidate, type RecurringFrequency } from "@tally/core/recurringDetection";
 import { excludeAmortizedRealCharges, generateDueManualBillPaymentsForAllStreams } from "@/lib/recurringBillGeneration";
 import { todayFor } from "@/lib/userTimezone";
 
@@ -25,6 +25,8 @@ export async function detectRecurringForUser(userId: string): Promise<void> {
       postedDate: schema.transactions.postedDate,
       authorizedDate: schema.transactions.authorizedDate,
       isPending: schema.transactions.isPending,
+      isManual: schema.transactions.isManual,
+      recurringStreamId: schema.transactions.recurringStreamId,
     })
     .from(schema.transactions)
     .where(and(eq(schema.transactions.userId, userId), eq(schema.transactions.isTransfer, false)));
@@ -42,7 +44,7 @@ export async function detectRecurringForUser(userId: string): Promise<void> {
   }));
 
   const today = await todayFor(userId);
-  const streams = settleStreams(detectRecurringStreams(candidates, today), candidates, today);
+  const streams = latestPerMerchant(detectRecurringStreams(candidates, today));
 
   for (const s of streams) {
     const values = {
@@ -72,10 +74,54 @@ export async function detectRecurringForUser(userId: string): Promise<void> {
       });
   }
 
+  // Tally's own monthly entries for a bill (recurringBillGeneration) aren't payments of it.
+  const generated = new Set(rows.filter((r) => r.isManual && r.recurringStreamId).map((r) => r.id));
+  await markPaidBills(userId, candidates.filter((c) => !generated.has(c.id)), today);
+
   // For any stream the user has confirmed as amortizeMonthly (whether via
   // "mark as annual" or — in a later run — because detection re-found it):
   // keep its real Plaid charge excluded from budget spend, and (re)generate
   // this cycle's per-month synthetic installments. No-op for every other stream.
   await excludeAmortizedRealCharges(userId);
   await generateDueManualBillPaymentsForAllStreams(userId);
+}
+
+/**
+ * Moves every tracked bill on once it's been paid, including ones the user
+ * added and ones detection didn't re-find this time (paymentFor). A date the
+ * user set stays as they set it; lastDate is what says that one is paid. A
+ * spread-out bill is left alone: its lastDate starts its term.
+ */
+async function markPaidBills(userId: string, candidates: RecurringCandidate[], today: string): Promise<void> {
+  const r = schema.recurringStreams;
+  const bills = await db
+    .select({
+      id: r.id,
+      merchantKey: r.merchantKey,
+      accountId: r.accountId,
+      averageAmount: r.averageAmount,
+      frequency: r.frequency,
+      lastDate: r.lastDate,
+      predictedNextDate: r.predictedNextDate,
+      manualNextDueDate: r.manualNextDueDate,
+      amortizeMonthly: r.amortizeMonthly,
+      transactionIds: r.transactionIds,
+      dismissedAt: r.dismissedAt,
+    })
+    .from(r)
+    .where(eq(r.userId, userId));
+
+  const taken = new Set(bills.flatMap((b) => b.transactionIds));
+  for (const b of bills) {
+    const dueDate = b.manualNextDueDate ?? b.predictedNextDate;
+    if (!dueDate || b.dismissedAt || b.amortizeMonthly) continue;
+    const frequency = b.frequency as RecurringFrequency;
+    const paid = paymentFor({ ...b, frequency, dueDate }, candidates.filter((c) => !taken.has(c.id)), today);
+    if (!paid) continue;
+    taken.add(paid.id);
+    await db
+      .update(r)
+      .set({ lastDate: paid.postedDate, status: "active", ...(b.predictedNextDate ? { predictedNextDate: nextAfterPayment({ ...b, frequency }, paid.postedDate) } : {}) })
+      .where(eq(r.id, b.id));
+  }
 }

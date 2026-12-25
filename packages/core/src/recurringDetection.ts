@@ -20,7 +20,7 @@ export interface RecurringCandidate {
   amount: number; // cents, signed
   postedDate: string; // YYYY-MM-DD
   billedDate?: string | null; // YYYY-MM-DD, Plaid's authorized_date -- see isMonthlyPair
-  pending?: boolean; // settles a bill (settleStreams) but is never detected from
+  pending?: boolean; // settles a bill (paymentFor) but is never detected from
 }
 
 export interface DetectedStream {
@@ -190,55 +190,66 @@ export function detectRecurringStreams(candidates: RecurringCandidate[], now: st
   return streams;
 }
 
-// A bill's total moves (tax, usage, a new price), so the charge that pays
-// this cycle can fall outside the $1 band its stream was found in.
-const SETTLE_AMOUNT_TOLERANCE = 0.25;
-/** How early a charge can come and still be this cycle's. Under half the period. */
-const SETTLE_EARLY_DAYS: Record<RecurringFrequency, number> = { weekly: 3, biweekly: 5, monthly: 5, quarterly: 5, annual: 5 };
-
-function relatedKeys(a: string, b: string): boolean {
-  return a === b || a.startsWith(`${b} `) || b.startsWith(`${a} `);
+/** One stream per merchant and account, the most recently charged: that's how they're stored, and an old price must not replace the current one. */
+export function latestPerMerchant(streams: DetectedStream[]): DetectedStream[] {
+  const byKey = new Map<string, DetectedStream>();
+  for (const s of streams) {
+    const key = `${s.accountId}::${s.merchantKey}`;
+    const kept = byKey.get(key);
+    if (!kept || s.lastDate > kept.lastDate) byKey.set(key, s);
+  }
+  return [...byKey.values()];
 }
 
-/** Whether a charge outside the stream's own run pays its next cycle. */
-function settles(s: DetectedStream, c: RecurringCandidate, now: string): boolean {
-  if (c.postedDate > now || c.postedDate <= s.lastDate) return false;
-  if (c.postedDate < addDays(s.predictedNextDate, -SETTLE_EARLY_DAYS[s.frequency])) return false;
-  if (Math.sign(c.amount) !== Math.sign(s.averageAmount) || !relatedKeys(s.merchantKey, c.merchantKey)) return false;
-  const off = Math.abs(c.amount - s.averageAmount);
-  // The same merchant on the same account may have a new total; a slightly
-  // different name, or another card, has to be the same amount.
-  const same = s.merchantKey === c.merchantKey && s.accountId === c.accountId;
-  return off <= (same ? Math.abs(s.averageAmount) * SETTLE_AMOUNT_TOLERANCE : 100);
+/** How early a charge can come and still pay this cycle's bill. Under half the period, so last cycle's never does. */
+export const PAID_EARLY_DAYS: Record<RecurringFrequency, number> = { weekly: 3, biweekly: 5, monthly: 10, quarterly: 10, annual: 10 };
+
+/** Words that open many merchants' names, so sharing one says nothing. */
+const SHARED_FIRST_WORDS = new Set(["the", "paypal", "google", "apple", "amazon", "payment", "bill", "preauthorized", "online", "visa", "interac"]);
+
+function sameMerchant(a: string, b: string): boolean {
+  if (a === b || a.startsWith(`${b} `) || b.startsWith(`${a} `)) return true;
+  const [x, y] = [a.split(" ")[0]!, b.split(" ")[0]!];
+  return x === y && x.length >= 4 && !SHARED_FIRST_WORDS.has(x);
+}
+
+export interface StoredBill {
+  merchantKey: string;
+  accountId: string | null;
+  averageAmount: number;
+  frequency: RecurringFrequency;
+  lastDate: string | null;
+  /** The user's date, else the predicted one. */
+  dueDate: string;
 }
 
 /**
- * Moves each stream on once this cycle is paid by a charge detection didn't
- * group with it: a different total, a pending charge, another card or a
- * longer name. Without it a paid bill reads "Overdue". Then keeps one
- * stream per merchant and account, the most recently charged, since that's
- * how they are stored (an old price must not replace the current one).
+ * The charge that paid a bill detection hasn't moved on: detection only
+ * groups the same name, account and $1 band at a steady gap, but a real
+ * bill's total moves, it can come early, still be pending, use another card
+ * or arrive under another form of the name. `free` is the charges no stream
+ * has claimed. Without this a paid bill reads "Overdue".
  */
-export function settleStreams(streams: DetectedStream[], candidates: RecurringCandidate[], now: string): DetectedStream[] {
-  const taken = new Set(streams.flatMap((s) => s.transactionIds));
-  const free = candidates.filter((c) => !taken.has(c.id)).sort((a, b) => b.postedDate.localeCompare(a.postedDate));
+export function paymentFor(bill: StoredBill, free: RecurringCandidate[], now: string): RecurringCandidate | null {
+  if (bill.averageAmount >= 0) return null;
+  const from = addDays(bill.dueDate, -PAID_EARLY_DAYS[bill.frequency]);
+  const nearby = addDays(now, -120);
+  const theirs = free.filter((c) => c.amount < 0 && c.postedDate <= now && c.postedDate >= nearby && sameMerchant(bill.merchantKey, c.merchantKey));
+  const due = theirs.filter((c) => c.postedDate >= from && (bill.lastDate == null || c.postedDate > bill.lastDate));
 
-  const byKey = new Map<string, DetectedStream>();
-  for (const s of [...streams].sort((a, b) => b.lastDate.localeCompare(a.lastDate))) {
-    const charge = free.find((c) => !taken.has(c.id) && settles(s, c, now));
-    if (charge) taken.add(charge.id);
-    const settled: DetectedStream = charge
-      ? {
-          ...s,
-          lastDate: charge.postedDate,
-          predictedNextDate: addDays(charge.postedDate, daysBetween(s.lastDate, s.predictedNextDate)),
-          status: "active",
-          transactionIds: charge.pending ? s.transactionIds : [...s.transactionIds, charge.id],
-        }
-      : s;
-    const key = `${s.accountId}::${s.merchantKey}`;
-    const kept = byKey.get(key);
-    if (!kept || settled.lastDate > kept.lastDate) byKey.set(key, settled);
-  }
-  return [...byKey.values()];
+  const off = (c: RecurringCandidate) => Math.abs(c.amount - bill.averageAmount);
+  const paid = due.filter((c) => {
+    // The only other charge from this merchant is almost surely the bill. A
+    // shop with other purchases needs a closer total, or the same one.
+    const same = c.merchantKey === bill.merchantKey && c.accountId === bill.accountId;
+    const within = theirs.length === 1 ? 0.5 : same ? 0.25 : 0;
+    return off(c) <= Math.max(100, Math.abs(bill.averageAmount) * within);
+  });
+  return paid.sort((a, b) => off(a) - off(b))[0] ?? null;
+}
+
+/** The next date after a bill was paid, keeping the gap it was predicted with. */
+export function nextAfterPayment(bill: { lastDate: string | null; predictedNextDate: string | null; frequency: RecurringFrequency }, paidOn: string): string {
+  const gap = bill.lastDate && bill.predictedNextDate ? daysBetween(bill.lastDate, bill.predictedNextDate) : FREQUENCY_TARGET_DAYS[bill.frequency];
+  return addDays(paidOn, gap);
 }

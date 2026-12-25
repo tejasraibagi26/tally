@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { detectRecurringStreams, normalizeMerchantKey, settleStreams, type RecurringCandidate } from "./recurringDetection";
+import { detectRecurringStreams, latestPerMerchant, nextAfterPayment, normalizeMerchantKey, paymentFor, type RecurringCandidate } from "./recurringDetection";
 
 function tx(overrides: Partial<RecurringCandidate>): RecurringCandidate {
   return {
@@ -198,39 +198,47 @@ describe("detectRecurringStreams", () => {
   });
 });
 
-describe("settleStreams", () => {
-  const bill = (id: string, postedDate: string, amount = -6781, more: Partial<RecurringCandidate> = {}) =>
-    tx({ id, postedDate, amount, merchantKey: "rogers wireless", description: "Rogers Wireless", ...more });
-  const past = [bill("a", "2026-09-25"), bill("b", "2026-10-25"), bill("c", "2026-11-24")];
-  const run = (extra: RecurringCandidate[], now = "2026-12-25") => {
-    const all = [...past, ...extra];
-    return settleStreams(detectRecurringStreams(all, now), all, now);
-  };
+describe("paymentFor", () => {
+  const charge = (postedDate: string, amount = -6781, more: Partial<RecurringCandidate> = {}) =>
+    tx({ id: postedDate + amount, postedDate, amount, merchantKey: "rogers wireless", ...more });
+  const bill = { merchantKey: "rogers wireless", accountId: "acct_checking", averageAmount: -6781, frequency: "monthly" as const, lastDate: "2026-11-24", dueDate: "2026-12-24" };
+  const paidOn = (charges: RecurringCandidate[], b = {}) => paymentFor({ ...bill, ...b }, charges, "2026-12-25")?.postedDate ?? null;
 
-  it("is still due when nothing has been charged", () => {
-    expect(run([])[0]).toMatchObject({ lastDate: "2026-11-24", predictedNextDate: "2026-12-24" });
+  it("finds a changed total, an early or pending charge, another card, another form of the name", () => {
+    expect(paidOn([charge("2026-12-23", -9500)])).toBe("2026-12-23");
+    expect(paidOn([charge("2026-12-17")])).toBe("2026-12-17");
+    expect(paidOn([charge("2026-12-24", -6781, { pending: true })])).toBe("2026-12-24");
+    expect(paidOn([charge("2026-12-23", -7300, { accountId: "visa" })])).toBe("2026-12-23");
+    expect(paidOn([charge("2026-12-23", -7300, { merchantKey: "rogers" })])).toBe("2026-12-23");
+    expect(paidOn([charge("2026-12-23", -7300, { merchantKey: "rogers communications" })])).toBe("2026-12-23");
   });
-  it("moves on when the total changed", () => {
-    expect(run([bill("d", "2026-12-23", -7345)])[0]).toMatchObject({ lastDate: "2026-12-23", predictedNextDate: "2027-01-22", status: "active", averageAmount: -6781 });
+  it("works for a bill the user added, which has no last charge", () => {
+    expect(paidOn([charge("2026-12-23")], { lastDate: null })).toBe("2026-12-23");
+    expect(paidOn([charge("2026-11-24")], { lastDate: null })).toBeNull();
   });
-  it("moves on for a pending charge, without keeping its id", () => {
-    const [s] = run([bill("d", "2026-12-24", -6781, { pending: true })]);
-    expect(s).toMatchObject({ lastDate: "2026-12-24", transactionIds: ["a", "b", "c"] });
+  it("isn't fooled by last cycle, a refund, another merchant or a far-off amount", () => {
+    expect(paidOn([charge("2026-12-10")])).toBeNull();
+    expect(paidOn([charge("2026-12-23", 6781)])).toBeNull();
+    expect(paidOn([charge("2026-12-23", -6781, { merchantKey: "bell mobility" })])).toBeNull();
+    expect(paidOn([charge("2026-12-23", -1500)])).toBeNull();
   });
-  it("moves on for the same amount under a shorter name or on another card", () => {
-    expect(run([bill("d", "2026-12-24", -6781, { merchantKey: "rogers" })])[0]!.lastDate).toBe("2026-12-24");
-    expect(run([bill("d", "2026-12-24", -6781, { accountId: "visa" })])[0]!.lastDate).toBe("2026-12-24");
+  it("asks for a closer total where there are other purchases", () => {
+    const shop = [charge("2026-12-02", -4000), charge("2026-12-23", -9500)];
+    expect(paidOn(shop)).toBeNull();
+    expect(paidOn([...shop, charge("2026-12-22", -7000)])).toBe("2026-12-22");
+    const names = { merchantKey: "paypal spotify" };
+    expect(paidOn([charge("2026-12-23", -6781, { merchantKey: "paypal steam" })], names)).toBeNull();
   });
-  it("isn't fooled by another purchase there, a refund, or last cycle", () => {
-    for (const other of [bill("d", "2026-12-23", -1500), bill("d", "2026-12-23", 6781), bill("d", "2026-12-10", -7000), bill("d", "2026-12-24", -7345, { accountId: "visa" })]) {
-      expect(run([other])[0]!.lastDate).toBe("2026-11-24");
-    }
+  it("predicts the next one from the same gap", () => {
+    expect(nextAfterPayment({ lastDate: "2026-11-24", predictedNextDate: "2026-12-24", frequency: "monthly" }, "2026-12-23")).toBe("2027-01-22");
   });
+});
+
+describe("latestPerMerchant", () => {
   it("keeps the current price's stream over an old one", () => {
-    const old = [bill("x", "2026-03-25", -5000), bill("y", "2026-04-25", -5000), bill("z", "2026-05-25", -5000)];
-    const all = [...past, ...old];
-    const s = settleStreams(detectRecurringStreams(all, "2026-12-20"), all, "2026-12-20");
-    expect(s).toHaveLength(1);
-    expect(s[0]!.averageAmount).toBe(-6781);
+    const run = (dates: string[], amount: number) => dates.map((d) => tx({ id: d, postedDate: d, amount }));
+    const all = [...run(["2026-09-25", "2026-10-25", "2026-11-24"], -6781), ...run(["2026-03-25", "2026-04-25", "2026-05-25"], -5000)];
+    const kept = latestPerMerchant(detectRecurringStreams(all, "2026-12-20"));
+    expect(kept.map((s) => s.averageAmount)).toEqual([-6781]);
   });
 });

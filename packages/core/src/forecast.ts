@@ -18,6 +18,7 @@
  * Pure: callers load accounts, streams, cards and income, convert money to one
  * currency, and pass "today" (YYYY-MM-DD, the user's zone).
  */
+import { PAID_EARLY_DAYS } from "./recurringDetection";
 import { payDatesForMonth, resolvePayDate, type DayAnchor } from "./incomeScheduleMath";
 import { UPCOMING_GRACE_DAYS, countsAsBill, daysBefore } from "./overviewView";
 import { countsAsCash, nextDueFromDay, type CashAccountInput } from "./safeToSpend";
@@ -232,7 +233,7 @@ function weekday(date: string): number {
  * (occurrencesFor). Under half the period, so last cycle's charge never
  * covers this one.
  */
-const HIT_WINDOW_DAYS: Record<ForecastFrequency, number> = { weekly: 3, biweekly: 5, monthly: 5, quarterly: 5, annual: 5 };
+const HIT_WINDOW_DAYS: Record<ForecastFrequency, number> = PAID_EARLY_DAYS;
 
 /** The stream's last charge already paid the one due on `due`. */
 export function alreadyCharged(s: Pick<ForecastStreamInput, "lastDate" | "frequency">, due: string): boolean {
