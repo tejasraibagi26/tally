@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysToSpare, defaultDeadline, firstReached, goalDaysLeft, isNearDeadline, leadsWithNextGoal, monthlyNeed, monthsLeft, netWorthPace, nextGoalYear, projectGoal, reachedMark, savingPace, suggestCuts, suggestTarget } from "./goalMath";
+import { defaultDeadline, firstReached, firstReachedLine, goalDaysLeft, isNearDeadline, leadsWithNextGoal, monthlyNeed, monthsLeft, netWorthPace, nextGoalYear, projectGoal, reachedMark, savingPace, suggestCuts, suggestTarget } from "./goalMath";
 
 describe("monthsLeft / defaultDeadline", () => {
   it("counts fractional months to the deadline and stops at 0", () => {
@@ -106,11 +106,9 @@ describe("a reached goal", () => {
     expect(firstReached(points, 4_500_000, "2026-03-04")).toBe("2026-12-12");
     expect(firstReached(points, 5_000_000, "2026-03-04")).toBeNull();
   });
-  it("says the days to spare", () => {
-    expect(daysToSpare("2026-12-25", "2026-12-31")).toBe(", with 6 days to spare");
-    expect(daysToSpare("2026-12-30", "2026-12-31")).toBe(", with 1 day to spare");
-    expect(daysToSpare("2026-12-31", "2026-12-31")).toBe("");
-    expect(daysToSpare(null, "2026-12-31")).toBe("");
+  it("says when it was first reached, as a date", () => {
+    expect(firstReachedLine("2026-10-29")).toBe(" First reached Oct 29.");
+    expect(firstReachedLine(null)).toBe("");
   });
   it("leads with next year from November", () => {
     expect(leadsWithNextGoal("2026-12-31", "2026-10-31")).toBe(false);

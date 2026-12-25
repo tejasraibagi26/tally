@@ -143,11 +143,13 @@ export function firstReached(points: { asOfDate: string; net: number }[], target
   return points.find((pt) => pt.asOfDate >= startDate && pt.net >= target)?.asOfDate ?? null;
 }
 
-/** ", with 6 days to spare": from the day it was passed to the deadline. Empty on the day itself. */
-export function daysToSpare(reachedOn: string | null | undefined, deadline: string): string {
+/**
+ * " First reached Oct 29.": the day the target was first passed, to follow a
+ * sentence. A date, not "63 days to spare", which read as 63 days left.
+ */
+export function firstReachedLine(reachedOn: string | null | undefined): string {
   if (!reachedOn) return "";
-  const n = days(reachedOn, deadline);
-  return n > 0 ? `, with ${n} day${n === 1 ? "" : "s"} to spare` : "";
+  return ` First reached ${new Date(`${reachedOn}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}.`;
 }
 
 /** The year the next goal is for: the one after this goal's, or this year if that has gone by. */

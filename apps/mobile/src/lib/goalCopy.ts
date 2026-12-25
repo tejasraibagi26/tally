@@ -1,6 +1,6 @@
 import { AlertTriangle, CheckCircle2, Clock, Flag, type LucideIcon } from "lucide-react-native";
 import { formatCents } from "@tally/core/money";
-import { daysToSpare, goalDaysLeft, isNearDeadline, type GoalProjection, type GoalStatus } from "@tally/core/goalMath";
+import { firstReachedLine, goalDaysLeft, isNearDeadline, type GoalProjection, type GoalStatus } from "@tally/core/goalMath";
 import type { GoalSummary } from "@/lib/queries/goals";
 import { usePrivacy } from "@/lib/PrivacyContext";
 
@@ -43,7 +43,7 @@ export function goalLine(s: GoalSummary, money: Fmt = formatCents): string {
   const dipped = dippedLine(s, money);
   if (dipped) return dipped;
   if (p.status === "reached") {
-    return `You passed ${money(p.target)}${p.current > p.target ? `, ${money(p.current - p.target)} past your goal` : ""}${daysToSpare(s.reachedOn, s.goal!.deadline)}.`;
+    return `You passed ${money(p.target)}${p.current > p.target ? `, ${money(p.current - p.target)} past your goal` : ""}.${firstReachedLine(s.reachedOn)}`;
   }
   if (p.status === "ended") return `Ended ${money(p.gap)} short of the target.`;
   if (isNearDeadline(p)) {

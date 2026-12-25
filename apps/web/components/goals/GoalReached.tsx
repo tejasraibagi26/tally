@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { formatCents } from "@tally/core/money";
-import { daysToSpare, leadsWithNextGoal, reachedMark } from "@tally/core/goalMath";
+import { firstReachedLine, leadsWithNextGoal, reachedMark } from "@tally/core/goalMath";
 import { DrawnTally } from "@/components/goals/DrawnTally";
 import type { GoalSummary } from "@/lib/goals";
 import { deadlineLabel } from "@/lib/goalCopy";
@@ -17,7 +17,7 @@ function M({ cents }: { cents: number }) {
 
 /**
  * A reached year-end goal, on Overview and Goals: what was passed, by how
- * much and how early, how far net worth came, and what to do next. `hero`
+ * much and when, how far net worth came, and what to do next. `hero`
  * sits on the goal view's grape card and takes its colours.
  */
 export function GoalReached({ summary, today, hero = false }: { summary: GoalSummary; today: string; hero?: boolean }) {
@@ -44,7 +44,7 @@ export function GoalReached({ summary, today, hero = false }: { summary: GoalSum
           </span>
           <span className="text-[14px] text-text-2 tabular">
             {p.current > p.target ? <><M cents={p.current - p.target} /> past your goal</> : <>Right on your goal</>}
-            {daysToSpare(reachedOn, goal.deadline)}.
+            .{firstReachedLine(reachedOn)}
           </span>
         </div>
       </div>

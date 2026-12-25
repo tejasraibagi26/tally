@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from "react-native";
 import { useRouter, type Href } from "expo-router";
-import { daysToSpare, leadsWithNextGoal, reachedMark } from "@tally/core/goalMath";
+import { firstReachedLine, leadsWithNextGoal, reachedMark } from "@tally/core/goalMath";
 import { DrawnTally } from "@/components/overview/DrawnTally";
 import { deadlineLabel, usePrivateMoney } from "@/lib/goalCopy";
 import type { GoalSummary } from "@/lib/queries/goals";
@@ -22,8 +22,8 @@ export interface ReachedTones {
 
 /**
  * A reached year-end goal, on Overview and Goals (mobile's copy of web's
- * components/goals/GoalReached.tsx): what was passed, by how much and how
- * early, how far net worth came, and what to do next. `tones` lets the goal
+ * components/goals/GoalReached.tsx): what was passed, by how much and
+ * when, how far net worth came, and what to do next. `tones` lets the goal
  * view's grape card use its own colours.
  */
 export function GoalReached({ summary, tones, showNow = true }: { summary: GoalSummary; tones?: ReachedTones; showNow?: boolean }) {
@@ -51,8 +51,8 @@ export function GoalReached({ summary, tones, showNow = true }: { summary: GoalS
   const open = goal.deadline >= today;
   const past = p.current - p.target;
   const title = hidden ? "You passed your goal" : `You passed ${money(p.target)}`;
-  const spare = daysToSpare(summary.reachedOn, goal.deadline);
-  const line = hidden ? (spare ? `${spare.replace(/^, w/, "W")}.` : null) : `${past > 0 ? `${money(past)} past your goal` : "Right on your goal"}${spare}.`;
+  const when = firstReachedLine(summary.reachedOn);
+  const line = hidden ? when.trim() || null : `${past > 0 ? `${money(past)} past your goal` : "Right on your goal"}.${when}`;
 
   const setNext = nextYear != null && !next ? { href: "/goals?next=1", label: `Set your ${nextYear} goal` } : null;
   const raise = open ? { href: "/goals?edit=1", label: "Raise this year's target" } : null;
