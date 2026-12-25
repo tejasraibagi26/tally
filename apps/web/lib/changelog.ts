@@ -15,6 +15,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.36.0",
+    date: "2026-12-25",
+    changes: [
+      { kind: "new", text: "Your year in review also arrives by email on January 1. It follows the recap switch in Settings, under Notifications." },
+    ],
+  },
+  {
     version: "2.35.1",
     date: "2026-12-25",
     changes: [

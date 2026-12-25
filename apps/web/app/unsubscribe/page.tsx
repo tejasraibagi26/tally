@@ -11,20 +11,20 @@ export const metadata: Metadata = { title: "Unsubscribe · Tally" };
  * middleware.ts -- the signed token is the auth. Opening it only asks (mail
  * filters pre-fetch links); the button POSTs to /api/email/unsubscribe,
  * which turns the emails off and sends the browser back with ?status=done.
- * `kind=alerts` is the alert emails; otherwise the monthly recap.
+ * `kind=alerts` is the alert emails; otherwise the recaps, monthly and yearly.
  */
 export default async function UnsubscribePage({ searchParams }: { searchParams: Promise<{ uid?: string; token?: string; kind?: string; status?: string }> }) {
   const { uid, token, kind, status } = await searchParams;
   const alerts = kind === "alerts";
-  const what = alerts ? "alert emails" : "monthly recap emails";
+  const what = alerts ? "alert emails" : "recap emails (monthly, and the year in review)";
 
   if (status === "done") {
     return (
       <AccountNotice title="You're unsubscribed">
         <NoticeText>
           {alerts
-            ? "You won't get any more alert emails from Tally. Your monthly recap is unchanged."
-            : "You won't get any more monthly recap emails from Tally."}
+            ? "You won't get any more alert emails from Tally. Your recaps are unchanged."
+            : "You won't get any more recap emails from Tally."}
         </NoticeText>
         <Link href={alerts ? "/settings/notifications" : "/settings"} className="text-[15px] font-medium text-brand hover:underline">
           Change email settings

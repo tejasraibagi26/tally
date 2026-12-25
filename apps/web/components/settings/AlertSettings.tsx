@@ -137,8 +137,8 @@ export function AlertSettings({ initial, history, recapsEnabled: initialRecaps }
 
   return (
     <SettingsGroup id="alerts" title="Notifications" description="Everything Tally sends goes to your email. Each alert is sent once.">
-      <SettingsRow title="Monthly recap" description="Income, spend, budgets and net worth, on the 1st of each month">
-        <Switch checked={recaps} onChange={toggleRecaps} label="Monthly recap email" />
+      <SettingsRow title="Recaps" description="Income, spend, budgets and net worth on the 1st of each month, and your year in review in January">
+        <Switch checked={recaps} onChange={toggleRecaps} label="Recap emails" />
       </SettingsRow>
 
       {TYPES.map(({ type, label, description }) => (
