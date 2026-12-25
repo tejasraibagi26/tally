@@ -107,7 +107,7 @@ export function AddBudgetSheet({
     <Sheet visible={visible} onClose={handleClose} maxHeight="80%">
       <>
         <View className="flex-row items-center justify-between px-5 pt-1 pb-3">
-          <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }}>{existing ? existing.categoryName : "Add budget"}</Text>
+          <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }} accessibilityRole="header">{existing ? existing.categoryName : "Add budget"}</Text>
         </View>
 
         <View className="px-5 gap-4" style={{ paddingBottom: 8 }}>

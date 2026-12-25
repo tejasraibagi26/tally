@@ -52,7 +52,7 @@ export function SkeletonScreen({ top = 0 }: { top?: number }) {
     <View className="gap-4 px-5" style={{ paddingTop: top + 8 }} accessibilityLabel="Loading" accessibilityRole="progressbar">
       <Skeleton style={{ height: 11, width: 120 }} />
       <Skeleton style={{ height: 36, width: 200 }} />
-      <Skeleton style={{ height: 160, borderRadius: 18, marginTop: 4 }} />
+      <Skeleton style={{ height: 160, borderRadius: 12, marginTop: 4 }} />
       <SkeletonList rows={3} />
     </View>
   );

@@ -79,6 +79,8 @@ export function RunwayRow({
     settled: colors["text-2"]!,
   };
   const sub = whatFor(line);
+  // A fixed bill that's been paid has nothing left by design; "$0" read as a problem.
+  const paid = status.text === "Paid";
 
   return (
     <Pressable
@@ -92,7 +94,7 @@ export function RunwayRow({
             {line.categoryName}
           </Text>
           {sub && (
-            <Text className="font-ui text-text-3" style={{ fontSize: rf(11.5) }} numberOfLines={1}>
+            <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }} numberOfLines={1}>
               {sub}
             </Text>
           )}
@@ -102,10 +104,10 @@ export function RunwayRow({
             className="font-display"
             style={{ fontSize: rf(19), color: r.left < 0 ? colors.negative : colors.text, fontVariant: ["tabular-nums"] }}
           >
-            {r.left < 0 ? `−${fmtBudget(-r.left)}` : fmtBudget(r.left)}
+            {paid ? "Paid" : fmtBudget(Math.abs(r.left))}
           </Text>
-          <Text className="font-ui text-text-3" style={{ fontSize: rf(10.5), fontVariant: ["tabular-nums"] }}>
-            of {fmtBudget(available)}
+          <Text className="font-ui text-text-3" style={{ fontSize: rf(12), fontVariant: ["tabular-nums"] }}>
+            {paid ? fmtBudget(available) : `${r.left < 0 ? "over" : "left of"} ${fmtBudget(available)}`}
           </Text>
         </View>
       </View>

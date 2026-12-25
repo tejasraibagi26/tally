@@ -1,28 +1,15 @@
 import { useMemo, useState } from "react";
-import { Platform, Pressable, Text } from "react-native";
-import { useColorScheme } from "nativewind";
-import { Calendar } from "lucide-react-native";
-import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { useAccounts } from "@/lib/queries/accounts";
 import { useCategories } from "@/lib/queries/categories";
 import { useCreateBill } from "@/lib/queries/subscriptions";
 import { CategoryPickerSheet } from "@/components/CategoryPickerSheet";
 import { SimplePickerSheet } from "@/components/ui/SimplePickerSheet";
 import { FormSheet, SheetAmountInput, SheetField, SheetInput, SheetPickerRow } from "@/components/ui/FormSheet";
-import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
-
-// Local Y/M/D, not toISOString() -- see AddTransactionSheet.tsx's note.
-function toDateString(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
+import { SheetDateRow, toDateString } from "@/components/ui/SheetDateRow";
 
 // Native port of web's AddBillForm.tsx: same fields and API contract
 // (useCreateBill -> POST /api/recurring-streams).
 export function AddBillSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
-  const colors = useThemeColors();
-  const rf = useRF();
-  const { colorScheme } = useColorScheme();
   const { data: accountsData } = useAccounts();
   const { data: categoriesData } = useCategories();
   const createBill = useCreateBill();
@@ -38,7 +25,6 @@ export function AddBillSheet({ visible, onClose }: { visible: boolean; onClose: 
   const [accountId, setAccountId] = useState<string | null>(null);
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [dueDate, setDueDate] = useState<Date | null>(null);
-  const [showIOSPicker, setShowIOSPicker] = useState(false);
   const [pickingAccount, setPickingAccount] = useState(false);
   const [pickingCategory, setPickingCategory] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,25 +39,8 @@ export function AddBillSheet({ visible, onClose }: { visible: boolean; onClose: 
     setAccountId(null);
     setCategoryId(null);
     setDueDate(null);
-    setShowIOSPicker(false);
     setError(null);
     onClose();
-  }
-
-  function openDatePicker() {
-    if (Platform.OS === "android") {
-      DateTimePickerAndroid.open({
-        value: dueDate ?? new Date(),
-        mode: "date",
-        display: "default",
-        onChange: (event, selected) => {
-          if (event.type === "set" && selected) setDueDate(selected);
-        },
-      });
-    } else {
-      if (!dueDate) setDueDate(new Date());
-      setShowIOSPicker((v) => !v);
-    }
   }
 
   async function submit() {
@@ -142,24 +111,7 @@ export function AddBillSheet({ visible, onClose }: { visible: boolean; onClose: 
         <SheetPickerRow value={selectedCategory?.name} placeholder="Uncategorized" onPress={() => setPickingCategory(true)} />
       </SheetField>
       <SheetField label="Next due">
-        <Pressable onPress={openDatePicker} className="flex-row items-center justify-between rounded-control bg-surface-2 px-[14px]" style={{ height: 46 }}>
-          <Text className={dueDate ? "font-ui text-text" : "font-ui text-text-3"} style={{ fontSize: rf(14.5) }}>
-            {dueDate ? dueDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "Choose a date"}
-          </Text>
-          <Calendar size={16} color={colors["text-3"]} />
-        </Pressable>
-        {Platform.OS === "ios" && showIOSPicker && dueDate && (
-          <DateTimePicker
-            value={dueDate}
-            mode="date"
-            display="inline"
-            themeVariant={colorScheme === "dark" ? "dark" : "light"}
-            accentColor={colors.brand}
-            onChange={(_, selected) => {
-              if (selected) setDueDate(selected);
-            }}
-          />
-        )}
+        <SheetDateRow value={dueDate} onChange={setDueDate} />
       </SheetField>
     </FormSheet>
   );

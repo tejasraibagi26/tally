@@ -1,44 +1,14 @@
 import { Pressable, Text, View } from "react-native";
 import { useRouter, type Href } from "expo-router";
-import { AlertTriangle, CheckCircle2, ChevronRight, Clock, Flag, Target, type LucideIcon } from "lucide-react-native";
-import { formatCents } from "@tally/core/money";
-import type { GoalStatus } from "@tally/core/goalMath";
+import { ChevronRight, Target } from "lucide-react-native";
+import { isNearDeadline } from "@tally/core/goalMath";
 import { Card, useStickerShadow } from "@/components/ui/Card";
+import { PillButton } from "@/components/ui/PillButton";
+import { GoalReached } from "@/components/overview/GoalReached";
+import { GOAL_STATUS, daysLeftLabel, deadlineLabel, goalLine, usePrivateMoney } from "@/lib/goalCopy";
 import type { GoalSummary } from "@/lib/queries/goals";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
-import { usePrivacy } from "@/lib/PrivacyContext";
-
-// Mobile's copy of apps/web/lib/goalCopy.ts + components/goals/GoalCard.tsx:
-// the same words, so web, mobile and email say the same thing.
-const STATUS: Record<GoalStatus, { label: string; tone: "positive" | "warning" | "text-2"; icon: LucideIcon }> = {
-  on_track: { label: "On track", tone: "positive", icon: CheckCircle2 },
-  off_track: { label: "Off track", tone: "warning", icon: AlertTriangle },
-  reached: { label: "Reached", tone: "positive", icon: Flag },
-  ended: { label: "Deadline passed", tone: "text-2", icon: Clock },
-  unknown: { label: "Needs a month of history", tone: "text-2", icon: Clock },
-};
-
-export function deadlineLabel(deadline: string): string {
-  return new Date(`${deadline}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-}
-
-/** Net worth figures follow "hide amounts" (goal amounts are net worth); spending never does. */
-type Fmt = (cents: number) => string;
-export function usePrivateMoney(): Fmt {
-  const { hidden } = usePrivacy();
-  return (c) => (hidden ? "••••••" : formatCents(c));
-}
-
-export function goalLine(s: GoalSummary, money: Fmt = formatCents): string {
-  const p = s.projection!;
-  const by = deadlineLabel(s.goal!.deadline);
-  if (p.status === "reached") return `You passed ${money(p.target)} with ${money(p.current - p.target)} to spare.`;
-  if (p.status === "ended") return `Ended ${money(p.gap)} short of the target.`;
-  if (p.status === "unknown") return `Needs ${money(Math.round(p.neededPerMonth ?? 0))} a month to get there by ${by}.`;
-  if (p.status === "on_track") return `Projected ${by}: ${money(Math.round(p.projected!))}.`;
-  return `Projected ${by}: ${money(Math.round(p.projected!))}. ${money(Math.round(p.shortBy!))} more a month closes it.`;
-}
 
 /**
  * The year-end goal on Overview (Tally Pop only; the caller checks). Taps
@@ -58,21 +28,29 @@ export function GoalCard({ summary, showCurrent = false, linked = true }: { summ
   if (!summary) return null;
   if (!summary.goal || !summary.projection) {
     return (
-      <Pressable onPress={() => router.push("/goals" as Href)} disabled={!linked} accessibilityRole={linked ? "button" : undefined} accessibilityLabel="Set a goal for the year">
-        <Card className="p-5 flex-row items-center gap-3.5">
+      <Card className="p-5 gap-4">
+        <View className="flex-row items-center gap-3.5">
           <View className="w-10 h-10 rounded-control bg-brand-subtle items-center justify-center">
             <Target size={20} color={colors.brand} strokeWidth={2} />
           </View>
           <View className="flex-1">
             <Text className="font-ui-semibold text-text" style={{ fontSize: rf(15.5) }}>Set a goal for the year</Text>
-            <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>Pick a net worth to reach by Dec 31.</Text>
+            <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>Pick a net worth to reach. Tally checks your pace every month.</Text>
           </View>
-        </Card>
-      </Pressable>
+        </View>
+        {linked && <PillButton label="Set a goal" size="md" onPress={() => router.push("/goals" as Href)} />}
+      </Card>
     );
   }
   const p = summary.projection;
-  const status = STATUS[p.status];
+  if (p.status === "reached") {
+    return (
+      <Card className="p-5">
+        <GoalReached summary={summary} showNow={showCurrent} />
+      </Card>
+    );
+  }
+  const status = GOAL_STATUS[p.status];
   const tone = colors[status.tone]!;
   const toneBg = status.tone === "text-2" ? colors.sunken! : colors[`${status.tone}-subtle`]!;
   return (
@@ -80,11 +58,11 @@ export function GoalCard({ summary, showCurrent = false, linked = true }: { summ
       <Card className="p-5 gap-3">
         <Text className="font-ui-semibold text-text-2" style={{ fontSize: rf(14) }}>Year-end goal</Text>
         <Text className="font-display text-text" style={{ fontSize: rf(28), fontVariant: ["tabular-nums"] }}>
-          {p.status === "reached" ? "Reached" : money(p.gap)}
+          {money(p.gap)}
         </Text>
         {/* Leads with what's left, not net worth again (Overview's card above has it). One size per line. */}
         <Text className="font-ui text-text-2" style={{ fontSize: rf(13.5), fontVariant: ["tabular-nums"] }}>
-          {p.status === "reached" ? `Your ${money(p.target)} target, ${money(p.current - p.target)} past it` : `left to reach ${money(p.target)} by ${deadlineLabel(summary.goal.deadline)}`}
+          {`${p.status === "ended" ? "short of" : "left to reach"} ${money(p.target)} by ${deadlineLabel(summary.goal.deadline)}`}
           {showCurrent ? ` · now ${money(p.current)}` : ""}
         </Text>
         <View className="h-2.5 rounded-full bg-sunken overflow-hidden">
@@ -111,17 +89,21 @@ export function GoalBudgetLine({ summary }: { summary: GoalSummary | undefined }
   const edge = useStickerShadow();
   if (!summary?.goal || !summary.projection) return null;
   const p = summary.projection;
-  const status = STATUS[p.status];
+  const status = GOAL_STATUS[p.status];
   const tone = colors[status.tone]!;
   // The verdict, then the one number that matters next to a budget.
   const detail =
-    p.status === "off_track"
+    p.status === "reached"
+      ? p.current > p.target
+        ? `${money(p.current - p.target)} past`
+        : null
+      : isNearDeadline(p)
+        ? `${money(p.gap)} to go, ${daysLeftLabel(p)}`
+        : p.status === "off_track"
       ? `spend ${money(Math.round(p.shortBy!))} less a month`
       : p.status === "on_track"
         ? `${money(p.gap)} to go`
-        : p.status === "reached"
-          ? "target reached"
-          : null;
+        : null;
   return (
     <Pressable
       onPress={() => router.push("/goals" as Href)}

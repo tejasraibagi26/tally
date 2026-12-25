@@ -52,9 +52,9 @@ export function StatPair({ investmentsCents, credit, highCards = 0, inCard = fal
     <>
       {investmentsCents != null && (
         <Pressable onPress={() => router.push("/investments")} className={`flex-1 ${pad} gap-1.5 active:opacity-80`} accessibilityRole="button" accessibilityLabel="Investments">
-          <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(11.5) }}>Investments</Text>
+          <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(12) }}>Investments</Text>
           <MoneyText cents={investmentsCents} className="font-ui-semibold text-text" style={{ fontSize: rf(19) }} numberOfLines={1} adjustsFontSizeToFit />
-          <Text className="font-ui text-text-3" style={{ fontSize: rf(11.5) }}>Portfolio value</Text>
+          <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>Portfolio value</Text>
         </Pressable>
       )}
       {both && !inCard && <View style={[{ backgroundColor: hairline(colors) }, divider]} />}
@@ -67,28 +67,28 @@ export function StatPair({ investmentsCents, credit, highCards = 0, inCard = fal
         >
           {both ? (
             <>
-              <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(11.5) }}>Credit used</Text>
+              <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(12) }}>Credit used</Text>
               <View className="flex-row items-baseline gap-1.5">
                 <Text className="font-ui-semibold text-text" style={{ fontSize: rf(19) }}>{Math.round(utilization * 100)}%</Text>
-                <Text className="font-ui-medium" style={{ fontSize: rf(11.5), color: fill }}>{health.label}</Text>
+                <Text className="font-ui-medium" style={{ fontSize: rf(12), color: fill }}>{health.label}</Text>
               </View>
               {meter}
-              {amounts && <Text className="font-ui text-text-3" style={{ fontSize: rf(11.5) }}>{amounts}</Text>}
-              {highNote && <Text className="font-ui-medium" style={{ fontSize: rf(11), color: colors.warning }}>{highNote}</Text>}
-              {excluded && <Text className="font-ui text-text-3" style={{ fontSize: rf(11) }}>{excluded}</Text>}
+              {amounts && <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>{amounts}</Text>}
+              {highNote && <Text className="font-ui-medium" style={{ fontSize: rf(12), color: colors.warning }}>{highNote}</Text>}
+              {excluded && <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>{excluded}</Text>}
             </>
           ) : (
             <>
               <View className="gap-1.5 flex-shrink">
-                <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(11.5) }}>Credit used</Text>
-                {amounts && <Text className="font-ui text-text-3" style={{ fontSize: rf(11.5) }}>{amounts}</Text>}
-                {highNote && <Text className="font-ui-medium" style={{ fontSize: rf(11), color: colors.warning }}>{highNote}</Text>}
-                {excluded && <Text className="font-ui text-text-3" style={{ fontSize: rf(11) }}>{excluded}</Text>}
+                <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(12) }}>Credit used</Text>
+                {amounts && <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>{amounts}</Text>}
+                {highNote && <Text className="font-ui-medium" style={{ fontSize: rf(12), color: colors.warning }}>{highNote}</Text>}
+                {excluded && <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>{excluded}</Text>}
               </View>
               <View className="flex-1 max-w-[100px]">{meter}</View>
               <View className="items-end">
                 <Text className="font-ui-semibold text-text" style={{ fontSize: rf(19) }}>{Math.round(utilization * 100)}%</Text>
-                <Text className="font-ui-medium" style={{ fontSize: rf(11.5), color: fill }}>{health.label}</Text>
+                <Text className="font-ui-medium" style={{ fontSize: rf(12), color: fill }}>{health.label}</Text>
               </View>
             </>
           )}

@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { View, Text, Pressable, ScrollView, Platform } from "react-native";
 import { PillButton } from "@/components/ui/PillButton";
 import { useColorScheme } from "nativewind";
 import { Calendar, ChevronRight, X } from "lucide-react-native";
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { useAccounts } from "@/lib/queries/accounts";
+import { useCategories } from "@/lib/queries/categories";
+import { CategoryPickerSheet } from "@/components/CategoryPickerSheet";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
 import { Sheet } from "@/components/ui/Sheet";
@@ -16,9 +18,7 @@ export interface TransactionFilters {
   pending?: "1";
   from?: string;
   to?: string;
-  /** Not settable from this sheet's own fields -- only ever arrives as an
-   * initial deep-link filter from Budgets' "View transactions" (which also
-   * always pairs it with transfer=0/excluded=0, matching web's link exactly). */
+  /** One category. The screen pairs it with transfer=0/excluded=0, matching web's category links exactly. */
   category?: string;
 }
 
@@ -71,6 +71,8 @@ function Chip({ label, selected, onPress, colors }: { label: string; selected: b
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
       className={`px-4 py-2.5 rounded-full mr-2 mb-2 ${selected ? "bg-brand" : "bg-surface-2"}`}
       style={!selected ? { borderWidth: 1, borderColor: colors.border } : undefined}
     >
@@ -106,6 +108,14 @@ export function TransactionFiltersSheet({
   const { colorScheme } = useColorScheme();
   const [draft, setDraft] = useState<TransactionFilters>(filters);
   const [pickingAccounts, setPickingAccounts] = useState(false);
+  const [pickingCategory, setPickingCategory] = useState(false);
+  const { data: categories } = useCategories();
+  const categoryName = draft.category ? (categories?.categories.find((c) => c.id === draft.category)?.name ?? "1 category") : "All categories";
+  // The screen's own filters may have changed since this last opened (a chip removed, a month stepped).
+  useEffect(() => {
+    if (visible) setDraft(filters);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible]);
   const [openField, setOpenField] = useState<"from" | "to" | null>(null);
   const { data: accounts } = useAccounts();
   const allAccounts = [...(accounts?.institutions.flatMap((i) => i.accounts) ?? []), ...(accounts?.unlinkedAccounts ?? [])];
@@ -142,10 +152,12 @@ export function TransactionFiltersSheet({
     <Sheet visible={visible} onClose={onClose} maxHeight="85%">
       <View>
         <View className="flex-row items-center justify-between px-5 pt-1 pb-4">
-          <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }}>Filters</Text>
+          <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }} accessibilityRole="header">Filters</Text>
           <Pressable
             onPress={onClose}
             hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Close filters"
             className="items-center justify-center rounded-full bg-surface-2"
             style={{ width: 36, height: 36 }}
           >
@@ -155,7 +167,7 @@ export function TransactionFiltersSheet({
 
         <ScrollView className="px-5" showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 24, paddingBottom: 12 }} keyboardShouldPersistTaps="handled">
           <View>
-            <Text className="font-ui-semibold text-text-2 mb-2.5" style={{ textTransform: "uppercase", fontSize: rf(12) }}>
+            <Text className="font-ui-semibold text-text-2 mb-2.5" style={{ fontSize: rf(13.5) }}>
               Date range
             </Text>
             <View className="flex-row flex-wrap">
@@ -177,14 +189,14 @@ export function TransactionFiltersSheet({
                 <View className="flex-row" style={{ gap: 8 }}>
                   <Pressable onPress={() => openDatePicker("from")} className="flex-1 flex-row items-center justify-between rounded-control bg-surface-2 px-[14px]" style={{ height: 46, borderWidth: 1, borderColor: colors.border }}>
                     <View>
-                      <Text className="font-ui text-text-3" style={{ fontSize: rf(10.5) }}>From</Text>
+                      <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>From</Text>
                       <Text className="font-ui text-text" style={{ fontSize: rf(13.5) }}>{draft.from ? formatDisplayDate(draft.from) : "—"}</Text>
                     </View>
                     <Calendar size={15} color={colors["text-3"]} />
                   </Pressable>
                   <Pressable onPress={() => openDatePicker("to")} className="flex-1 flex-row items-center justify-between rounded-control bg-surface-2 px-[14px]" style={{ height: 46, borderWidth: 1, borderColor: colors.border }}>
                     <View>
-                      <Text className="font-ui text-text-3" style={{ fontSize: rf(10.5) }}>To</Text>
+                      <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>To</Text>
                       <Text className="font-ui text-text" style={{ fontSize: rf(13.5) }}>{draft.to ? formatDisplayDate(draft.to) : "—"}</Text>
                     </View>
                     <Calendar size={15} color={colors["text-3"]} />
@@ -208,7 +220,7 @@ export function TransactionFiltersSheet({
           </View>
 
           <View>
-            <Text className="font-ui-semibold text-text-2 mb-2.5" style={{ textTransform: "uppercase", fontSize: rf(12) }}>
+            <Text className="font-ui-semibold text-text-2 mb-2.5" style={{ fontSize: rf(13.5) }}>
               Account
             </Text>
             {/* Chips don't scale here the way they do for Date range/Status --
@@ -219,6 +231,8 @@ export function TransactionFiltersSheet({
                 this one. */}
             <Pressable
               onPress={() => setPickingAccounts(true)}
+              accessibilityRole="button"
+              accessibilityLabel={`Accounts: ${accountSummary}`}
               className="flex-row items-center justify-between h-12 rounded-control bg-surface-2 px-[14px]"
               style={{ borderWidth: 1, borderColor: colors.border }}
             >
@@ -230,7 +244,25 @@ export function TransactionFiltersSheet({
           </View>
 
           <View>
-            <Text className="font-ui-semibold text-text-2 mb-2.5" style={{ textTransform: "uppercase", fontSize: rf(12) }}>
+            <Text className="font-ui-semibold text-text-2 mb-2.5" style={{ fontSize: rf(13.5) }}>
+              Category
+            </Text>
+            <Pressable
+              onPress={() => setPickingCategory(true)}
+              accessibilityRole="button"
+              accessibilityLabel={`Category: ${categoryName}`}
+              className="flex-row items-center justify-between h-12 rounded-control bg-surface-2 px-[14px]"
+              style={{ borderWidth: 1, borderColor: colors.border }}
+            >
+              <Text className="font-ui text-text" style={{ fontSize: rf(14.5) }} numberOfLines={1}>
+                {categoryName}
+              </Text>
+              <ChevronRight size={16} color={colors["text-3"]} />
+            </Pressable>
+          </View>
+
+          <View>
+            <Text className="font-ui-semibold text-text-2 mb-2.5" style={{ fontSize: rf(13.5) }}>
               Status
             </Text>
             <View className="flex-row flex-wrap">
@@ -262,6 +294,14 @@ export function TransactionFiltersSheet({
         </View>
       </View>
 
+      <CategoryPickerSheet
+        visible={pickingCategory}
+        onClose={() => setPickingCategory(false)}
+        selectedId={draft.category ?? null}
+        includeUncategorized={false}
+        clearLabel="All categories"
+        onSelect={(id) => setDraft((d) => ({ ...d, category: id ?? undefined }))}
+      />
       <MultiPickerSheet
         visible={pickingAccounts}
         onClose={() => setPickingAccounts(false)}

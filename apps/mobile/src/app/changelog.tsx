@@ -44,7 +44,7 @@ export default function ChangelogScreen() {
               <Text className="font-ui text-text-3" style={{ fontSize: rf(12.5) }}>{formatDate(entry.date)}</Text>
               {entry.version === APP_VERSION && (
                 <View className="px-2 rounded-full bg-positive-subtle" style={{ paddingVertical: 2 }}>
-                  <Text className="font-ui-medium text-positive" style={{ fontSize: rf(11) }}>Current</Text>
+                  <Text className="font-ui-medium text-positive" style={{ fontSize: rf(12) }}>Current</Text>
                 </View>
               )}
             </View>
@@ -52,7 +52,7 @@ export default function ChangelogScreen() {
               <View key={kind} className="gap-1.5">
                 <View className="flex-row items-center gap-2">
                   <View style={{ width: 6, height: 6, borderRadius: 999, backgroundColor: kindColor[kind] }} />
-                  <Text className="font-ui-semibold" style={{ fontSize: rf(11), letterSpacing: 0.6, textTransform: "uppercase", color: kindColor[kind] }}>
+                  <Text className="font-ui-semibold" style={{ fontSize: rf(12), color: kindColor[kind] }}>
                     {KIND_LABEL[kind]}
                   </Text>
                 </View>

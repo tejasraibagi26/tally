@@ -1,7 +1,7 @@
 import { Text, View } from "react-native";
-import { PACE_MONTHS } from "@tally/core/goalMath";
+import { PACE_MONTHS, isNearDeadline, monthlyNeed } from "@tally/core/goalMath";
 import { Card } from "@/components/ui/Card";
-import { usePrivateMoney } from "@/components/overview/GoalCard";
+import { daysLeftLabel, usePrivateMoney } from "@/lib/goalCopy";
 import type { GoalSummary } from "@/lib/queries/goals";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
@@ -26,14 +26,17 @@ export function PaceSplit({ summary }: { summary: GoalSummary | undefined }) {
   const p = summary?.projection;
   if (!p || p.pace == null) return null;
 
+  // Null once there's nothing left to need, and near the deadline, where a monthly figure misleads.
+  const need = monthlyNeed(p);
+  const near = isNearDeadline(p);
   const saving = p.saving;
   const other = saving != null ? p.pace - saving : null;
-  const scale = Math.max(p.neededPerMonth ?? 0, p.pace, 1) / MARK_PCT;
+  const scale = Math.max(need ?? 0, p.pace, 1) / MARK_PCT;
   const pct = (cents: number) => `${Math.max(0, Math.min(100, (cents / scale) * 100))}%` as const;
 
   return (
     <Card className="p-4">
-      <Text className="font-ui-semibold uppercase" style={{ fontSize: rf(11), letterSpacing: 0.7, color: colors["text-3"] }}>
+      <Text className="font-ui-semibold" style={{ fontSize: rf(13), color: colors["text-3"] }}>
         Why net worth is moving
       </Text>
       <Text className="font-ui" style={{ fontSize: rf(12), color: colors["text-3"], marginTop: 2 }}>
@@ -41,14 +44,14 @@ export function PaceSplit({ summary }: { summary: GoalSummary | undefined }) {
       </Text>
 
       <View style={{ marginTop: 22 }}>
-        {p.neededPerMonth != null && (
+        {need != null && (
           /* Hangs to the left of the mark, for the same reason as web. */
           <Text
             className="font-ui-semibold"
             numberOfLines={1}
-            style={{ position: "absolute", top: -16, right: `${(1 - MARK_PCT) * 100}%`, paddingRight: 6, fontSize: rf(10.5), color: colors["text-3"] }}
+            style={{ position: "absolute", top: -16, right: `${(1 - MARK_PCT) * 100}%`, paddingRight: 6, fontSize: rf(12), color: colors["text-3"] }}
           >
-            needs {money(p.neededPerMonth)}
+            needs {money(need)}
           </Text>
         )}
         <View className="flex-row overflow-hidden" style={{ height: 28, borderRadius: 8, backgroundColor: colors.sunken }}>
@@ -56,7 +59,7 @@ export function PaceSplit({ summary }: { summary: GoalSummary | undefined }) {
           {other != null && other > 0 && <View style={{ width: pct(other), backgroundColor: colors["brand-subtle"] }} />}
           {saving == null && <View style={{ width: pct(p.pace), backgroundColor: colors.brand }} />}
         </View>
-        {p.neededPerMonth != null && (
+        {need != null && (
           <View
             style={{
               position: "absolute",
@@ -99,7 +102,15 @@ export function PaceSplit({ summary }: { summary: GoalSummary | undefined }) {
         )}
       </View>
 
-      {p.shortBy != null && saving != null && (
+      {near && (
+        <Text
+          className="font-ui"
+          style={{ fontSize: rf(13), color: colors["text-2"], marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border }}
+        >
+          {money(p.gap)} closes it, with {daysLeftLabel(p)}. Anything you don&apos;t spend before then counts.
+        </Text>
+      )}
+      {!near && p.shortBy != null && saving != null && (
         <Text
           className="font-ui"
           style={{ fontSize: rf(13), color: colors["text-2"], marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border }}

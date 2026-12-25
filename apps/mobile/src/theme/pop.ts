@@ -46,8 +46,8 @@ export const popLightColors: Record<string, string> = {
   // solid net-worth card with the text that sits on it.
   ink: "#1D1B2F",
   "ink-shadow": "#1D1B2F",
-  // Pop Calm (v2.18.1): text field outline, quieter than ink.
-  "field-line": "#CFC7B9",
+  // Pop Calm: text field outline, quieter than ink but 3:1 on every fill it sits on (WCAG 1.4.11).
+  "field-line": "#8A8273",
   marigold: "#FFC53D",
   "on-marigold": "#1D1B2F",
   "marigold-accent": "#5B3BF5",
@@ -92,7 +92,7 @@ export const popDarkColors: Record<string, string> = {
   // dark shadow vanishes on the #0A0910 canvas, a coloured one reads.
   ink: "#F6F1E7",
   "ink-shadow": "#6A4BFF",
-  "field-line": "#4A4560",
+  "field-line": "#777091",
   marigold: "#FFCF5C",
   "on-marigold": "#0A0910",
   "marigold-accent": "#3B2A9E",

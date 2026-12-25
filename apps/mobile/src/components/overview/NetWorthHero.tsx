@@ -230,7 +230,7 @@ export function NetWorthHero({
   return (
     <View className="gap-3">
       {isCard ? (
-        <Text className="font-ui-semibold uppercase" style={{ fontSize: rf(11), letterSpacing: 0.7, color: colors["text-3"] }}>
+        <Text className="font-ui-semibold" style={{ fontSize: rf(13), color: colors["text-3"] }}>
           Net worth over the year
         </Text>
       ) : (

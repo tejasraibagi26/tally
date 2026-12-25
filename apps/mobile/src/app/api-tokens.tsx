@@ -98,7 +98,7 @@ export default function ApiTokensScreen() {
       <ScreenGlow />
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false} bounces={false} overScrollMode="never" contentContainerStyle={{ paddingHorizontal: 20, gap: 20, paddingBottom: 40 }}>
         <Card className="p-5 gap-2.5">
-          <Text className="font-ui-semibold text-text-3" style={{ textTransform: "uppercase", fontSize: rf(12) }}>Endpoint</Text>
+          <Text className="font-ui-semibold text-text-3" style={{ fontSize: rf(12) }}>Endpoint</Text>
           <Text selectable className="font-mono text-text bg-surface-2 rounded-control px-3 py-2.5" style={{ fontSize: rf(12.5) }}>{endpoint}</Text>
           <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5) }}>
             For automations like Apple Shortcuts. Create a token with Add, tap and hold it or the endpoint above to copy, then send a
@@ -117,7 +117,7 @@ export default function ApiTokensScreen() {
               <Card className="p-5 gap-2.5" style={{ borderWidth: 1, borderColor: colors.warning }}>
                 <Text className="font-ui text-text" style={{ fontSize: rf(13.5) }}>Copy this token now. It won&apos;t be shown again.</Text>
                 <Text selectable className="font-mono text-text bg-surface-2 rounded-control px-3 py-2.5" style={{ fontSize: rf(12.5) }}>{revealedKey}</Text>
-                <Text className="font-ui text-text-3" style={{ fontSize: rf(11.5) }}>Tap and hold the token to copy it.</Text>
+                <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>Tap and hold the token to copy it.</Text>
                 <Pressable onPress={() => setRevealedKey(null)} className="self-start">
                   <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(13) }}>Done</Text>
                 </Pressable>

@@ -147,7 +147,7 @@ export function ForecastChart({
               {money(shown.balance)}
             </Text>
           </View>
-          <Text className="font-ui text-text-3 mt-0.5" numberOfLines={1} style={{ fontSize: rf(11.5) }}>
+          <Text className="font-ui text-text-3 mt-0.5" numberOfLines={1} style={{ fontSize: rf(12) }}>
             {detail}
           </Text>
         </View>
@@ -189,17 +189,17 @@ export function ForecastChart({
                 <Circle cx={geo.X(at)} cy={geo.Y(days[at]!.balance)} r={4} fill={series1} stroke={colors.surface} strokeWidth={2} />
               </>
             )}
-            <SvgText x={0} y={HEIGHT - 6} fill={colors["text-3"]} fontSize={rf(10)} fontFamily="Figtree">
+            <SvgText x={0} y={HEIGHT - 6} fill={colors["text-3"]} fontSize={rf(12)} fontFamily="Figtree">
               {shortDate(days[0]!.date)}
             </SvgText>
-            <SvgText x={width} y={HEIGHT - 6} fill={colors["text-3"]} fontSize={rf(10)} textAnchor="end" fontFamily="Figtree">
+            <SvgText x={width} y={HEIGHT - 6} fill={colors["text-3"]} fontSize={rf(12)} textAnchor="end" fontFamily="Figtree">
               {shortDate(days.at(-1)!.date)}
             </SvgText>
           </Svg>
         )}
       </View>
       {cushion > 0 && (
-        <Text className="font-ui text-text-3 mt-1" style={{ fontSize: rf(11) }}>
+        <Text className="font-ui text-text-3 mt-1" style={{ fontSize: rf(12) }}>
           Dashed line is your {money(cushion)} buffer
         </Text>
       )}

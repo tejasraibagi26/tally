@@ -95,6 +95,10 @@ export function LoginForm({ demoMode }: { demoMode: boolean }) {
         Sign in
       </Button>
 
+      <Link href="/reset-password" className="self-center text-sm font-medium text-brand hover:underline">
+        Forgot your password?
+      </Link>
+
       {demoMode && (
         <>
           <div className="flex items-center gap-3">

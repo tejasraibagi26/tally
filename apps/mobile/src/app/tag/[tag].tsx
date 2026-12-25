@@ -65,18 +65,18 @@ export default function TagScreen() {
               {s.firstDate && s.lastDate ? (s.firstDate === s.lastDate ? day(s.firstDate, true) : `${day(s.firstDate)} – ${day(s.lastDate, true)}`) : ""} · {s.count} transaction{s.count === 1 ? "" : "s"}
             </Text>
             <Card className="p-5 gap-1.5">
-              <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(11), letterSpacing: 0.6, textTransform: "uppercase" }}>Total</Text>
+              <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(12) }}>Total</Text>
               <Text className="font-display text-text" style={{ fontSize: rf(38), lineHeight: rf(42), fontVariant: ["tabular-nums"] }}>{formatCents(s.spend)}</Text>
               {s.income > 0 && <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>{formatCents(s.income)} came back in</Text>}
             </Card>
             <View className="flex-row gap-3">
               <Card className="p-4 gap-1.5 flex-1">
-                <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(11), letterSpacing: 0.6, textTransform: "uppercase" }}>Per day</Text>
+                <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(12) }}>Per day</Text>
                 <Text className="font-display text-text" style={figure}>{s.perDay != null ? formatCents(s.perDay) : "—"}</Text>
                 <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5) }}>over {s.days} day{s.days === 1 ? "" : "s"}</Text>
               </Card>
               <Card className="p-4 gap-1.5 flex-1">
-                <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(11), letterSpacing: 0.6, textTransform: "uppercase" }}>Biggest share</Text>
+                <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(12) }}>Biggest share</Text>
                 <Text className="font-display text-text" style={figure} numberOfLines={1}>{s.byCategory[0]?.label ?? "—"}</Text>
                 {s.byCategory[0] && <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5) }}>{formatPercent(s.byCategory[0].share)} of it</Text>}
               </Card>
@@ -94,8 +94,8 @@ export default function TagScreen() {
                   ))}
                 </View>
                 <View className="flex-row justify-between px-4 py-2" style={{ borderTopWidth: 1, borderTopColor: colors.border }}>
-                  <Text className="font-ui text-text-3" style={{ fontSize: rf(11) }}>{day(bars[0]!.date)}</Text>
-                  <Text className="font-ui text-text-3" style={{ fontSize: rf(11) }}>{day(bars.at(-1)!.date)}</Text>
+                  <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>{day(bars[0]!.date)}</Text>
+                  <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>{day(bars.at(-1)!.date)}</Text>
                 </View>
               </Card>
             )}

@@ -29,7 +29,7 @@ function Tile({ label, children, sub }: { label: string; children: React.ReactNo
   const rf = useRF();
   return (
     <Card className="p-4 gap-1.5 flex-1">
-      <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(11), letterSpacing: 0.6, textTransform: "uppercase" }}>{label}</Text>
+      <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(12) }}>{label}</Text>
       {children}
       {sub && <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5) }}>{sub}</Text>}
     </Card>
@@ -52,7 +52,7 @@ export default function YearInReviewScreen() {
 
   const heroBody = r && (
     <View className="gap-2">
-      <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(11.5), letterSpacing: 0.6, textTransform: "uppercase" }}>Net worth {r.inProgress ? "so far this year" : `in ${r.year}`}</Text>
+      <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(12) }}>Net worth {r.inProgress ? "so far this year" : `in ${r.year}`}</Text>
       {r.netWorth ? (
         <>
           <MoneyText cents={r.netWorth.change} signed className={`font-display ${r.netWorth.change >= 0 ? "text-text" : "text-negative"}`} style={{ fontSize: rf(40), lineHeight: rf(44) }} />
@@ -125,7 +125,7 @@ export default function YearInReviewScreen() {
               </View>
               <View className="flex-row px-1 py-2" style={{ gap: 3, borderTopWidth: 1, borderTopColor: colors.border }}>
                 {Array.from({ length: 12 }, (_, i) => (
-                  <Text key={i} className="flex-1 text-center font-ui text-text-3" style={{ fontSize: rf(11) }}>
+                  <Text key={i} className="flex-1 text-center font-ui text-text-3" style={{ fontSize: rf(12) }}>
                     {new Date(Date.UTC(r.year, i, 1)).toLocaleDateString("en-US", { month: "narrow", timeZone: "UTC" })}
                   </Text>
                 ))}

@@ -20,7 +20,7 @@ export function Ticker({ ticker, isCash, size = 34 }: { ticker: string | null; i
   const rf = useRF();
   return (
     <View className="rounded-[9px] bg-surface-2 items-center justify-center" style={{ width: size, height: size }}>
-      <Text className="text-text-2" style={{ fontFamily: "JetBrainsMono_Medium", fontSize: rf(9.5), letterSpacing: -0.3 }} numberOfLines={1}>
+      <Text className="text-text-2" style={{ fontFamily: "JetBrainsMono_Medium", fontSize: rf(12), letterSpacing: -0.3 }} numberOfLines={1}>
         {isCash ? "CASH" : (ticker ?? "?").slice(0, 5)}
       </Text>
     </View>
@@ -59,13 +59,13 @@ export function PositionRow({
         <Text className="font-ui-medium text-text" style={{ fontSize: rf(14) }} numberOfLines={1}>
           {p.securityName ?? p.ticker ?? "Unknown security"}
         </Text>
-        <Text className="font-ui" style={{ fontSize: rf(11.5), color: captionTone === "negative" ? colors.negative : colors["text-3"] }} numberOfLines={1}>
+        <Text className="font-ui" style={{ fontSize: rf(12), color: captionTone === "negative" ? colors.negative : colors["text-3"] }} numberOfLines={1}>
           {caption}
         </Text>
       </View>
       <View className="items-end gap-0.5">
         <MoneyText cents={p.value} mask={false} className={`font-ui-semibold ${dim ? "text-text-3" : "text-text"}`} style={{ fontSize: rf(14) }} />
-        <Text className="font-ui" style={{ fontSize: rf(11.5), color: gainColor, fontVariant: ["tabular-nums"] }}>
+        <Text className="font-ui" style={{ fontSize: rf(12), color: gainColor, fontVariant: ["tabular-nums"] }}>
           {p.gain
             ? gainStyle === "pct"
               ? `${p.gain.amount < 0 ? "−" : "+"}${formatPercent(Math.abs(p.gain.pct))}`
@@ -106,7 +106,7 @@ export function ActivityItem({ tx, showTopBorder, showAccount = true }: { tx: In
       </View>
       <View className="flex-1 gap-0.5">
         <Text className="font-ui-medium text-text" style={{ fontSize: rf(14) }} numberOfLines={1}>{d.title}</Text>
-        <Text className="font-ui text-text-3" style={{ fontSize: rf(11.5) }} numberOfLines={1}>{meta}</Text>
+        <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }} numberOfLines={1}>{meta}</Text>
       </View>
       <Text className="font-ui-semibold" style={{ color: tone, fontSize: rf(14), fontVariant: ["tabular-nums"] }}>
         {formatCents(d.amount, { signed: d.signed })}

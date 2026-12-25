@@ -471,7 +471,8 @@ export const budgets = pgTable("budgets", {
 
 // Year-end goals (Tally Pop only, @tally/core/goalMath): one net worth
 // target with a deadline. start_cents is net worth when the goal was set;
-// one active goal per user (the partial unique index), older ones archived.
+// one active goal per deadline (the partial unique index, migration 0046), so
+// next year's can be set before this one ends. Removed ones are archived.
 export const goals = pgTable("goals", {
   id: uuid("id").primaryKey().defaultRandom(),
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
@@ -482,7 +483,7 @@ export const goals = pgTable("goals", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   archivedAt: timestamp("archived_at", { withTimezone: true }),
 }, (t) => ({
-  activeIdx: uniqueIndex("goals_user_active_idx").on(t.userId).where(sql`${t.archivedAt} is null`),
+  activeIdx: uniqueIndex("goals_user_deadline_idx").on(t.userId, t.deadline).where(sql`${t.archivedAt} is null`),
 }));
 
 // ---------------------------------------------------------------------------

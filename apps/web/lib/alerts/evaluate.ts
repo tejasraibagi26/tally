@@ -18,7 +18,8 @@ import { loadAlertPreferences } from "@/lib/alerts/preferences";
 import { recordAndDeliver } from "@/lib/alerts/engine";
 import { formatCents } from "@tally/core/money";
 import { goalSummary } from "@/lib/goals";
-import { deadlineLabel } from "@/lib/goalCopy";
+import { isNearDeadline } from "@tally/core/goalMath";
+import { daysLeftLabel, deadlineLabel } from "@/lib/goalCopy";
 import { forecastFor } from "@/lib/forecast";
 import { safeToSpendFor } from "@/lib/safeToSpend";
 
@@ -170,7 +171,7 @@ async function goalCandidates(userId: string): Promise<AlertCandidate[]> {
       type: "goal_off_track",
       dedupeKey: `goal_off_track:${goal.id}:${month}`,
       title: "Your year-end goal is off track",
-      body: `At your pace, net worth reaches ${formatCents(Math.round(p.projected!))} by ${deadlineLabel(goal.deadline)}, ${formatCents(Math.round(p.target - p.projected!))} short of ${formatCents(p.target)}. ${formatCents(Math.round(p.shortBy!))} more a month closes it.`,
+      body: `At your pace, net worth reaches ${formatCents(Math.round(p.projected!))} by ${deadlineLabel(goal.deadline)}, ${formatCents(Math.round(p.target - p.projected!))} short of ${formatCents(p.target)}. ${isNearDeadline(p) ? `${formatCents(p.gap)} to go, ${daysLeftLabel(p)}.` : `${formatCents(Math.round(p.shortBy!))} more a month closes it.`}`,
       url: "/goals",
     },
   ];

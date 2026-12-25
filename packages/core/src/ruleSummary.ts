@@ -1,5 +1,6 @@
-import type { RuleActions, RuleMatch } from "@tally/core/rulesEngine";
+import type { RuleActions, RuleMatch } from "./rulesEngine";
 
+/** A rule in words, for web's Rules page and mobile's. */
 const FIELD_LABEL: Record<string, string> = {
   description: "description",
   merchant: "merchant",
@@ -25,6 +26,7 @@ export function summarizeMatch(match: RuleMatch, lookups: { accountName?: (id: s
   const op = OP_LABEL[match.op] ?? match.op;
 
   if (match.field === "amount") {
+    if (Array.isArray(match.value)) return `When ${field} is between ${match.value.map((c) => `$${(Number(c) / 100).toFixed(2)}`).join(" and ")}`;
     const cents = typeof match.value === "number" ? match.value : 0;
     return `When ${field} ${op} $${(cents / 100).toFixed(2)}`;
   }

@@ -20,9 +20,9 @@ export function monthsLeft(today: string, deadline: string): number {
   return Math.max(0, days(today, deadline) / MONTH_DAYS);
 }
 
-/** Dec 31 of today's year: the default deadline. */
+/** Dec 31 of today's year, or of next year in December, when there's no time left to work towards this one. */
 export function defaultDeadline(today: string): string {
-  return `${today.slice(0, 4)}-12-31`;
+  return `${Number(today.slice(0, 4)) + (today.slice(5, 7) === "12" ? 1 : 0)}-12-31`;
 }
 
 function lastDayOfMonth(month: string, back: number): string {
@@ -113,6 +113,69 @@ export function projectGoal(input: {
   else status = projected >= target ? "on_track" : "off_track";
   const shortBy = status === "off_track" && neededPerMonth != null && pace != null ? Math.max(0, neededPerMonth - pace) : null;
   return { current, target, gap, progress, monthsLeft: left, neededPerMonth, pace, saving, projected, status, shortBy };
+}
+
+/**
+ * Under this many months to the deadline, "a month" stops being a useful
+ * unit: a $638 gap with a week to go works out to $3,200 a month. Every
+ * surface then says the whole gap and the days left instead.
+ */
+export const NEAR_DEADLINE_MONTHS = 2;
+
+/** Days to the deadline, counting today, like every other "days left" in Tally. 0 once it has passed. */
+export function goalDaysLeft(p: Pick<GoalProjection, "monthsLeft">): number {
+  return p.monthsLeft > 0 ? Math.round(p.monthsLeft * MONTH_DAYS) + 1 : 0;
+}
+
+/** Still open, with too little time left for monthly amounts to mean much. */
+export function isNearDeadline(p: Pick<GoalProjection, "monthsLeft" | "status">): boolean {
+  return p.status !== "reached" && p.monthsLeft > 0 && p.monthsLeft < NEAR_DEADLINE_MONTHS;
+}
+
+/** What the goal needs a month, when that's worth saying: null once reached, ended or near the deadline. */
+export function monthlyNeed(p: Pick<GoalProjection, "monthsLeft" | "status" | "neededPerMonth">): number | null {
+  if (p.status === "reached" || isNearDeadline(p)) return null;
+  return p.neededPerMonth;
+}
+
+/** The first day net worth got to the target since the goal began, or null. A later dip doesn't undo it. */
+export function firstReached(points: { asOfDate: string; net: number }[], target: number, startDate: string): string | null {
+  return points.find((pt) => pt.asOfDate >= startDate && pt.net >= target)?.asOfDate ?? null;
+}
+
+/** ", with 6 days to spare": from the day it was passed to the deadline. Empty on the day itself. */
+export function daysToSpare(reachedOn: string | null | undefined, deadline: string): string {
+  if (!reachedOn) return "";
+  const n = days(reachedOn, deadline);
+  return n > 0 ? `, with ${n} day${n === 1 ? "" : "s"} to spare` : "";
+}
+
+/** The year the next goal is for: the one after this goal's, or this year if that has gone by. */
+export function nextGoalYear(deadline: string, today: string): number {
+  return Math.max(Number(deadline.slice(0, 4)) + 1, Number(today.slice(0, 4)));
+}
+
+/** From November on, a reached goal leads with next year's; before that, with raising this one. */
+export function leadsWithNextGoal(deadline: string, today: string): boolean {
+  return today >= `${deadline.slice(0, 4)}-11-01`;
+}
+
+/** Where the target sits on a reached goal's bar, which runs from the start value to today's. 0..1. */
+export function reachedMark(start: number, target: number, current: number): number {
+  return current > start ? Math.min(1, Math.max(0, (target - start) / (current - start))) : 1;
+}
+
+/**
+ * A target worth offering: where the current pace lands, or 5% up without a
+ * growing one, rounded up to a figure someone would pick themselves.
+ */
+export function suggestTarget(input: { current: number; pace: number | null; months: number }): number | null {
+  const { current, pace, months } = input;
+  const raw = pace != null && pace > 0 ? current + pace * months : current + Math.abs(current) * 0.05;
+  if (raw <= 0) return null;
+  const step = Math.max(50_000, 10 ** Math.floor(Math.log10(raw)) / 20);
+  const target = Math.ceil(raw / step) * step;
+  return target > current ? target : target + step;
 }
 
 export interface CutInput {

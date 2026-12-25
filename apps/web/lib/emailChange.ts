@@ -44,7 +44,7 @@ function esc(s: string): string {
 }
 
 /** One account email's content, laid out like the alert emails (lib/alerts/email.ts). */
-interface AccountEmail {
+export interface AccountEmail {
   preheader: string;
   title: string;
   body: string; // HTML, already escaped
@@ -83,6 +83,11 @@ ${e.cta ? `<a href="${esc(e.cta.href)}" style="display:inline-block;background:#
 
 const KEY_BADGE = { bg: "#E6E0FF", fg: "#1D1B2F", glyph: "&#9679;" };
 const CHANGE_BADGE = { bg: "#D03B3B", fg: "#FFFFFF", glyph: "&#10005;" };
+
+/** An account email about something you asked for (lib/passwordReset.ts uses it too). */
+export function accountEmailHtml(e: AccountEmail): string {
+  return emailHtml(e, KEY_BADGE);
+}
 
 /** The link that makes the change, sent to the new address. */
 export function emailChangeConfirmHtml(opts: { toEmail: string; link: string }): string {

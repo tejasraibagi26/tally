@@ -52,6 +52,10 @@ export function GoalCostSummary({
   const projected = goalCostTotal(projectedOvers, needed, daysInMonth);
   const dailyNeedCents = needed != null ? needed / daysInMonth : null;
 
+  if (summary?.projection.status === "reached") {
+    return <p className={cn("m-0 text-[13.5px] text-text-2", className)}>You reached your goal, so going over here costs it nothing for now.</p>;
+  }
+
   if (needed == null || dailyNeedCents == null) {
     return (
       <p className={cn("m-0 text-[13.5px] text-text-2", className)}>

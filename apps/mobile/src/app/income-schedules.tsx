@@ -159,7 +159,7 @@ export default function IncomeSchedulesScreen() {
         {/* Web's Settings → Income: the paycheque Tally found, then the schedules. */}
         <NextPaychequeCard />
         <View className="gap-1 px-1">
-          <Text className="font-ui-semibold text-text-2" style={{ textTransform: "uppercase", fontSize: rf(13) }}>Income schedules</Text>
+          <Text className="font-ui-semibold text-text-2" style={{ fontSize: rf(13) }}>Income schedules</Text>
           <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>For a paycheque your bank doesn&apos;t sync reliably: set the amount and pay days once, and Tally adds it on every payday.</Text>
         </View>
         {isLoading ? (

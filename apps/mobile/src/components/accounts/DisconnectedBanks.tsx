@@ -27,7 +27,7 @@ export function DisconnectedBanks({ banks, onReconnect, connecting }: { banks: D
   const rf = useRF();
   return (
     <View className="gap-2 mt-1">
-      <Text className="font-ui-semibold text-text-3 px-1" style={{ fontSize: rf(11.5), letterSpacing: 0.6, textTransform: "uppercase" }} accessibilityRole="header">
+      <Text className="font-ui-semibold text-text-3 px-1" style={{ fontSize: rf(12) }} accessibilityRole="header">
         Disconnected · {banks.length}
       </Text>
       <Text className="font-ui text-text-2 px-1" style={{ fontSize: rf(12.5), lineHeight: rf(17) }}>

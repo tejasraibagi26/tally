@@ -38,6 +38,19 @@ export function useSetAmortizeMonthly() {
   });
 }
 
+/** A bill's next due date, and for one added by hand its name and amount (positive cents). */
+export function useUpdateBill() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...body }: { id: string; manualNextDueDate?: string; description?: string; amount?: number }) =>
+      apiPatch<{ stream: RecurringStream }>(`/api/recurring-streams/${id}`, body),
+    onSuccess: () => {
+      // Due dates drive safe to spend and the forecast; a bill added by hand can post transactions.
+      for (const key of ["recurring-streams", "overview", "safe-to-spend", "forecast", "transactions"]) queryClient.invalidateQueries({ queryKey: [key] });
+    },
+  });
+}
+
 /**
  * Streams the person dismissed, newest first, for Subscriptions' "Dismissed"
  * group. Filtered on dismissedAt as well, so a server that predates

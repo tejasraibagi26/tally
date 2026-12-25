@@ -1,9 +1,9 @@
 import { type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-export function Card({ children, className, style }: { children: ReactNode; className?: string; style?: React.CSSProperties }) {
+export function Card({ children, className, style, id }: { children: ReactNode; className?: string; style?: React.CSSProperties; /** An anchor other pages link to. */ id?: string }) {
   return (
-    <div className={cn("bg-surface border border-border rounded-card shadow-raised", className)} style={style}>
+    <div id={id} className={cn("bg-surface border border-border rounded-card shadow-raised", className)} style={style}>
       {children}
     </div>
   );

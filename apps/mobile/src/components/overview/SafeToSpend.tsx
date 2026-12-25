@@ -4,6 +4,9 @@ import { useRouter, type Href } from "expo-router";
 import { AlertTriangle, ChevronRight } from "lucide-react-native";
 import { formatCents } from "@tally/core/money";
 import { safeToSpendLine } from "@tally/core/safeToSpend";
+import { spendAllowance } from "@tally/core/spendAllowance";
+import type { MonthSummary } from "@tally/core/budgetView";
+import { usePrivacy } from "@/lib/PrivacyContext";
 import type { SafeToSpendResult } from "@/lib/queries/safeToSpend";
 import { MoneyText } from "@/components/ui/MoneyText";
 import { Sheet } from "@/components/ui/Sheet";
@@ -13,8 +16,8 @@ import { useRF } from "@/theme/responsiveFont";
 import { hairline } from "@/theme/colors";
 
 /*
- * The Safe to spend card and its breakdown sheet, on Overview and at the top
- * of Forecast (the one screen for what's ahead): mobile's copy of web's components/overview/SafeToSpend.tsx, from the same
+ * Overview's "You can spend" card, the Safe to spend card at the top of
+ * Forecast, and the breakdown sheet both open: mobile's copy of web's components/overview/SafeToSpend.tsx, from the same
  * GET /api/safe-to-spend and @tally/core/safeToSpend wording.
  */
 
@@ -69,19 +72,16 @@ function Meter({ s }: { s: SafeToSpendResult }) {
 
 export function SafeToSpendCard({
   s,
-  initiallyOpen = false,
   forecastLink = true,
 }: {
   s: SafeToSpendResult;
-  /** Open the breakdown on arrival (an email's link). */
-  initiallyOpen?: boolean;
   /** The sheet's "See the forecast" row; off on Forecast itself. */
   forecastLink?: boolean;
 }) {
   const colors = useThemeColors();
   const rf = useRF();
   const sticker = useStickerShadow();
-  const [open, setOpen] = useState(initiallyOpen);
+  const [open, setOpen] = useState(false);
   const short = s.amount < 0;
   const line = safeToSpendLine(s, fmt);
   return (
@@ -117,6 +117,61 @@ export function SafeToSpendCard({
         )}
       </Pressable>
       <SafeToSpendSheet s={open ? s : null} onClose={() => setOpen(false)} forecastLink={forecastLink} />
+    </>
+  );
+}
+
+/**
+ * Overview's one daily figure: the lower of what the month's budget and the
+ * cash until payday allow, and which of the two it is. Tapping opens the safe
+ * to spend breakdown, or Budgets when no cash account counts.
+ */
+export function SpendCard({ budget, s, initiallyOpen = false }: { budget: MonthSummary | null; s: SafeToSpendResult | null; initiallyOpen?: boolean }) {
+  const colors = useThemeColors();
+  const rf = useRF();
+  const router = useRouter();
+  const sticker = useStickerShadow();
+  const { hidden } = usePrivacy();
+  const [open, setOpen] = useState(initiallyOpen);
+  // Whole dollars: a daily figure to the cent claims more than it knows.
+  const a = spendAllowance(budget, s, (c) => (hidden ? "••••" : fmt(c).replace(/\.00$/, "")));
+  if (!a) return null;
+  const cash = s != null && s.cash.length > 0 ? s : null;
+  const short = a.state === "short";
+  const stale = cash?.stale[0];
+  const amount = hidden ? "••••" : fmt(short ? a.shortBy : a.perDay).replace(/\.00$/, "");
+  return (
+    <>
+      <Pressable
+        onPress={() => (cash ? setOpen(true) : router.push("/(tabs)/budgets"))}
+        className="rounded-card p-4 gap-2 active:opacity-90"
+        style={[{ backgroundColor: short ? colors["negative-subtle"] : colors.surface }, sticker]}
+        accessibilityRole="button"
+        accessibilityLabel={`${short ? `Short ${amount}` : `You can spend ${amount} a day`}. ${a.reason} ${a.other ?? ""}`}
+        accessibilityHint={cash ? "Opens the breakdown" : "Opens Budgets"}
+      >
+        <View className="flex-row items-center justify-between">
+          <Text className="font-ui-semibold text-text" style={{ fontSize: rf(14) }}>{short ? "Short before payday" : "You can spend"}</Text>
+          <ChevronRight size={17} color={colors["text-3"]} strokeWidth={2.2} />
+        </View>
+        <View className="flex-row items-baseline flex-wrap" style={{ columnGap: 6 }}>
+          <Text className={`font-display ${short ? "text-negative" : "text-text"}`} style={{ fontSize: rf(34), lineHeight: rf(39), fontVariant: ["tabular-nums"] }}>{amount}</Text>
+          {!short && <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(15) }}>a day</Text>}
+        </View>
+        <View className="gap-0.5">
+          <Text className="font-ui-semibold text-text" style={{ fontSize: rf(13.5), lineHeight: rf(19) }}>{a.reason}</Text>
+          {a.other && <Text className="font-ui text-text-2" style={{ fontSize: rf(13.5), lineHeight: rf(19) }}>{a.other}</Text>}
+        </View>
+        {stale && (
+          <View className="self-start flex-row items-center gap-1.5 rounded-full px-2.5 py-1" style={{ backgroundColor: colors["warning-subtle"] }}>
+            <AlertTriangle size={13} color={colors.warning} strokeWidth={2.4} />
+            <Text className="font-ui-semibold" style={{ color: colors.warning, fontSize: rf(12) }}>
+              {stale.name} {syncedAgo(stale.syncedAt)}
+            </Text>
+          </View>
+        )}
+      </Pressable>
+      {cash && <SafeToSpendSheet s={open ? cash : null} onClose={() => setOpen(false)} forecastLink />}
     </>
   );
 }
@@ -216,7 +271,7 @@ function SafeToSpendSheet({ s: next, onClose, forecastLink }: { s: SafeToSpendRe
                 <SheetRow key={c.accountId} title={c.label} sub={c.dueDate ? `Due ${shortDate(c.dueDate)}` : undefined} cents={c.amount} onPress={() => go(`/card/${c.accountId}` as Href)}>
                   {c.assumed && (
                     <View className="items-start gap-1 pt-1">
-                      <Text className="font-ui-semibold rounded-full overflow-hidden px-2 py-0.5" style={{ fontSize: rf(11.5), color: colors.warning, backgroundColor: colors["warning-subtle"] }}>Assumed due before payday</Text>
+                      <Text className="font-ui-semibold rounded-full overflow-hidden px-2 py-0.5" style={{ fontSize: rf(12), color: colors.warning, backgroundColor: colors["warning-subtle"] }}>Assumed due before payday</Text>
                       <Pressable onPress={() => go("/safe-to-spend" as Href)} hitSlop={8}>
                         <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(12.5) }}>Add due day</Text>
                       </Pressable>

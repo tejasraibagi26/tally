@@ -58,7 +58,7 @@ function HistoryRow({ alert, isLast }: { alert: AlertHistoryItem; isLast: boolea
         {alert.email && (
           <Text
             className={`font-ui-medium px-1.5 py-0.5 rounded overflow-hidden ${failed ? "bg-negative-subtle text-negative" : "bg-sunken text-text-2"}`}
-            style={{ fontSize: rf(11) }}
+            style={{ fontSize: rf(12) }}
           >
             {failed ? "Email failed" : "Emailed"}
           </Text>
@@ -227,7 +227,7 @@ export default function AlertsScreen() {
         )}
 
         <View className="gap-3">
-          <Text className="font-ui-semibold text-text-2 px-1" style={{ textTransform: "uppercase", fontSize: rf(13) }}>Recent alerts</Text>
+          <Text className="font-ui-semibold text-text-2 px-1" style={{ fontSize: rf(13) }}>Recent alerts</Text>
           {history.isLoading ? (
             <SkeletonList rows={3} avatar={false} />
           ) : history.isError && !history.data ? (

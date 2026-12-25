@@ -30,6 +30,8 @@ import { authConfig } from "@/lib/auth.config";
  * - "email-change" and "unsubscribe" are the pages an email's link opens,
  *   and "api/account/email/confirm" / "api/email/unsubscribe" what their
  *   buttons post to; the signed token in the link is the auth.
+ * - "reset-password" and "api/account/password/forgot" / "reset": for
+ *   someone who can't sign in; an emailed signed token is the auth.
  */
 const PUBLIC_PREFIXES = [
   "api/auth",
@@ -37,7 +39,10 @@ const PUBLIC_PREFIXES = [
   "api/cron",
   "api/email/unsubscribe",
   "api/account/email/confirm",
+  "api/account/password/forgot",
+  "api/account/password/reset",
   "email-change",
+  "reset-password",
   "unsubscribe",
   "login",
   "demo",

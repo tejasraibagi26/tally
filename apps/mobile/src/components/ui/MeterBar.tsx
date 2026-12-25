@@ -72,7 +72,7 @@ export function MeterBar({ label, colorSlot, spentCents, budgetCents, mask = tru
           <View style={{ width: 8, height: 8, borderRadius: 999, backgroundColor: seriesColor }} />
           <Text className="font-ui-medium text-text" style={{ fontSize: rf(14) }} numberOfLines={1}>{label}</Text>
           {rolloverCents > 0 && (
-            <Text className="font-ui text-brand" style={{ fontSize: rf(11) }} numberOfLines={1}>
+            <Text className="font-ui text-brand" style={{ fontSize: rf(12) }} numberOfLines={1}>
               +<MoneyText cents={rolloverCents} mask={mask} /> rollover
             </Text>
           )}

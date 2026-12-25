@@ -57,7 +57,7 @@ export function HoldingSheet({
           </View>
           <View className="flex-row items-end justify-between">
             <View className="gap-1">
-              <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(11), letterSpacing: 0.6, textTransform: "uppercase" }}>Value</Text>
+              <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(12) }}>Value</Text>
               <MoneyText cents={p.value} mask={false} className="font-display text-text" style={{ fontSize: rf(30) }} />
             </View>
             {p.gain && (
@@ -78,17 +78,17 @@ export function HoldingSheet({
             </View>
           )}
           <View>
-            <Text className="font-ui-semibold text-text-3" style={{ fontSize: rf(11), letterSpacing: 0.6, textTransform: "uppercase" }}>By account</Text>
+            <Text className="font-ui-semibold text-text-3" style={{ fontSize: rf(12) }}>By account</Text>
             {p.lots.map((l, i) => (
               <View key={l.accountId} className="flex-row items-center justify-between py-2.5" style={i > 0 ? { borderTopWidth: 1, borderTopColor: hairline(colors) } : undefined}>
                 <View className="gap-0.5 flex-1 pr-3">
                   <Text className="font-ui text-text" style={{ fontSize: rf(14) }} numberOfLines={1}>{l.accountName}</Text>
-                  {!p.isCashEquivalent && <Text className="font-ui text-text-3" style={{ fontSize: rf(11.5) }}>{formatQuantity(l.quantity)} sh</Text>}
+                  {!p.isCashEquivalent && <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>{formatQuantity(l.quantity)} sh</Text>}
                 </View>
                 <View className="items-end gap-0.5">
                   <MoneyText cents={l.value} mask={false} className="font-ui-medium text-text" style={{ fontSize: rf(14) }} />
                   {l.gain && (
-                    <Text className="font-ui" style={{ fontSize: rf(11.5), color: l.gain.amount < 0 ? colors.negative : colors.positive }}>
+                    <Text className="font-ui" style={{ fontSize: rf(12), color: l.gain.amount < 0 ? colors.negative : colors.positive }}>
                       {l.gain.amount < 0 ? "−" : "+"}
                       {formatPercent(Math.abs(l.gain.pct))}
                     </Text>
@@ -98,7 +98,7 @@ export function HoldingSheet({
             ))}
           </View>
         </View>
-        <Text className="font-ui-semibold text-text-3 px-5" style={{ fontSize: rf(11), letterSpacing: 0.6, textTransform: "uppercase" }}>Activity</Text>
+        <Text className="font-ui-semibold text-text-3 px-5" style={{ fontSize: rf(12) }}>Activity</Text>
         {activity.length === 0 ? (
           <Text className="font-ui text-text-3 px-5 py-3" style={{ fontSize: rf(13) }}>No recent activity for this holding.</Text>
         ) : (

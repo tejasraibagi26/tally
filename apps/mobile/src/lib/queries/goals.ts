@@ -9,6 +9,15 @@ export interface GoalSummary {
   cuts?: Cut[];
   /** The one-time announcement was dismissed (POST /api/goals/intro). Absent from older servers. */
   introSeen?: boolean;
+  /** The first day the target was reached; stays through a later dip. Absent from older servers, like all below. */
+  reachedOn?: string | null;
+  /** Next year's goal, once set. */
+  next?: GoalSummary["goal"];
+  /** The year "Set your ... goal" is for; null when the server can't keep two goals yet. */
+  nextYear?: number | null;
+  suggestedNextCents?: number | null;
+  /** With no goal: a target a little past where the current pace lands. */
+  suggested?: { targetCents: number; deadline: string } | null;
 }
 
 export function useGoal(enabled = true) {
@@ -22,7 +31,7 @@ export function useGoal(enabled = true) {
 export function useSaveGoal() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: { targetCents: number; deadline?: string }) => apiPut<GoalSummary>("/api/goals", input),
+    mutationFn: (input: { targetCents: number; deadline?: string; /** Next year's goal, beside this one. */ next?: boolean }) => apiPut<GoalSummary>("/api/goals", input),
     // Setting one also counts as seeing the announcement (the server records it).
     onSuccess: (data) => queryClient.setQueryData(["goal"], { ...data, introSeen: true }),
   });

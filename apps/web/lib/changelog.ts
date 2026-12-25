@@ -15,6 +15,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.34.0",
+    date: "2026-12-25",
+    changes: [
+      { kind: "new", text: "Reaching your year-end goal gets its own card: what you passed, by how much, how early, and how far you've come." },
+      { kind: "new", text: "Forgot your password? Ask for a reset link from the sign-in page." },
+      { kind: "improved", text: "Overview shows one daily figure, \"You can spend\": the lower of what your budget and your cash allow, and which one it is." },
+      { kind: "improved", text: "In a goal's last two months, Tally says how much is left and how many days, instead of a monthly amount that balloons." },
+      { kind: "improved", text: "Setting a goal suggests a target a little past where your pace lands." },
+      { kind: "fixed", text: "The Bills total includes bills you added yourself, like rent." },
+      { kind: "fixed", text: "Days left in the month count today everywhere, and \"This month\" compares your budget with budgeted spending only." },
+    ],
+  },
+  {
     version: "2.33.2",
     date: "2026-12-24",
     changes: [

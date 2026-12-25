@@ -150,7 +150,7 @@ export default function InvestmentsScreen() {
             <TrendingUp size={22} color={colors.brand} strokeWidth={1.8} />
           </View>
           <View className="gap-1.5">
-            <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }}>Track your investments</Text>
+            <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }} accessibilityRole="header">Track your investments</Text>
             <Text className="font-ui text-text-2" style={{ fontSize: rf(13.5), lineHeight: rf(19) }}>
               Connect a brokerage like Wealthsimple or Questrade to see your TFSA, RRSP and FHSA in one place, with growth over time.
             </Text>
@@ -180,7 +180,7 @@ export default function InvestmentsScreen() {
   const addedYtd = ytd.filter((d) => d.filter === "deposits").reduce((s, d) => s + d.amount, 0);
 
   const open = data.positions.find((p) => p.securityId === openId) ?? null;
-  const label = { fontSize: rf(11), letterSpacing: 0.6, textTransform: "uppercase" as const };
+  const label = { fontSize: rf(12) };
 
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
@@ -196,7 +196,7 @@ export default function InvestmentsScreen() {
         {data.needsYou.map((c) => (
           <View
             key={c.institution.id}
-            className="flex-row items-center gap-3 rounded-[14px] pl-4 pr-3 py-3"
+            className="flex-row items-center gap-3 rounded-card pl-4 pr-3 py-3"
             style={{ backgroundColor: toneSubtle(colors, c.state.tone), borderWidth: 1, borderColor: withAlpha(toneColor(colors, c.state.tone), 0.25) }}
           >
             <View className="flex-1 gap-0.5">

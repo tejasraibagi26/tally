@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { goalSummary } from "@/lib/goals";
+import { goalSummary, suggestedGoal } from "@/lib/goals";
 import { netWorthTrend } from "@/lib/networth";
 import { todayFor } from "@/lib/userTimezone";
-import { defaultDeadline } from "@tally/core/goalMath";
+import { defaultDeadline, isNearDeadline, leadsWithNextGoal } from "@tally/core/goalMath";
 import { formatCents } from "@tally/core/money";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { deadlineLabel } from "@/lib/goalCopy";
 import { GoalCard } from "@/components/goals/GoalCard";
 import { GoalChart, type GoalChartPoint } from "@/components/goals/GoalChart";
 import { GoalForm } from "@/components/goals/GoalForm";
@@ -20,18 +21,21 @@ export async function YearEndGoal({ userId, tabs }: { userId: string; tabs: Reac
   const [summary, today] = await Promise.all([goalSummary(userId), todayFor(userId)]);
 
   if (!summary) {
+    const suggested = await suggestedGoal(userId);
     return (
       <div className="ui-page flex flex-col gap-6">
         <PageHeader title="Goals" meta={["Pick a net worth to reach and Tally tracks the pace"]} actions={<GoalHowItWorks />} />
         {tabs}
         <Card className="p-6 lg:p-7">
-          <GoalForm defaultDeadline={defaultDeadline(today)} />
+          <GoalForm defaultDeadline={defaultDeadline(today)} suggestedCents={suggested?.targetCents} />
         </Card>
       </div>
     );
   }
 
-  const { goal, projection: p, cuts } = summary;
+  const { goal, projection: p, cuts, next, nextYear, suggestedNextCents } = summary;
+  // Next year's goal opens once this one is reached or over, or from November.
+  const showNext = nextYear != null && (next != null || p.status === "reached" || p.status === "ended" || leadsWithNextGoal(goal.deadline, today));
   const history = (await netWorthTrend(userId, 400)).filter((pt) => pt.asOfDate >= `${goal.startDate.slice(0, 4)}-01-01`);
   const points: GoalChartPoint[] = history.map((pt) => ({ date: pt.asOfDate, actual: pt.net }));
   if (p.projected != null && goal.deadline > today) {
@@ -51,7 +55,7 @@ export async function YearEndGoal({ userId, tabs }: { userId: string; tabs: Reac
         actions={<GoalHowItWorks />}
       />
       {tabs}
-      <GoalCard summary={summary} showCurrent />
+      <GoalCard summary={summary} today={today} showCurrent />
 
       <Card className="p-5 lg:p-6 [--bleed:20px] lg:[--bleed:24px] flex flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -71,7 +75,7 @@ export async function YearEndGoal({ userId, tabs }: { userId: string; tabs: Reac
 
       {cuts.length > 0 && (
         <Card>
-          <CardHeader title="Where to find it" meta={`${formatCents(Math.round(p.shortBy ?? 0))} more a month`} metaIsMoney />
+          <CardHeader title="Where to find it" meta={isNearDeadline(p) ? `${formatCents(p.gap)} to go` : `${formatCents(Math.round(p.shortBy ?? 0))} more a month`} metaIsMoney />
           <ul className="m-0 p-0 list-none divide-y divide-border">
             {cuts.map((c) => (
               <li key={c.key}>
@@ -88,7 +92,16 @@ export async function YearEndGoal({ userId, tabs }: { userId: string; tabs: Reac
         </Card>
       )}
 
-      <Card>
+      {showNext && (
+        <Card id="next" className="scroll-mt-6">
+          <CardHeader title={`Your ${nextYear} goal`} meta={next ? `Starts ${deadlineLabel(next.startDate)}` : `${nextYear}-01-01` > today ? "Starts Jan 1, after this one" : "Starts today"} />
+          <div className="p-5">
+            <GoalForm targetCents={next?.targetCents} defaultDeadline={`${nextYear}-12-31`} nextYear={nextYear!} suggestedCents={next ? null : suggestedNextCents} />
+          </div>
+        </Card>
+      )}
+
+      <Card id="target" className="scroll-mt-6">
         <CardHeader title="Change the goal" />
         <div className="p-5">
           <GoalForm targetCents={goal.targetCents} deadline={goal.deadline} defaultDeadline={defaultDeadline(today)} />

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { formatCents } from "@tally/core/money";
-import { PACE_MONTHS } from "@tally/core/goalMath";
+import { PACE_MONTHS, isNearDeadline, monthlyNeed } from "@tally/core/goalMath";
 import { Card, CardHeader } from "@/components/ui/Card";
 import type { GoalSummary } from "@/lib/goals";
+import { daysLeftLabel } from "@/lib/goalCopy";
 
 function M({ cents }: { cents: number }) {
   return (
@@ -31,7 +32,7 @@ export function PaceSplit({ summary, children }: { summary: GoalSummary; childre
   const { projection: p } = summary;
   const pace = p.pace;
   const saving = p.saving;
-  const needed = p.neededPerMonth;
+  const needed = monthlyNeed(p);
 
   // Without a pace there is nothing to split; the caller shows the plain goal card instead.
   if (pace == null) return null;
@@ -39,7 +40,8 @@ export function PaceSplit({ summary, children }: { summary: GoalSummary; childre
   const other = saving != null ? pace - saving : null;
   const scale = Math.max(needed ?? 0, pace, 1) / MARK_PCT;
   const pct = (cents: number) => `${Math.max(0, Math.min(100, (cents / scale) * 100))}%`;
-  const shortfall = p.shortBy;
+  const near = isNearDeadline(p);
+  const shortfall = near ? null : p.shortBy;
 
   return (
     <Card>
@@ -99,9 +101,14 @@ export function PaceSplit({ summary, children }: { summary: GoalSummary; childre
               to <M cents={saving + shortfall} />.
             </p>
           )}
-          {shortfall == null && (
+          {near && (
+            <p className="mt-5 pt-4 border-t border-border text-[14px] text-text-2 tabular">
+              <M cents={p.gap} /> closes it, with {daysLeftLabel(p)}. Anything you don&apos;t spend before then counts.
+            </p>
+          )}
+          {!near && shortfall == null && p.status !== "ended" && (
             <p className="mt-5 pt-4 border-t border-border text-[14px] text-text-2">
-              Your pace is ahead of what the goal needs. Holding the saving half is what keeps it there.
+              {p.status === "reached" ? "You reached the goal. Holding the saving half is what keeps it there." : "Your pace is ahead of what the goal needs. Holding the saving half is what keeps it there."}
             </p>
           )}
         </div>

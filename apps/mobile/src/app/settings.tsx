@@ -48,7 +48,7 @@ function Group({ caption, children }: { caption: string; children: ReactNode }) 
   const rf = useRF();
   return (
     <View className="gap-1.5">
-      <Text className="font-ui-semibold text-text-3 px-1" style={{ fontSize: rf(11.5), letterSpacing: 0.6, textTransform: "uppercase" }} accessibilityRole="header">
+      <Text className="font-ui-semibold text-text-3 px-1" style={{ fontSize: rf(12) }} accessibilityRole="header">
         {caption}
       </Text>
       <View className="bg-surface rounded-[16px] overflow-hidden">{children}</View>
@@ -281,7 +281,7 @@ export default function SettingsScreen() {
             <NotLoaded onRetry={refetch} />
           ) : (
             <>
-              <Skeleton style={{ height: 72, borderRadius: 18 }} />
+              <Skeleton style={{ height: 72, borderRadius: 12 }} />
               <SkeletonList rows={4} avatar={false} />
               <SkeletonList rows={3} avatar={false} />
             </>
@@ -396,7 +396,7 @@ export default function SettingsScreen() {
         {installExpires && <InstallExpiryGroup expires={installExpires} colors={colors} />}
 
         <Pressable onPress={() => router.push("/changelog")} className="self-center py-1" accessibilityRole="link">
-          <Text className="font-mono text-text-3" style={{ fontSize: rf(11.5) }}>v{APP_VERSION} · Changelog</Text>
+          <Text className="font-mono text-text-3" style={{ fontSize: rf(12) }}>v{APP_VERSION} · Changelog</Text>
         </Pressable>
       </ScrollView>
 
@@ -597,7 +597,7 @@ function PasswordSheet({ visible, onClose, onSaved }: { visible: boolean; onClos
         <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(13) }}>New password</Text>
         <SheetInput value={next} onChangeText={setNext} secureTextEntry autoCapitalize="none" textContentType="newPassword" />
         {/* Live, replacing the "Password too short" alert that only appeared after tapping Save. */}
-        <Text className="font-ui" style={{ fontSize: rf(11.5), color: tooShort ? colors.negative : colors["text-3"] }}>
+        <Text className="font-ui" style={{ fontSize: rf(12), color: tooShort ? colors.negative : colors["text-3"] }}>
           At least 8 characters
         </Text>
       </View>

@@ -2,10 +2,11 @@ import Link from "next/link";
 import { AlertTriangle, CheckCircle2, Clock, Flag } from "lucide-react";
 import { formatCents } from "@tally/core/money";
 import { NET_WORTH_CURRENCY } from "@tally/core/fx";
-import type { GoalStatus } from "@tally/core/goalMath";
+import { isNearDeadline, type GoalStatus } from "@tally/core/goalMath";
 import { Card } from "@/components/ui/Card";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
-import { GOAL_STATUS_LABEL, deadlineLabel } from "@/lib/goalCopy";
+import { GOAL_STATUS_LABEL, daysLeftLabel, deadlineLabel } from "@/lib/goalCopy";
+import { GoalReached } from "@/components/goals/GoalReached";
 import type { GoalSummary } from "@/lib/goals";
 import { cn } from "@/lib/cn";
 
@@ -28,18 +29,19 @@ const STATUS_ICON: Record<GoalStatus, typeof CheckCircle2> = {
 
 /** The verdict's own line: what it takes from here, or where you land. */
 function VerdictNumber({ summary: { projection: p } }: { summary: GoalSummary }) {
-  if (p.status === "reached") return <>Reached</>;
   if (p.status === "ended") return <><M cents={p.gap} /> <span className="text-[14px] font-medium">short</span></>;
+  if (isNearDeadline(p)) return <><M cents={p.gap} /> <span className="text-[14px] font-medium">to go, {daysLeftLabel(p)}</span></>;
   if (p.status === "off_track" && p.shortBy != null) return <><M cents={p.shortBy} /> <span className="text-[14px] font-medium">a month short</span></>;
   if (p.neededPerMonth != null) return <><M cents={p.neededPerMonth} /> <span className="text-[14px] font-medium">a month from here</span></>;
   return <>Needs a month of history</>;
 }
 
-function VerdictLine({ summary: { projection: p } }: { summary: GoalSummary }) {
-  if (p.status === "reached") return <>You passed <M cents={p.target} /> with <M cents={p.current - p.target} /> to spare.</>;
+function VerdictLine({ summary: { projection: p, reachedOn } }: { summary: GoalSummary }) {
+  if (reachedOn) return <>You passed it on {deadlineLabel(reachedOn)}. Now <M cents={p.gap} /> under.</>;
   if (p.status === "ended") return <>The deadline passed with the goal <M cents={p.gap} /> away.</>;
   if (p.status === "unknown") return <>Tally needs about a month of history before it can call this.</>;
   if (p.status === "on_track") return <>At the pace of the last three months you land on <M cents={p.projected!} />, past your target.</>;
+  if (isNearDeadline(p)) return <>At the pace of the last three months you land on <M cents={p.projected!} />, <M cents={p.target - p.projected!} /> under.</>;
   return (
     <>
       At the pace of the last three months you land on <M cents={p.projected!} />, <M cents={p.target - p.projected!} /> under.
@@ -62,10 +64,13 @@ export function GoalStand({
   netWorth,
   summary,
   deltaLine,
+  today,
   className,
   style,
 }: {
   netWorth: number;
+  /** YYYY-MM-DD in the user's zone. */
+  today: string;
   summary: GoalSummary | null;
   /** "+$1,818 this month", already formatted by the caller. */
   deltaLine?: string | null;
@@ -88,7 +93,9 @@ export function GoalStand({
           <AnimatedNumber cents={netWorth} className="mt-1.5 font-display text-[40px] lg:text-[56px] leading-none text-text tabular money" />
           {deltaLine && <span className="mt-2 text-[13px] text-text-2 tabular">{deltaLine}</span>}
 
-          {goal && p ? (
+          {goal && p?.status === "reached" ? (
+            <span className="mt-4 text-[13px] text-text-2 tabular">Goal set {deadlineLabel(goal.startDate)}, at <M cents={goal.startCents} /></span>
+          ) : goal && p ? (
             <div className="mt-6">
               <div
                 className="relative h-2.5 rounded-full bg-[color-mix(in_srgb,currentColor_22%,transparent)]"
@@ -125,8 +132,10 @@ export function GoalStand({
           )}
         </div>
 
-        <div className="lg:w-[290px] lg:flex-none lg:border-l lg:border-border lg:pl-9 flex flex-col gap-2.5">
-          {p && Icon ? (
+        <div className={cn("lg:flex-none lg:border-l lg:border-border lg:pl-9 flex flex-col gap-2.5", p?.status === "reached" ? "lg:w-[460px]" : "lg:w-[290px]")}>
+          {summary && p?.status === "reached" ? (
+            <GoalReached summary={summary} today={today} hero />
+          ) : p && Icon ? (
             <>
               <span className="self-start inline-flex items-center gap-1.5 rounded-full bg-text px-2.5 py-0.5 text-[12px] font-semibold text-[var(--hero-bg)]">
                 <Icon size={13} strokeWidth={2.5} aria-hidden="true" />

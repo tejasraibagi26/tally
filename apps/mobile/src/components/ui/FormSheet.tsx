@@ -45,7 +45,7 @@ export function FormSheet({
   return (
     <Sheet visible={visible} onClose={onClose} maxHeight="85%">
       <View className="px-5 pt-1 pb-3 gap-1">
-        <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }}>{title}</Text>
+        <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }} accessibilityRole="header">{title}</Text>
         {description && <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }}>{description}</Text>}
       </View>
 
@@ -72,7 +72,7 @@ export function SheetField({ label, hint, children }: { label: string; hint?: st
     <View className="gap-1.5">
       <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(13) }}>{label}</Text>
       {children}
-      {hint && <Text className="font-ui text-text-3" style={{ fontSize: rf(11.5) }}>{hint}</Text>}
+      {hint && <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>{hint}</Text>}
     </View>
   );
 }

@@ -195,10 +195,10 @@ export function BudgetsGoalView({
 
             <span className="flex flex-col lg:items-end">
               <span className={cn("font-display text-[23px] leading-tight tabular money", r.left < 0 ? "text-negative" : "text-text")}>
-                {r.left < 0 ? `−${fmt(-r.left)}` : fmt(r.left)}
+                {status.text === "Paid" ? "Paid" : fmt(Math.abs(r.left))}
               </span>
               <span className="font-mono text-[11px] leading-snug tabular money text-text-3">
-                {r.left < 0 ? `${formatCents(line.spend)} of ${formatCents(available)}` : `of ${formatCents(available)}`}
+                {status.text === "Paid" ? formatCents(available) : `${r.left < 0 ? "over" : "left of"} ${formatCents(available)}`}
               </span>
             </span>
           </button>

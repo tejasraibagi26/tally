@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { View, Text, ScrollView, TextInput, Pressable, Alert } from "react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { ChevronRight, Info, Target } from "lucide-react-native";
 import { formatCents } from "@tally/core/money";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -9,7 +9,14 @@ import { Card } from "@/components/ui/Card";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { FormSheet, SheetAmountInput, SheetField, SheetError } from "@/components/ui/FormSheet";
 import { GoalChart } from "@/components/charts/GoalChart";
-import { GoalCard, usePrivateMoney } from "@/components/overview/GoalCard";
+import { GoalCard } from "@/components/overview/GoalCard";
+import { PaceSplit } from "@/components/goalview/PaceSplit";
+import { SavingLedger } from "@/components/goalview/SavingLedger";
+import { usePrivateMoney } from "@/lib/goalCopy";
+import { useCashFlowTrend } from "@/lib/queries/cashflow";
+import { todayISO } from "@/lib/today";
+import { usePrivacy } from "@/lib/PrivacyContext";
+import { defaultDeadline, leadsWithNextGoal, monthlyNeed } from "@tally/core/goalMath";
 import { GoalHowItWorksDialog } from "@/components/overview/GoalHowItWorksDialog";
 import { GoalRow, SectionLabel } from "@/components/goals/parts";
 import { useGoal, useRemoveGoal, useSaveGoal } from "@/lib/queries/goals";
@@ -70,11 +77,28 @@ function HowLink({ onPress }: { onPress: () => void }) {
   );
 }
 
+/** "Use $52,000": a target a little past where the current pace lands. */
+function SuggestedTarget({ cents, onUse }: { cents: number; onUse: (amount: string) => void }) {
+  const rf = useRF();
+  const { hidden } = usePrivacy();
+  // The figure gives net worth away, so it waits until amounts show.
+  if (hidden) return null;
+  const label = formatCents(cents).replace(/\.00$/, "");
+  return (
+    <Pressable onPress={() => onUse((cents / 100).toLocaleString("en-US"))} accessibilityRole="button" accessibilityLabel={`Use ${label}, a little past where your pace lands`} hitSlop={8} className="active:opacity-70">
+      <Text className="font-ui text-text-2" style={{ fontSize: rf(13.5), lineHeight: rf(19) }}>
+        <Text className="font-ui-semibold text-brand">Use {label}</Text>, a little past where your pace lands
+      </Text>
+    </Pressable>
+  );
+}
+
 /** No goal yet: one card that sets it. */
 function SetGoal({ onHow }: { onHow: () => void }) {
   const colors = useThemeColors();
   const rf = useRF();
   const save = useSaveGoal();
+  const suggested = useGoal().data?.suggested;
   const [amount, setAmount] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -94,7 +118,7 @@ function SetGoal({ onHow }: { onHow: () => void }) {
         <View className="gap-1.5">
           <Text className="font-display text-text" style={{ fontSize: rf(26), lineHeight: rf(30) }}>Set a goal for the year</Text>
           <Text className="font-ui text-text-2" style={{ fontSize: rf(15), lineHeight: rf(21) }}>
-            Pick a net worth to reach by Dec 31. Tally checks your pace every month and tells you what would close the gap.
+            Pick a net worth to reach by {fullDate(suggested?.deadline ?? defaultDeadline(todayISO()))}. Tally checks your pace every month and tells you what would close the gap.
           </Text>
         </View>
         <View className="gap-1.5">
@@ -115,6 +139,7 @@ function SetGoal({ onHow }: { onHow: () => void }) {
             />
           </View>
         </View>
+        {suggested && <SuggestedTarget cents={suggested.targetCents} onUse={setAmount} />}
         {error && <SheetError>{error}</SheetError>}
         <PillButton label="Set goal" onPress={submit} loading={save.isPending} disabled={!amount.trim()} />
       </Card>
@@ -136,7 +161,10 @@ function WithGoal({ onHow }: { onHow: () => void }) {
   // A finger on the chart locks the page so dragging along the line reads it instead of scrolling.
   const [scrubbing, setScrubbing] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [nextOpen, setNextOpen] = useState(false);
   const [draft, setDraft] = useState("");
+  const cashFlow = useCashFlowTrend(6);
+  const params = useLocalSearchParams<{ next?: string; edit?: string }>();
   const [error, setError] = useState<string | null>(null);
 
   const g = goal.data!.goal!;
@@ -144,6 +172,28 @@ function WithGoal({ onHow }: { onHow: () => void }) {
   const cuts = goal.data?.cuts ?? [];
   const points = (trend.data?.points ?? []).filter((pt) => pt.asOfDate >= `${g.startDate.slice(0, 4)}-01-01`);
 
+  const { next, nextYear, suggestedNextCents } = goal.data!;
+  // Next year's goal opens once this one is reached or over, or from November.
+  const showNext = nextYear != null && (next != null || p?.status === "reached" || p?.status === "ended" || leadsWithNextGoal(g.deadline, todayISO()));
+
+  // The reached card's buttons arrive with the sheet they want.
+  useEffect(() => {
+    if (params.edit === "1") openEdit();
+    else if (params.next === "1" && nextYear != null) openNext();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.edit, params.next]);
+
+  function openNext() {
+    setDraft(next ? String(next.targetCents / 100) : "");
+    setError(null);
+    setNextOpen(true);
+  }
+  function submitNext() {
+    const cents = parseCents(draft);
+    if (!Number.isFinite(cents) || cents <= 0) return setError("Enter the net worth you want to reach.");
+    setError(null);
+    save.mutate({ targetCents: cents, next: true }, { onError: () => setError("Couldn't save the goal. Try again."), onSuccess: () => setNextOpen(false) });
+  }
   function openEdit() {
     setDraft(String(g.targetCents / 100));
     setError(null);
@@ -178,6 +228,9 @@ function WithGoal({ onHow }: { onHow: () => void }) {
           </Card>
         )}
 
+        <PaceSplit summary={goal.data} />
+        <SavingLedger months={cashFlow.data?.months?.slice(-6) ?? []} neededPerMonth={p ? monthlyNeed(p) : null} currentMonth={`${todayISO().slice(0, 8)}01`} />
+
         {cuts.length > 0 && (
           <>
             <SectionLabel>Where to find it</SectionLabel>
@@ -209,6 +262,7 @@ function WithGoal({ onHow }: { onHow: () => void }) {
         <Card className="px-5">
           <GoalRow first label="Target" value={money(g.targetCents)} onPress={openEdit} accessibilityLabel="Change the target" />
           <GoalRow label="Deadline" value={fullDate(g.deadline)} />
+          {showNext && <GoalRow label={`${nextYear} goal`} value={next ? money(next.targetCents) : "Set"} onPress={openNext} accessibilityLabel={next ? `Change your ${nextYear} goal` : `Set your ${nextYear} goal`} />}
           <GoalRow label="Remove goal" tone="negative" onPress={remove.isPending ? undefined : confirmRemove} />
         </Card>
         <HowLink onPress={onHow} />
@@ -228,6 +282,22 @@ function WithGoal({ onHow }: { onHow: () => void }) {
         <SheetField label="Target">
           <SheetAmountInput value={draft} onChangeText={setDraft} />
         </SheetField>
+      </FormSheet>
+      <FormSheet
+        visible={nextOpen}
+        onClose={() => setNextOpen(false)}
+        title={`Your ${nextYear} goal`}
+        description={`Net worth to reach by Dec 31, ${nextYear}, in CAD. It takes over on Jan 1; this year's goal stays until then.`}
+        onSubmit={submitNext}
+        submitLabel={`Save ${nextYear} goal`}
+        submitting={save.isPending}
+        submitDisabled={!draft.trim()}
+        error={error}
+      >
+        <SheetField label="Target">
+          <SheetAmountInput value={draft} onChangeText={setDraft} />
+        </SheetField>
+        {!next && suggestedNextCents != null && <SuggestedTarget cents={suggestedNextCents} onUse={setDraft} />}
       </FormSheet>
     </>
   );

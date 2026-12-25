@@ -4,7 +4,8 @@ import { View, Text, TextInput, FlatList, Pressable, ActivityIndicator, RefreshC
 import { PillButton } from "@/components/ui/PillButton";
 import { useRouter, useLocalSearchParams, useScrollToTop } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ListFilter, Plus, RefreshCw, Search, X } from "lucide-react-native";
+import { ChevronLeft, ChevronRight, ListFilter, Plus, RefreshCw, Search, X } from "lucide-react-native";
+import { monthLastDay, shiftMonth } from "@tally/core/budgetMath";
 import { groupByDay } from "@tally/core/transactionView";
 import { formatCents } from "@tally/core/money";
 import { MoneyText } from "@/components/ui/MoneyText";
@@ -12,6 +13,9 @@ import { useTransactions, useBulkTransactions, type TransactionRow } from "@/lib
 import { TransactionListRow } from "@/components/transactions/TransactionListRow";
 import { CategoryPickerSheet } from "@/components/CategoryPickerSheet";
 import { useAccounts } from "@/lib/queries/accounts";
+import { useCategories } from "@/lib/queries/categories";
+import { firstTime } from "@/lib/seenOnce";
+import { todayISO } from "@/lib/today";
 import { TabHeader, SyncFreshness, hasSynced } from "@/components/ui/TabHeader";
 import { useSync } from "@/lib/queries/plaid";
 import { TransactionFiltersSheet, type TransactionFilters } from "@/components/TransactionFiltersSheet";
@@ -28,16 +32,31 @@ import { EmptyPeriodIllustration } from "@/components/transactions/EmptyPeriodIl
 import { BusyIcon } from "@/components/ui/BusyIcon";
 import { useTabBarScroll } from "@/lib/tabBarScroll";
 
-function currentMonthLabel(): string {
-  return new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" });
+function monthLabel(month: string): string {
+  return new Date(`${month}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 }
 
-// Matches web's TransactionsList.tsx: only an amortized installment's label
-// ends in "(n/total)" (see recurringBillGeneration.ts's labelFor) -- a
-// manual-bill backfill posts at its plain description/merchant name instead.
-function todayISO(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function dayLabel(date: string): string {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+}
+
+/** A filter that's on, by name, with its own way off. */
+function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }) {
+  const colors = useThemeColors();
+  const rf = useRF();
+  return (
+    <Pressable
+      onPress={onRemove}
+      hitSlop={{ top: 6, bottom: 6 }}
+      className="flex-row items-center gap-1.5 rounded-full bg-brand-subtle active:opacity-70"
+      style={{ minHeight: 34, paddingLeft: 12, paddingRight: 9, maxWidth: "100%" }}
+      accessibilityRole="button"
+      accessibilityLabel={`Remove filter: ${label}`}
+    >
+      <Text className="font-ui-medium text-brand flex-shrink" style={{ fontSize: rf(13) }} numberOfLines={1}>{label}</Text>
+      <X size={14} color={colors.brand} strokeWidth={2.4} />
+    </Pressable>
+  );
 }
 
 // Day-grouped list (one continuous table, a header band per day with that day's net), review entry
@@ -67,9 +86,15 @@ export default function TransactionsScreen() {
   const deepLink = useLocalSearchParams<{ category?: string; account?: string; from?: string; to?: string }>();
   const [filters, setFilters] = useState<TransactionFilters>({});
   useEffect(() => {
-    if (deepLink.category) setFilters({ category: deepLink.category, from: deepLink.from, to: deepLink.to });
-    // A card's "All N" (card/[id].tsx): that card's charges since its statement.
-    else if (deepLink.account) setFilters({ account: [deepLink.account], from: deepLink.from, to: deepLink.to });
+    const { category, account, from, to } = deepLink;
+    if (!category && !account && !from) return;
+    // category: a budget or "Where it went" row. account: an account's or a
+    // card's "All transactions". Dates alone: the on-pace row's month.
+    setFilters({ category: category || undefined, account: account ? [account] : undefined, from: from || undefined, to: to || undefined });
+    setReviewOnly(false);
+    // Used up, so tapping the same link again after clearing filters works.
+    router.setParams({ category: undefined, account: undefined, from: undefined, to: undefined });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deepLink.category, deepLink.account, deepLink.from, deepLink.to]);
 
   // Matches web's transactions page search box: the input updates instantly
@@ -104,19 +129,30 @@ export default function TransactionsScreen() {
       out.transfer = "0";
       out.excluded = "0";
     }
+    if (reviewOnly) out.review = "1";
     return out;
-  }, [filters, searchQuery]);
-  // -2 when a category deep-link is active: transfer/excluded ride along
-  // automatically (see queryFilters above) and shouldn't inflate the badge
-  // as if they were separately chosen. Search isn't counted here -- it has
-  // its own visible input, same as web doesn't fold search into its Filters count.
-  const activeCount = Object.keys(queryFilters).length - (filters.category ? 2 : 0) - (searchQuery ? 1 : 0) - (reviewOnly ? 1 : 0);
+  }, [filters, searchQuery, reviewOnly]);
 
-  // The sheet's own "Clear all" only ever touched `filters` -- it had
-  // nothing to do with `searchQuery`/`searchInput` before those existed on
-  // this screen, so it silently stopped fully clearing once search shipped.
-  // Also backs the inline "Clear filters" pill below, the only way to drop
-  // a deep-linked category+month filter without opening the sheet at all.
+  // The month on screen, or null for a range that isn't one whole month.
+  // No dates means this month, which is what the API defaults to.
+  const thisMonth = `${todayISO().slice(0, 8)}01`;
+  const month = !filters.from && !filters.to ? thisMonth : filters.from?.endsWith("-01") && filters.to === monthLastDay(filters.from) ? filters.from : null;
+  // From a custom range, the arrows step to the month before it or after it.
+  const prevMonth = shiftMonth(month ?? `${(filters.from ?? filters.to ?? thisMonth).slice(0, 8)}01`, -1);
+  const nextMonth = shiftMonth(month ?? `${(filters.to ?? filters.from ?? thisMonth).slice(0, 8)}01`, 1);
+  function goToMonth(m: string) {
+    setFilters((f) => ({ ...f, ...(m === thisMonth ? { from: undefined, to: undefined } : { from: m, to: monthLastDay(m) }) }));
+  }
+  const rangeLabel = month
+    ? monthLabel(month)
+    : filters.from && filters.to
+      ? `${dayLabel(filters.from)} – ${dayLabel(filters.to)}`
+      : filters.from
+        ? `Since ${dayLabel(filters.from)}`
+        : `Until ${dayLabel(filters.to!)}`;
+
+  // The sheet's own "Clear all" and the empty state's button: search and the
+  // review filter too, not just what the sheet owns.
   function clearAllFilters() {
     setFilters({});
     setReviewOnly(false);
@@ -126,6 +162,30 @@ export default function TransactionsScreen() {
   }
 
   const { data: accountsData } = useAccounts();
+  const { data: categoriesData } = useCategories();
+  const accountName = (id: string) =>
+    [...(accountsData?.institutions.flatMap((i) => i.accounts) ?? []), ...(accountsData?.unlinkedAccounts ?? [])].find((a) => a.id === id)?.name ?? "1 account";
+  // Every filter that's on, by name. The month has its own control, so it isn't one.
+  const chips: { key: string; label: string; remove: () => void }[] = [
+    ...(reviewOnly ? [{ key: "review", label: "To review", remove: () => setReviewOnly(false) }] : []),
+    ...(month ? [] : [{ key: "dates", label: rangeLabel, remove: () => goToMonth(thisMonth) }]),
+    ...(filters.category
+      ? [{ key: "category", label: categoriesData?.categories.find((c) => c.id === filters.category)?.name ?? "1 category", remove: () => setFilters((f) => ({ ...f, category: undefined })) }]
+      : []),
+    ...(filters.account ?? []).map((id) => ({
+      key: id,
+      label: accountName(id),
+      remove: () =>
+        setFilters((f) => {
+          const left = (f.account ?? []).filter((a) => a !== id);
+          return { ...f, account: left.length > 0 ? left : undefined };
+        }),
+    })),
+    ...(filters.pending ? [{ key: "pending", label: "Pending", remove: () => setFilters((f) => ({ ...f, pending: undefined })) }] : []),
+  ];
+  const activeCount = chips.length;
+  // Said once per phone: nothing on a row shows that it swipes.
+  const [swipeHint, setSwipeHint] = useState(false);
   const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage, refetch, isRefetching } = useTransactions(queryFilters);
 
   // Matches web's transactions page (SyncButton products={["transactions"]})
@@ -152,6 +212,10 @@ export default function TransactionsScreen() {
   }
 
   const items = data?.pages.flatMap((p) => p.items) ?? [];
+  const hasRows = items.length > 0;
+  useEffect(() => {
+    if (hasRows) void firstTime("swipeHint").then((first) => first && setSwipeHint(true));
+  }, [hasRows]);
   const groups = useMemo(
     () => groupByDay(items.map((t) => ({ ...t, isTransfer: t.isTransfer ?? false })), todayISO()),
     [items],
@@ -226,13 +290,14 @@ export default function TransactionsScreen() {
               meta={[hasSynced(syncTimes) && <SyncFreshness key="sync" syncedAt={syncTimes} />]}
               actions={
                 <>
-                <Pressable onPress={() => setAddOpen(true)} hitSlop={12} className="items-center justify-center rounded-full bg-brand" style={{ width: 34, height: 34 }}>
+                <Pressable onPress={() => setAddOpen(true)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Add transaction" className="items-center justify-center rounded-full bg-brand" style={{ width: 34, height: 34 }}>
                   <Plus size={18} color={colors["on-brand"]} strokeWidth={2.3} />
                 </Pressable>
                 <Pressable
                   onPress={handleSync}
                   disabled={sync.isPending}
                   hitSlop={12}
+                  accessibilityRole="button"
                   accessibilityLabel="Sync transactions"
                   className="items-center justify-center rounded-full bg-brand-subtle disabled:opacity-50"
                   style={{ width: 34, height: 34 }}
@@ -246,6 +311,7 @@ export default function TransactionsScreen() {
                 <Pressable
                   onPress={() => setFiltersOpen(true)}
                   hitSlop={12}
+                  accessibilityRole="button"
                   accessibilityLabel={activeCount > 0 ? `Filters, ${activeCount} applied` : "Filters"}
                   className="items-center justify-center rounded-full bg-brand-subtle"
                   style={{ width: 34, height: 34 }}
@@ -256,13 +322,32 @@ export default function TransactionsScreen() {
                       className="absolute rounded-full items-center justify-center bg-brand"
                       style={{ top: -4, right: -4, minWidth: 18, height: 18, paddingHorizontal: 4, borderWidth: 2, borderColor: colors.canvas }}
                     >
-                      <Text className="font-ui-semibold text-on-brand" style={{ fontSize: rf(10.5) }}>{activeCount}</Text>
+                      <Text className="font-ui-semibold text-on-brand" style={{ fontSize: rf(12) }}>{activeCount}</Text>
                     </View>
                   )}
                 </Pressable>
                 </>
               }
             />
+
+            <View className="flex-row items-center justify-between mt-3">
+              <Pressable onPress={() => goToMonth(prevMonth)} hitSlop={8} className="w-9 h-9 items-start justify-center" accessibilityRole="button" accessibilityLabel={`Go to ${monthLabel(prevMonth)}`}>
+                <ChevronLeft size={20} color={colors["text-2"]} />
+              </Pressable>
+              <Text className="font-ui-semibold text-text" style={{ fontSize: rf(15) }}>{rangeLabel}</Text>
+              <Pressable
+                onPress={() => goToMonth(nextMonth)}
+                disabled={nextMonth > thisMonth}
+                hitSlop={8}
+                className="w-9 h-9 items-end justify-center"
+                style={{ opacity: nextMonth > thisMonth ? 0.3 : 1 }}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: nextMonth > thisMonth }}
+                accessibilityLabel={`Go to ${monthLabel(nextMonth)}`}
+              >
+                <ChevronRight size={20} color={colors["text-2"]} />
+              </Pressable>
+            </View>
 
             {syncBanner && (
               <View className="mt-3">
@@ -271,7 +356,7 @@ export default function TransactionsScreen() {
             )}
 
             {summary && summary.unreviewed > 0 && !reviewOnly && (
-              <View className="flex-row items-center gap-3 rounded-[14px] bg-brand-subtle pl-4 pr-3 py-3 mt-3" style={{ borderWidth: 1, borderColor: colors["brand-border"] }}>
+              <View className="flex-row items-center gap-3 rounded-card bg-brand-subtle pl-4 pr-3 py-3 mt-3" style={{ borderWidth: 1, borderColor: colors["brand-border"] }}>
                 <View className="flex-1 gap-0.5">
                   <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13.5) }}>{summary.unreviewed} to review</Text>
                   <Text className="font-ui text-text-2" style={{ fontSize: rf(12) }}>Confirm categories one by one. Swipe to go fast.</Text>
@@ -300,39 +385,45 @@ export default function TransactionsScreen() {
                     setSearchInput("");
                     setSearchQuery("");
                   }}
-                  hitSlop={8}
+                  hitSlop={12}
+                  accessibilityRole="button"
+                  accessibilityLabel="Clear search"
                 >
                   <X size={15} color={colors["text-3"]} strokeWidth={2} />
                 </Pressable>
               )}
             </View>
 
-            {/* Deep-linked category/date filters (Budgets' "View transactions") have no
-                other visible trace on this screen -- without this, the only way to
-                discover you're filtered at all, let alone clear it, was opening the
-                Filters sheet and finding "Clear all" at the bottom of it. */}
-            {(reviewOnly || (summary?.unreviewed ?? 0) > 0) && (
-              <View className="flex-row mt-2.5">
-                <Pressable
-                  onPress={() => setReviewOnly((v) => !v)}
-                  className="rounded-full px-3 py-1.5"
-                  style={reviewOnly ? { backgroundColor: colors["brand-subtle"] } : { borderWidth: 1, borderColor: colors.border }}
-                  accessibilityRole="switch"
-                  accessibilityState={{ checked: reviewOnly }}
-                >
-                  <Text className="font-ui-medium" style={{ fontSize: rf(12.5), color: reviewOnly ? colors.brand : colors.warning }}>
-                    {reviewOnly ? "Only to review ✕" : `To review · ${summary?.unreviewed ?? 0}`}
-                  </Text>
-                </Pressable>
+            {/* What's narrowing the list, each with its own way off; "To review" offers itself while there's a backlog. */}
+            {(chips.length > 0 || (summary?.unreviewed ?? 0) > 0) && (
+              <View className="flex-row flex-wrap items-center gap-2 mt-3">
+                {!reviewOnly && (summary?.unreviewed ?? 0) > 0 && (
+                  <Pressable
+                    onPress={() => setReviewOnly(true)}
+                    hitSlop={{ top: 6, bottom: 6 }}
+                    className="rounded-full justify-center px-3 active:opacity-70"
+                    style={{ minHeight: 34, borderWidth: 1, borderColor: colors["field-line"] }}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Show only the ${summary!.unreviewed} to review`}
+                  >
+                    <Text className="font-ui-medium text-text" style={{ fontSize: rf(13) }}>To review · {summary!.unreviewed}</Text>
+                  </Pressable>
+                )}
+                {chips.map((c) => (
+                  <FilterChip key={c.key} label={c.label} onRemove={c.remove} />
+                ))}
+                {chips.length > 1 && (
+                  <Pressable onPress={clearAllFilters} hitSlop={10} accessibilityRole="button" className="justify-center px-1" style={{ minHeight: 34 }}>
+                    <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13) }}>Clear all</Text>
+                  </Pressable>
+                )}
               </View>
             )}
-            {activeCount > 0 && (
-              <View className="flex-row items-center justify-between mt-2.5 px-1">
-                <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5) }}>
-                  {activeCount} filter{activeCount === 1 ? "" : "s"} applied
-                </Text>
-                <Pressable onPress={clearAllFilters} hitSlop={8}>
-                  <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(12.5) }}>Clear filters</Text>
+            {swipeHint && (
+              <View className="flex-row items-center gap-3 mt-3 px-1">
+                <Text className="font-ui text-text-2 flex-1" style={{ fontSize: rf(13), lineHeight: rf(18) }}>Swipe a row left to change its category or mark it reviewed.</Text>
+                <Pressable onPress={() => setSwipeHint(false)} hitSlop={12} accessibilityRole="button">
+                  <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13) }}>Got it</Text>
                 </Pressable>
               </View>
             )}
@@ -347,12 +438,17 @@ export default function TransactionsScreen() {
             <View className="rounded-card bg-surface border-card border-ink p-8 mt-2">
               <EmptyState
                 illustration={<EmptyPeriodIllustration />}
-                title={`No transactions in ${currentMonthLabel()}`}
-                description="Nothing's posted yet this month."
+                title={`No transactions in ${rangeLabel}`}
+                description={month === thisMonth ? "Nothing's posted yet this month." : "Step to another month to see more."}
               />
             </View>
           ) : (
-            <Text className="font-ui text-text-3 rounded-card bg-surface border-card border-ink p-6" style={{ fontSize: rf(14) }}>No transactions match these filters.</Text>
+            <View className="rounded-card bg-surface p-6 gap-4 items-center">
+              <Text className="font-ui text-text-2 text-center" style={{ fontSize: rf(14), lineHeight: rf(20) }}>
+                {reviewOnly && activeCount === 1 && !searchQuery ? `Nothing left to review in ${rangeLabel}.` : "No transactions match these filters."}
+              </Text>
+              <PillButton label="Clear filters" variant="subtle" size="sm" inline onPress={clearAllFilters} />
+            </View>
           )
         }
         ListFooterComponent={isFetchingNextPage ? <ActivityIndicator className="py-4" /> : null}

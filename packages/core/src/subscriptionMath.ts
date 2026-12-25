@@ -55,3 +55,23 @@ export function subscriptionsMonthlyTotal(streams: StreamCostInput[]): { activeC
   const active = streams.filter((s) => !s.isManual && isActiveExpenseStream(s));
   return { activeCount: active.length, monthlyTotal: active.reduce((sum, s) => sum + monthlyCost(s), 0) };
 }
+
+/**
+ * What everything on the Bills screen costs a month: detected subscriptions
+ * plus the bills added by hand, with each part so the total can be explained.
+ */
+export function billsMonthlyTotal(streams: StreamCostInput[]): { total: number; subscriptions: number; added: number } {
+  const subscriptions = subscriptionsMonthlyTotal(streams).monthlyTotal;
+  const added = streams.filter((s) => s.isManual && isActiveExpenseStream(s)).reduce((sum, s) => sum + monthlyCost(s), 0);
+  return { total: subscriptions + added, subscriptions, added };
+}
+
+/** When a bill is next due: the date set by hand, else the detected one. */
+export function nextDueDate(s: { manualNextDueDate: string | null; predictedNextDate: string | null }): string | null {
+  return s.manualNextDueDate ?? s.predictedNextDate;
+}
+
+/** Bills soonest first; ones with no date go last. */
+export function byNextDue<T extends { manualNextDueDate: string | null; predictedNextDate: string | null }>(streams: T[]): T[] {
+  return [...streams].sort((a, b) => (nextDueDate(a) ?? "9999").localeCompare(nextDueDate(b) ?? "9999"));
+}

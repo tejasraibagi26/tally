@@ -1,9 +1,14 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { View, Text, ScrollView, Pressable, Alert } from "react-native";
 import { Stack } from "expo-router";
 import { AddBillSheet } from "@/components/AddBillSheet";
-import { subscriptionsMonthlyTotal } from "@tally/core/subscriptionMath";
+import { FormSheet, SheetAmountInput, SheetField, SheetInput } from "@/components/ui/FormSheet";
+import { SheetDateRow, toDateString } from "@/components/ui/SheetDateRow";
+import { useUpdateBill } from "@/lib/queries/subscriptions";
+import { todayISO } from "@/lib/today";
+import { formatCents } from "@tally/core/money";
+import { billsMonthlyTotal, byNextDue, isActiveExpenseStream, nextDueDate } from "@tally/core/subscriptionMath";
 import { HeaderTextAction } from "@/components/ui/HeaderTextAction";
 import { Card } from "@/components/ui/Card";
 import { MoneyText } from "@/components/ui/MoneyText";
@@ -14,7 +19,7 @@ import { hairline } from "@/theme/colors";
 import { ScreenGlow } from "@/components/ui/ScreenGlow";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
-import { Trash2, Check, SplitSquareVertical, ChevronDown, ChevronRight } from "lucide-react-native";
+import { Check, SplitSquareVertical, ChevronDown, ChevronRight } from "lucide-react-native";
 
 const TERM_OPTIONS = [3, 6, 9, 12];
 
@@ -33,9 +38,9 @@ function AmortizeChip({ stream }: { stream: RecurringStream }) {
       <Pressable
         onPress={() => setAmortize.mutate({ id: stream.id, amortizeMonthly: !stream.amortizeMonthly })}
         disabled={setAmortize.isPending}
-        className="flex-row items-center gap-1 self-start px-2 rounded-full disabled:opacity-40"
+        className="flex-row items-center gap-1 self-start px-3 rounded-full disabled:opacity-40"
         style={{
-          height: 22,
+          height: 34,
           backgroundColor: stream.amortizeMonthly ? colors["positive-subtle"] : colors["brand-subtle"],
           borderWidth: stream.amortizeMonthly ? 0 : 1,
           borderStyle: "dashed",
@@ -43,11 +48,11 @@ function AmortizeChip({ stream }: { stream: RecurringStream }) {
         }}
       >
         {stream.amortizeMonthly ? (
-          <Check size={10} color={colors.positive} strokeWidth={2.5} />
+          <Check size={13} color={colors.positive} strokeWidth={2.5} />
         ) : (
-          <SplitSquareVertical size={10} color={colors.brand} strokeWidth={2} />
+          <SplitSquareVertical size={13} color={colors.brand} strokeWidth={2} />
         )}
-        <Text className="font-ui-medium" style={{ fontSize: rf(11), color: stream.amortizeMonthly ? colors.positive : colors.brand }}>
+        <Text className="font-ui-medium" style={{ fontSize: rf(13), color: stream.amortizeMonthly ? colors.positive : colors.brand }}>
           {setAmortize.isPending ? "…" : stream.amortizeMonthly ? `Spread across ${term} months` : "Spread across months?"}
         </Text>
       </Pressable>
@@ -60,11 +65,11 @@ function AmortizeChip({ stream }: { stream: RecurringStream }) {
                 key={m}
                 onPress={() => !selected && setAmortize.mutate({ id: stream.id, amortizeMonths: m })}
                 disabled={setAmortize.isPending}
-                hitSlop={4}
-                className="px-2 rounded-full items-center justify-center disabled:opacity-40"
-                style={{ height: 22, backgroundColor: selected ? colors.positive : colors["positive-subtle"] }}
+                hitSlop={5}
+                className="px-3 rounded-full items-center justify-center disabled:opacity-40"
+                style={{ height: 34, backgroundColor: selected ? colors.positive : colors["positive-subtle"] }}
               >
-                <Text className="font-ui-medium" style={{ fontSize: rf(11), color: selected ? colors["on-brand"] : colors.positive }}>
+                <Text className="font-ui-medium" style={{ fontSize: rf(13), color: selected ? colors["on-brand"] : colors.positive }}>
                   {m} mo
                 </Text>
               </Pressable>
@@ -84,17 +89,125 @@ const FREQUENCY_LABEL: Record<RecurringStream["frequency"], string> = {
   annual: "Annual",
 };
 
-// MOBILE_DESIGN.md §5.7 -- flat list (not grouped by institution), header
-// totals for monthly/annualized spend, at-risk/cancelled get the same
-// status-badge treatment as connection health.
-export default function SubscriptionsScreen() {
+function dueLabel(s: RecurringStream, today: string): { text: string; late: boolean } {
+  const date = nextDueDate(s);
+  if (!date) return { text: "No date yet", late: false };
+  const day = new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  if (date === today) return { text: "Due today", late: false };
+  return date < today ? { text: `Was due ${day}`, late: true } : { text: day, late: false };
+}
+
+const nameOf = (s: RecurringStream) => s.description ?? s.merchantKey;
+
+/** One bill or paycheque: name, when it's next and how often, amount. Opens its sheet. */
+function StreamRow({ s, first, today, onPress }: { s: RecurringStream; first: boolean; today: string; onPress: () => void }) {
   const colors = useThemeColors();
+  const rf = useRF();
+  const due = dueLabel(s, today);
+  const often = s.amortizeMonthly ? `Every ${s.amortizeMonths ?? 12} months` : FREQUENCY_LABEL[s.frequency];
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${nameOf(s)}, ${formatCents(Math.abs(s.averageAmount))}, ${due.text}, ${often}${s.status === "at_risk" ? ", at risk" : ""}`}
+      className="flex-row items-center gap-3 py-3.5 active:opacity-70"
+      style={first ? undefined : { borderTopWidth: 1, borderTopColor: hairline(colors) }}
+    >
+      <View className="gap-0.5 flex-1">
+        <Text className="font-ui-semibold text-text" style={{ fontSize: rf(15) }} numberOfLines={1}>{nameOf(s)}</Text>
+        <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>
+          <Text className={due.late ? "font-ui-semibold text-warning" : "font-ui-medium text-text"}>{due.text}</Text> · {often}
+          {s.status === "at_risk" ? " · At risk" : ""}
+        </Text>
+      </View>
+      <MoneyText cents={Math.abs(s.averageAmount)} className="font-ui-semibold text-text" mask={false} style={{ fontSize: rf(15) }} />
+      <ChevronRight size={15} color={colors["text-3"]} strokeWidth={2.2} />
+    </Pressable>
+  );
+}
+
+/**
+ * A bill's own sheet: its next date, its name and amount when it was added
+ * by hand (a detected one's come from its charges), spreading a prepaid
+ * plan, and removing it.
+ */
+function BillSheet({ stream: open, onClose, onRemove }: { stream: RecurringStream | null; onClose: () => void; onRemove: (s: RecurringStream) => void }) {
+  // Keeps its content while it slides away.
+  const last = useRef<RecurringStream | null>(null);
+  if (open) last.current = open;
+  const s = last.current;
+  return s ? <BillForm key={`${s.id}:${open ? "open" : ""}`} s={s} visible={open != null} onClose={onClose} onRemove={onRemove} /> : null;
+}
+
+function BillForm({ s, visible, onClose, onRemove }: { s: RecurringStream; visible: boolean; onClose: () => void; onRemove: (s: RecurringStream) => void }) {
+  const rf = useRF();
+  const update = useUpdateBill();
+  const initial = nextDueDate(s);
+  const [name, setName] = useState(nameOf(s));
+  const [amount, setAmount] = useState((Math.abs(s.averageAmount) / 100).toFixed(2));
+  const [date, setDate] = useState<Date | null>(initial ? new Date(`${initial}T00:00:00`) : null);
+  const [error, setError] = useState<string | null>(null);
+  const expense = s.averageAmount < 0;
+
+  function submit() {
+    const cents = Math.round(parseFloat(amount.replace(/[$,\s]/g, "")) * 100);
+    if (s.isManual && (!name.trim() || !Number.isFinite(cents) || cents <= 0)) return setError("Fill in a name and an amount.");
+    const next = date ? toDateString(date) : null;
+    const patch = {
+      ...(next && next !== initial ? { manualNextDueDate: next } : {}),
+      ...(s.isManual && name.trim() !== nameOf(s) ? { description: name.trim() } : {}),
+      ...(s.isManual && cents !== Math.abs(s.averageAmount) ? { amount: cents } : {}),
+    };
+    if (Object.keys(patch).length === 0) return onClose();
+    setError(null);
+    update.mutate({ id: s.id, ...patch }, { onSuccess: onClose, onError: () => setError("Couldn't save the changes. Try again.") });
+  }
+
+  return (
+    <FormSheet
+      visible={visible}
+      onClose={onClose}
+      title={nameOf(s)}
+      description={s.isManual ? "You added this one." : `Found from your transactions, usually ${formatCents(Math.abs(s.averageAmount))}.`}
+      onSubmit={submit}
+      submitLabel="Save"
+      submitting={update.isPending}
+      error={error}
+    >
+      {s.isManual && (
+        <>
+          <SheetField label="Name">
+            <SheetInput value={name} onChangeText={setName} maxLength={120} />
+          </SheetField>
+          <SheetField label="Amount">
+            <SheetAmountInput value={amount} onChangeText={setAmount} />
+          </SheetField>
+        </>
+      )}
+      <SheetField label={expense ? "Next due" : "Next expected"}>
+        <SheetDateRow value={date} onChange={setDate} />
+      </SheetField>
+      {(s.amortizeMonthly || s.frequency === "annual" || s.frequency === "quarterly") && expense && <AmortizeChip stream={s} />}
+      <Pressable onPress={() => onRemove(s)} accessibilityRole="button" className="self-start justify-center active:opacity-70" style={{ minHeight: 44 }}>
+        <Text className="font-ui-semibold text-negative" style={{ fontSize: rf(14.5) }}>{expense ? "Remove bill" : "Remove"}</Text>
+      </Pressable>
+    </FormSheet>
+  );
+}
+
+// MOBILE_DESIGN.md §5.7 -- what bills cost a month, then each one by when
+// it's next due. Money that comes in on a schedule has its own list.
+export default function SubscriptionsScreen() {
   const rf = useRF();
   const contentTop = useScreenContentTop();
   const { data, isLoading, isError, refetch } = useSubscriptions();
   const deleteSubscription = useDeleteSubscription();
   const [addOpen, setAddOpen] = useState(false);
-  const streams = (data?.streams ?? []).filter((s) => s.status !== "cancelled");
+  const [openId, setOpenId] = useState<string | null>(null);
+  const all = data?.streams ?? [];
+  const bills = byNextDue(all.filter(isActiveExpenseStream));
+  const income = byNextDue(all.filter((s) => s.averageAmount >= 0 && s.status !== "cancelled"));
+  const today = todayISO();
 
   function confirmRemove(s: RecurringStream) {
     // A bill you added is deleted outright; a detected one is only dismissed and can be restored below.
@@ -103,38 +216,30 @@ export default function SubscriptionsScreen() {
       : "You can bring it back from Dismissed at the end of this list. Transactions it already posted stay in your history.";
     Alert.alert(`Remove "${s.description ?? s.merchantKey}"?`, detail, [
       { text: "Cancel", style: "cancel" },
-      { text: "Remove", style: "destructive", onPress: () => deleteSubscription.mutate(s.id) },
+      { text: "Remove", style: "destructive", onPress: () => deleteSubscription.mutate(s.id, { onSuccess: () => setOpenId(null), onError: () => Alert.alert("Couldn't remove it", "Check your connection and try again.") }) },
     ]);
   }
 
-  // Same total as web's Subscriptions page and the recap email
-  // (@tally/core/subscriptionMath): expense streams only, spread plans over
-  // their term, and a cancelled stream with a manual due date still counts.
-  const { monthlyTotal } = subscriptionsMonthlyTotal(data?.streams ?? []);
+  // Everything in the list below (@tally/core/subscriptionMath), as on web's Bills page.
+  const { total: monthlyTotal, subscriptions, added } = billsMonthlyTotal(all);
 
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
     <Stack.Screen options={{ headerRight: () => <HeaderTextAction label="Add" onPress={() => setAddOpen(true)} />, unstable_headerRightItems: () => [{ type: "custom", element: <HeaderTextAction label="Add" onPress={() => setAddOpen(true)} />, hidesSharedBackground: true }] }} />
     <ScreenGlow />
     <ScrollView className="flex-1" showsVerticalScrollIndicator={false} bounces={false} overScrollMode="never" contentContainerStyle={{ paddingHorizontal: 20, gap: 20, paddingBottom: 40 }}>
-      <Card className="p-5 flex-row justify-between">
-        <View>
-          <Text className="font-ui tracking-wide text-text-2" style={{ textTransform: "uppercase", fontSize: rf(11) }}>
-            Monthly
+      {data && bills.length > 0 && (
+        <Card className="p-5 gap-1">
+          <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(13.5) }}>Your bills</Text>
+          <View className="flex-row items-baseline flex-wrap" style={{ columnGap: 6 }}>
+            <MoneyText cents={Math.round(monthlyTotal)} className="font-display text-text" mask={false} style={{ fontSize: rf(32), lineHeight: rf(37) }} />
+            <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(15) }}>a month</Text>
+          </View>
+          <Text className="font-ui text-text-2" style={{ fontSize: rf(13.5), lineHeight: rf(19), fontVariant: ["tabular-nums"] }}>
+            {formatCents(Math.round(monthlyTotal * 12))} a year
+            {subscriptions > 0 && added > 0 ? `. ${formatCents(Math.round(subscriptions))} found by Tally, ${formatCents(Math.round(added))} you added.` : ""}
           </Text>
-          <MoneyText cents={Math.round(monthlyTotal)} className="font-display text-text" mask={false} style={{ fontSize: rf(24) }} />
-        </View>
-        <View>
-          <Text className="font-ui tracking-wide text-text-2" style={{ textTransform: "uppercase", fontSize: rf(11) }}>
-            Annualized
-          </Text>
-          <MoneyText cents={Math.round(monthlyTotal * 12)} className="font-display text-text" mask={false} style={{ fontSize: rf(24) }} />
-        </View>
-      </Card>
-      {(data?.streams ?? []).some((s) => s.isManual && s.averageAmount < 0) && (
-        <Text className="font-ui text-text-3" style={{ fontSize: rf(12), marginTop: -12 }}>
-          Bills you added yourself, like rent, aren&apos;t included in these totals.
-        </Text>
+        </Card>
       )}
 
       {isLoading ? (
@@ -142,34 +247,28 @@ export default function SubscriptionsScreen() {
       ) : isError && !data ? (
         <NotLoaded onRetry={refetch} />
       ) : (
-        <Card className="px-5">
-          {streams.map((s, i, arr) => (
-            <View
-              key={s.id}
-              className="flex-row items-center justify-between py-4"
-              style={i < arr.length - 1 ? { borderBottomWidth: 1, borderBottomColor: hairline(colors) } : undefined}
-            >
-              <View className="gap-0.5 flex-1 pr-3">
-                <Text className="font-ui-semibold text-text" style={{ fontSize: rf(15) }} numberOfLines={1}>
-                  {s.description ?? s.merchantKey}
-                </Text>
-                <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5) }}>
-                  {s.amortizeMonthly ? `Every ${s.amortizeMonths ?? 12} months` : FREQUENCY_LABEL[s.frequency]}
-                  {s.status === "at_risk" ? " · At risk" : ""}
-                </Text>
-                {(s.amortizeMonthly || s.frequency === "annual" || s.frequency === "quarterly") && s.averageAmount < 0 && <AmortizeChip stream={s} />}
-              </View>
-              <MoneyText cents={s.averageAmount} className="text-text" mask={false} style={{ fontSize: rf(14.5) }} />
-              <Pressable onPress={() => confirmRemove(s)} hitSlop={10} className="ml-3">
-                <Trash2 size={16} color={colors["text-3"]} />
-              </Pressable>
+        <>
+          <Card className="px-5">
+            {bills.map((s, i) => (
+              <StreamRow key={s.id} s={s} first={i === 0} today={today} onPress={() => setOpenId(s.id)} />
+            ))}
+            {bills.length === 0 && <Text className="font-ui text-text-2 py-4" style={{ fontSize: rf(14), lineHeight: rf(20) }}>No bills found yet. Paid in irregular lump sums, like rent prepaid ahead? Tap Add to track it.</Text>}
+          </Card>
+          {income.length > 0 && (
+            <View className="gap-2.5">
+              <Text className="font-ui-semibold text-text-2 px-1" style={{ fontSize: rf(14) }}>Money coming in</Text>
+              <Card className="px-5">
+                {income.map((s, i) => (
+                  <StreamRow key={s.id} s={s} first={i === 0} today={today} onPress={() => setOpenId(s.id)} />
+                ))}
+              </Card>
             </View>
-          ))}
-          {streams.length === 0 && <Text className="font-ui text-text-3 py-4" style={{ fontSize: rf(14) }}>No subscriptions detected yet. Paid in irregular lump sums, like rent prepaid ahead? Tap Add to track it.</Text>}
-        </Card>
+          )}
+        </>
       )}
       <DismissedGroup />
     </ScrollView>
+    <BillSheet stream={all.find((s) => s.id === openId) ?? null} onClose={() => setOpenId(null)} onRemove={confirmRemove} />
     <AddBillSheet visible={addOpen} onClose={() => setAddOpen(false)} />
     </View>
   );
@@ -199,7 +298,7 @@ function DismissedGroup() {
         accessibilityState={{ expanded: open }}
         accessibilityLabel={`Dismissed, ${dismissed.length}`}
       >
-        <Text className="font-ui-semibold text-text-3" style={{ fontSize: rf(11), letterSpacing: 0.66, textTransform: "uppercase" }}>
+        <Text className="font-ui-semibold text-text-3" style={{ fontSize: rf(14) }}>
           Dismissed ({dismissed.length})
         </Text>
         <Chevron size={14} color={colors["text-3"]} strokeWidth={2} />

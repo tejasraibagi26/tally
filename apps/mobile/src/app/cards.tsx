@@ -126,7 +126,7 @@ export default function CardsScreen() {
             <Skeleton style={{ width: 140, height: 11 }} />
             <Skeleton style={{ width: 200, height: 40 }} />
             <Skeleton style={{ width: 240, height: 12 }} />
-            <Skeleton style={{ height: 210, borderRadius: 18, marginTop: 8 }} />
+            <Skeleton style={{ height: 210, borderRadius: 12, marginTop: 8 }} />
           </View>
         ) : rows.length === 0 ? (
           <View className="rounded-card bg-surface border-card border-ink px-5 py-7 items-center gap-2">
@@ -139,7 +139,7 @@ export default function CardsScreen() {
         ) : (
           <>
             <View className="gap-1.5">
-              <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(11), letterSpacing: 0.6, textTransform: "uppercase" }}>
+              <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(12) }}>
                 You owe across {rows.length} card{rows.length === 1 ? "" : "s"}
               </Text>
               <Text className="font-display text-text" style={{ fontSize: rf(40), lineHeight: rf(44), fontVariant: ["tabular-nums"] }}>

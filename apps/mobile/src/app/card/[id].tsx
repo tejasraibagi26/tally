@@ -55,7 +55,7 @@ export default function CardScreen() {
             <View className="gap-3">
               <Skeleton style={{ width: 88, height: 56, borderRadius: 12 }} />
               <Skeleton style={{ width: 200, height: 40 }} />
-              <Skeleton style={{ height: 160, borderRadius: 16, marginTop: 8 }} />
+              <Skeleton style={{ height: 160, borderRadius: 12, marginTop: 8 }} />
             </View>
           ) : (
             <Text className="font-ui text-text-2" style={{ fontSize: rf(14) }}>This card isn't connected anymore.</Text>
@@ -158,8 +158,8 @@ function Statement({ row, hidden }: { row: CardRowData; hidden: boolean }) {
       <View className="flex-row justify-between px-1 mt-2">
         {steps.map((s, i) => (
           <View key={i} style={{ flex: 1, alignItems: i === 0 ? "flex-start" : i === 1 ? "center" : "flex-end" }}>
-            <Text className="font-ui text-text-2" style={{ fontSize: rf(11.5) }}>{s.label}</Text>
-            {!!s.sub && <Text className="font-ui text-text-3" style={{ fontSize: rf(11) }}>{s.sub}</Text>}
+            <Text className="font-ui text-text-2" style={{ fontSize: rf(12) }}>{s.label}</Text>
+            {!!s.sub && <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>{s.sub}</Text>}
           </View>
         ))}
       </View>
@@ -233,7 +233,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   const rf = useRF();
   return (
     <View className="gap-1">
-      <Text className="font-ui-semibold text-text-3 px-1 mb-1" style={{ fontSize: rf(11), letterSpacing: 0.7, textTransform: "uppercase" }}>{title}</Text>
+      <Text className="font-ui-semibold text-text-3 px-1 mb-1" style={{ fontSize: rf(12) }}>{title}</Text>
       {children}
     </View>
   );

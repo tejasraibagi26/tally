@@ -11,7 +11,7 @@ import { AddBillForm } from "@/components/subscriptions/AddBillForm";
 import { SubscriptionsTable } from "@/components/subscriptions/SubscriptionsTable";
 import { accountDisplayName } from "@tally/core/accountName";
 import { todayFor } from "@/lib/userTimezone";
-import { isActiveExpenseStream, subscriptionsMonthlyTotal } from "@tally/core/subscriptionMath";
+import { billsMonthlyTotal, isActiveExpenseStream, subscriptionsMonthlyTotal } from "@tally/core/subscriptionMath";
 
 export default async function SubscriptionsPage() {
   const userId = await requireUserId();
@@ -55,8 +55,8 @@ export default async function SubscriptionsPage() {
 
   // Shared with the recap email and mobile (@tally/core/subscriptionMath).
   const activeExpenseStreams = streams.filter(isActiveExpenseStream);
-  const { monthlyTotal, activeCount } = subscriptionsMonthlyTotal(activeExpenseStreams);
-  const hasManualBills = activeExpenseStreams.some((s) => s.isManual);
+  const { activeCount } = subscriptionsMonthlyTotal(activeExpenseStreams);
+  const { total: monthlyTotal, subscriptions, added } = billsMonthlyTotal(activeExpenseStreams);
   const annualTotal = monthlyTotal * 12;
 
   // In the user's timezone, matching how "today" is read everywhere else.
@@ -88,12 +88,12 @@ export default async function SubscriptionsPage() {
         <>
           <Card className="flex flex-col sm:flex-row">
             <div className="flex-1 p-[18px_24px] border-b sm:border-b-0 sm:border-r border-border flex flex-col gap-2">
-              <span className="text-xs font-medium uppercase tracking-wide text-text-3">Monthly (subscriptions)</span>
+              <span className="text-xs font-medium uppercase tracking-wide text-text-3">A month</span>
               <span className="font-display text-3xl text-text tabular">{formatCents(monthlyTotal)}</span>
-              {hasManualBills && <span className="text-xs text-text-3">Bills you added yourself, like rent, aren&apos;t included</span>}
+              {added > 0 && subscriptions > 0 && <span className="text-xs text-text-2 tabular">{formatCents(subscriptions)} found by Tally, {formatCents(added)} you added</span>}
             </div>
             <div className="flex-1 p-[18px_24px] flex flex-col gap-2">
-              <span className="text-xs font-medium uppercase tracking-wide text-text-3">Annualized</span>
+              <span className="text-xs font-medium uppercase tracking-wide text-text-3">A year</span>
               <span className="font-display text-3xl text-text tabular">{formatCents(annualTotal)}</span>
             </div>
           </Card>

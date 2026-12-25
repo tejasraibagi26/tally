@@ -231,6 +231,8 @@ function RootNavigator() {
               <Stack.Screen name="subscriptions" options={pushedScreenOptions("Bills")} />
               <Stack.Screen name="cards" options={pushedScreenOptions("Credit cards")} />
               <Stack.Screen name="loans" options={pushedScreenOptions("Loans")} />
+              <Stack.Screen name="account/[id]" options={pushedScreenOptions("Account")} />
+              <Stack.Screen name="rules" options={pushedScreenOptions("Rules")} />
               <Stack.Screen name="card/[id]" options={pushedScreenOptions("Card")} />
               <Stack.Screen name="investments" options={pushedScreenOptions("Investments")} />
               <Stack.Screen name="investment-holdings" options={pushedScreenOptions("Holdings")} />

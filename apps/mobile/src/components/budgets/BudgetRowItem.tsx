@@ -32,12 +32,12 @@ export function BudgetRowItem({ line, ctx, color, showTopBorder, onPress }: { li
           <Text className="font-ui-medium text-text flex-shrink" style={{ fontSize: rf(14.5) }} numberOfLines={1}>{line.categoryName}</Text>
           {line.isFixedAmount && (
             <View className="rounded-full bg-brand-subtle px-2 py-0.5">
-              <Text className="font-ui-medium text-brand" style={{ fontSize: rf(10.5) }}>Fixed</Text>
+              <Text className="font-ui-medium text-brand" style={{ fontSize: rf(12) }}>Fixed</Text>
             </View>
           )}
           {line.isOneTime && (
             <View className="rounded-full bg-brand-subtle px-2 py-0.5">
-              <Text className="font-ui-medium text-brand" style={{ fontSize: rf(10.5) }}>One-time</Text>
+              <Text className="font-ui-medium text-brand" style={{ fontSize: rf(12) }}>One-time</Text>
             </View>
           )}
         </View>
@@ -49,11 +49,11 @@ export function BudgetRowItem({ line, ctx, color, showTopBorder, onPress }: { li
         {s.pacePct != null && <View style={{ position: "absolute", left: `${s.pacePct * 100}%`, top: 0, bottom: 0, width: 2, backgroundColor: colors.text, opacity: 0.5 }} />}
       </View>
       <View className="flex-row justify-between">
-        <Text className="font-ui text-text-3" style={{ fontSize: rf(11.5), fontVariant: ["tabular-nums"] }}>
+        <Text className="font-ui text-text-3" style={{ fontSize: rf(12), fontVariant: ["tabular-nums"] }}>
           {fmtBudget(line.spend)} of {fmtBudget(s.available)}
           {line.rolloverFromPrior > 0 ? ` · +${fmtBudget(line.rolloverFromPrior)} rolled over` : ""}
         </Text>
-        {s.note && <Text className="font-ui" style={{ fontSize: rf(11.5), color: toneColorFor(colors, s.noteTone) }}>{s.note}</Text>}
+        {s.note && <Text className="font-ui" style={{ fontSize: rf(12), color: toneColorFor(colors, s.noteTone) }}>{s.note}</Text>}
       </View>
     </Pressable>
   );

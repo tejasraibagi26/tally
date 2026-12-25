@@ -651,8 +651,13 @@ import Constants from "expo-constants";
  * loaded is kept on the phone (lib/offlineCache.ts), an "Offline" pill says
  * how old it is (components/OfflinePill.tsx), and everything refreshes when
  * the server can be reached again. Read-only: changes need a connection.
+ *
+ * v2.32.0: the UX review's fixes -- SpendCard (one daily figure), the
+ * reached goal card, app/account/[id].tsx, app/rules.tsx, a month stepper
+ * and named filter chips on Transactions, undo in review, native header
+ * buttons (components/ui/NativeIconButton.tsx).
  */
-export const APP_VERSION = "2.31.0";
+export const APP_VERSION = "2.32.0";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

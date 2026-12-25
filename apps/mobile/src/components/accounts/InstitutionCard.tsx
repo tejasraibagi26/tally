@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { View, Text, TextInput, ActivityIndicator, Pressable, Platform, ActionSheetIOS, Alert } from "react-native";
-import { MoreHorizontal, X, ChevronDown, ChevronUp } from "lucide-react-native";
+import { View, Text, ActivityIndicator, Pressable } from "react-native";
+import { useRouter, type Href } from "expo-router";
+import { MoreHorizontal, ChevronDown, ChevronRight, ChevronUp } from "lucide-react-native";
 import { Card } from "@/components/ui/Card";
 import { MoneyText } from "@/components/ui/MoneyText";
-import { useUpdateAccountNickname, useUpdateAccountKind, type Institution, type AccountRow } from "@/lib/queries/accounts";
-import { accountKindLabel, kindOptions } from "@tally/core/accountKind";
+import type { Institution, AccountRow } from "@/lib/queries/accounts";
+import { accountKind, isDebt } from "@/lib/accountKind";
 import { ago, type ConnectionAction, type ConnectionState, type ConnectionTone } from "@/lib/connectionState";
 import { hairline, withAlpha } from "@/theme/colors";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -184,7 +185,7 @@ export function InstitutionCard({
             {/* The rows are each labeled in their own currency, so a
                 mixed-currency connection's total would otherwise look like it
                 disagrees with them -- name the currency it was converted into. */}
-            {mixedCurrency && <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(11) }}>{baseCurrency}</Text>}
+            {mixedCurrency && <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(12) }}>{baseCurrency}</Text>}
           </View>
         </Pressable>
       )}
@@ -214,7 +215,7 @@ function Notice({
     // Stacked, not side by side: beside a button the text got half the width,
     // so a long bank name wrapped the title and the body ran to three lines.
     <View
-      className="mx-4 mb-2 rounded-[14px] px-3.5 py-3 gap-2.5"
+      className="mx-4 mb-2 rounded-card px-3.5 py-3 gap-2.5"
       style={{ backgroundColor: toneSubtle(colors, tone), borderWidth: 1, borderColor: withAlpha(accent, 0.25) }}
     >
       <View className="gap-0.5">
@@ -230,50 +231,10 @@ function Notice({
   );
 }
 
-/** "Credit card", "Savings", "TFSA" -- the effective kind, from @tally/core/accountKind. */
-function accountKind(a: AccountRow): string {
-  return accountKindLabel(a.type, a.subtype);
-}
-
-/** The bank's own tag, offered as the "from bank" choice when retagging. */
-function bankKindLabel(a: AccountRow): string {
-  const plaid = a.plaidSubtype ?? null;
-  return !plaid && a.type === "depository" ? "Bank account" : accountKindLabel(a.type, plaid);
-}
-
 /**
- * Pick a bank account's kind: the bank's tag, or one of the others (a second
- * checking account kept as savings). iOS gets an action sheet; Android's
- * Alert caps at three buttons, which the list always fits in once Cancel is
- * left to tapping outside.
+ * One account: name, kind and balance. Opens its screen (app/account/[id].tsx),
+ * where it's renamed and its kind is set; both used to happen on this row's tap.
  */
-function pickKind(account: AccountRow, onPick: (override: string | null) => void) {
-  const plaid = (account.plaidSubtype ?? "").toLowerCase();
-  const choices: { label: string; value: string | null }[] = [
-    { label: `${bankKindLabel(account)} (from bank)`, value: null },
-    ...kindOptions(account.type)
-      .filter((k) => k !== plaid)
-      .map((k) => ({ label: accountKindLabel(account.type, k), value: k })),
-  ];
-  const title = "Kind of account";
-  const message = "Savings don't count toward Safe to spend.";
-  if (Platform.OS === "ios") {
-    ActionSheetIOS.showActionSheetWithOptions(
-      { title, message, options: [...choices.map((c) => c.label), "Cancel"], cancelButtonIndex: choices.length },
-      (i) => {
-        if (i < choices.length) onPick(choices[i]!.value);
-      },
-    );
-  } else {
-    Alert.alert(title, message, choices.map((c) => ({ text: c.label, onPress: () => onPick(c.value) })), { cancelable: true });
-  }
-}
-
-/** Balances are stored positive for every type -- for a card or loan that's what's owed. */
-function isDebt(a: AccountRow): boolean {
-  return a.type === "credit" || a.type === "loan";
-}
-
 export function AccountLine({
   account,
   showTopBorder,
@@ -288,125 +249,39 @@ export function AccountLine({
   /** Replaces the "type · ····mask" line (Other accounts). */
   caption?: string;
 }) {
+  const router = useRouter();
   const colors = useThemeColors();
   const rf = useRF();
-  const [editing, setEditing] = useState(false);
-  const [input, setInput] = useState(account.nickname ?? "");
-  const updateNickname = useUpdateAccountNickname(account.id);
-  const updateKind = useUpdateAccountKind(account.id);
-  // Only when the server sent the bank's tag (web v2.24.0+), so a pick never
-  // starts from a guess about what "from bank" means.
-  const canRetag = !caption && account.plaidSubtype !== undefined && kindOptions(account.type).length > 0;
-  const border = showTopBorder ? { borderTopWidth: 1, borderTopColor: hairline(colors) } : undefined;
-
-  function save() {
-    updateNickname.mutate(input.trim() || null, { onSuccess: () => setEditing(false) });
-  }
-
-  const showWas = input.trim() !== "" && input.trim() !== account.name;
-
-  if (editing) {
-    return (
-      <View className="flex-row items-center gap-2 px-4 py-2.5" style={border}>
-        <View className="flex-1 justify-center">
-        <TextInput
-          autoFocus
-          value={input}
-          onChangeText={setInput}
-          onSubmitEditing={save}
-          returnKeyType="done"
-          placeholder={account.realName}
-          placeholderTextColor={colors["text-3"]}
-          maxLength={60}
-          // h-12 matches every other text input in the app; the explicit
-          // style guards against Inter's ascenders clipping in a shorter box.
-          className="h-12 rounded-control bg-surface-2 px-3 font-ui text-text"
-          style={{ paddingVertical: 0, paddingRight: showWas ? 96 : 12, textAlignVertical: "center", fontSize: rf(14), borderWidth: 1, borderColor: colors.brand }}
-        />
-        {/* The name it had before this edit, so a rename is never a guess
-            about what you're replacing. Clearing the field restores the
-            bank's own name (shown as the placeholder). */}
-        {showWas && (
-          <Text pointerEvents="none" className="font-ui text-text-3 absolute right-3" style={{ fontSize: rf(11), maxWidth: 88 }} numberOfLines={1}>
-            was “{account.name}”
-          </Text>
-        )}
-        </View>
-        <Pressable onPress={save} disabled={updateNickname.isPending} className="h-9 rounded-full items-center justify-center px-4 bg-brand active:opacity-80 border-button border-ink">
-          <BusyLabel busy={updateNickname.isPending} color={colors["on-brand"]!}>
-            <Text className="font-ui-semibold text-on-brand" style={{ fontSize: rf(13) }}>Save</Text>
-          </BusyLabel>
-        </Pressable>
-        <Pressable
-          onPress={() => {
-            setEditing(false);
-            setInput(account.nickname ?? "");
-          }}
-          disabled={updateNickname.isPending}
-          hitSlop={10}
-          accessibilityLabel="Cancel rename"
-        >
-          <X size={18} color={colors["text-3"]} strokeWidth={2.25} />
-        </Pressable>
-      </View>
-    );
-  }
-
   const foreign = !!baseCurrency && account.currency !== baseCurrency;
+  const sub = caption ?? `${accountKind(account)}${account.mask ? ` · ····${account.mask}` : ""}`;
   return (
-    <View className="flex-row items-center justify-between px-5 py-3" style={border}>
-      {/* No resting pencil: it crowded long names. Tap or long-press the
-          name to rename; accessibilityHint says so for screen readers. */}
-      <Pressable
-        onPress={() => setEditing(true)}
-        onLongPress={() => setEditing(true)}
-        accessibilityLabel={account.name}
-        accessibilityHint="Renames this account"
-        className="flex-1 pr-3 gap-0.5"
-      >
+    <Pressable
+      onPress={() => router.push(`/account/${account.id}` as Href)}
+      accessibilityRole="button"
+      accessibilityHint="Opens this account"
+      className="flex-row items-center px-5 py-3 active:bg-surface-2"
+      style={[{ minHeight: 56 }, showTopBorder ? { borderTopWidth: 1, borderTopColor: hairline(colors) } : undefined]}
+    >
+      <View className="flex-1 pr-3 gap-0.5">
         <Text className={`font-ui-medium ${dim ? "text-text-2" : "text-text"}`} style={{ fontSize: rf(14.5) }} numberOfLines={1}>{account.name}</Text>
-        {canRetag ? (
-          // Its own tap target inside the rename one: the kind opens the
-          // kind picker, the rest of the row still renames.
-          <View className="flex-row items-center">
-            <Pressable
-              onPress={() => pickKind(account, (next) => updateKind.mutate(next))}
-              disabled={updateKind.isPending}
-              hitSlop={{ top: 6, bottom: 6 }}
-              accessibilityRole="button"
-              accessibilityLabel={`Kind of account: ${accountKind(account)}`}
-              accessibilityHint="Changes what kind of account this is"
-              className="flex-row items-center gap-0.5"
-              style={{ opacity: updateKind.isPending ? 0.6 : 1 }}
-            >
-              <Text className="text-text-3" style={{ fontFamily: "JetBrainsMono", fontSize: rf(11.5) }} numberOfLines={1}>{accountKind(account)}</Text>
-              <ChevronDown size={11} color={colors["text-3"]} strokeWidth={2.25} />
-            </Pressable>
-            {account.mask && (
-              <Text className="text-text-3" style={{ fontFamily: "JetBrainsMono", fontSize: rf(11.5) }} numberOfLines={1}>{` · ····${account.mask}`}</Text>
-            )}
-          </View>
-        ) : (
-          <Text className="text-text-3" style={{ fontFamily: "JetBrainsMono", fontSize: rf(11.5) }} numberOfLines={1}>
-            {caption ?? `${accountKind(account)}${account.mask ? ` · ····${account.mask}` : ""}`}
-          </Text>
-        )}
-      </Pressable>
+        <Text className="text-text-3" style={{ fontFamily: "JetBrainsMono", fontSize: rf(12) }} numberOfLines={1}>{sub}</Text>
+      </View>
       <View style={{ flexShrink: 0, alignItems: "flex-end" }}>
         {account.currentBalance == null ? (
           // A missing balance is unknown, not zero -- "$0.00" read as a real
           // (and alarming) figure.
           <>
             <Text className="font-ui text-text-3" style={{ fontSize: rf(15) }}>—</Text>
-            <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(11) }}>No balance from bank</Text>
+            <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(12) }}>No balance from bank</Text>
           </>
         ) : (
           // Debts get a minus sign (not red) so a card's balance can't be
           // misread as money held; the rows then agree with the total below.
           <MoneyText cents={isDebt(account) ? -account.currentBalance : account.currentBalance} className={dim ? "text-text-3" : "text-text"} style={{ fontSize: rf(15) }} />
         )}
-        {foreign && account.currentBalance != null && <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(11) }}>{account.currency}</Text>}
+        {foreign && account.currentBalance != null && <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(12) }}>{account.currency}</Text>}
       </View>
-    </View>
+      <ChevronRight size={15} color={colors["text-3"]} strokeWidth={2.2} style={{ marginLeft: 6 }} />
+    </Pressable>
   );
 }

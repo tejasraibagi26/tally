@@ -19,7 +19,18 @@ import { useRF } from "@/theme/responsiveFont";
  * signed amount -- minus its swipe actions and category picker. Tapping a
  * row opens the same detail screen.
  */
-export function RecentList({ items }: { items: TransactionRow[] }) {
+export function RecentList({
+  items,
+  title = "Recent activity",
+  empty = "Nothing here yet.",
+  onViewAll,
+}: {
+  items: TransactionRow[];
+  title?: string;
+  empty?: string;
+  /** Where "View all" goes; the Transactions tab by default. */
+  onViewAll?: () => void;
+}) {
   const router = useRouter();
   const colors = useThemeColors();
   const rf = useRF();
@@ -28,14 +39,14 @@ export function RecentList({ items }: { items: TransactionRow[] }) {
   return (
     <View className="gap-4">
       <View className="flex-row items-center justify-between">
-        <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }}>Recent activity</Text>
-        <Pressable onPress={() => router.push("/(tabs)/transactions")} hitSlop={8}>
+        <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }} accessibilityRole="header">{title}</Text>
+        <Pressable onPress={onViewAll ?? (() => router.push("/(tabs)/transactions"))} hitSlop={12} accessibilityRole="button" accessibilityLabel="View all transactions">
           <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13.5) }}>View all</Text>
         </Pressable>
       </View>
       <Card className="px-5">
         {items.length === 0 ? (
-          <Text className="font-ui text-text-3 py-4" style={{ fontSize: rf(14) }}>Nothing here yet.</Text>
+          <Text className="font-ui text-text-3 py-4" style={{ fontSize: rf(14) }}>{empty}</Text>
         ) : (
           items.map((t, i) => {
             const v = describeTransactionRow(
@@ -65,6 +76,7 @@ export function RecentList({ items }: { items: TransactionRow[] }) {
               <Pressable
                 key={t.id}
                 onPress={() => router.push(`/(tabs)/transactions/${t.id}`)}
+                accessibilityRole="button"
                 className="flex-row items-center gap-3 py-3.5"
                 style={i > 0 ? { borderTopWidth: 1, borderTopColor: hairline(colors) } : undefined}
               >
@@ -77,7 +89,7 @@ export function RecentList({ items }: { items: TransactionRow[] }) {
                     </Text>
                     {v.mark?.kind === "pending" && (
                       <View className="rounded-full px-2 py-0.5" style={{ backgroundColor: colors["warning-subtle"] }}>
-                        <Text className="font-ui-medium" style={{ fontSize: rf(10.5), color: colors.warning }}>Pending</Text>
+                        <Text className="font-ui-medium" style={{ fontSize: rf(12), color: colors.warning }}>Pending</Text>
                       </View>
                     )}
                   </View>

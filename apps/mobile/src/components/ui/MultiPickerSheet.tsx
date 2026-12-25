@@ -47,7 +47,7 @@ export function MultiPickerSheet({
   return (
     <Sheet visible={visible} onClose={onClose} maxHeight="80%">
       <View className="flex-row items-center justify-between px-5 pt-1 pb-3">
-        <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }}>{title}</Text>
+        <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }} accessibilityRole="header">{title}</Text>
         <Pressable
           onPress={onClose}
           hitSlop={8}

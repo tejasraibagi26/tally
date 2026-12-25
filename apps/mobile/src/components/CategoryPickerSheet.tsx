@@ -21,6 +21,7 @@ export function CategoryPickerSheet({
   categories: categoriesOverride,
   includeUncategorized = true,
   allowCreate = false,
+  clearLabel,
 }: {
   visible: boolean;
   onClose: () => void;
@@ -39,6 +40,8 @@ export function CategoryPickerSheet({
    * user may want to budget a category that doesn't exist yet. Mirrors web's
    * AddBudgetForm.tsx "+ New category" option. */
   allowCreate?: boolean;
+  /** First row, selecting nothing: "All categories" where this picks a filter. */
+  clearLabel?: string;
 }) {
   const colors = useThemeColors();
   const rf = useRF();
@@ -52,11 +55,12 @@ export function CategoryPickerSheet({
   const [newName, setNewName] = useState("");
 
   const items = useMemo(() => {
-    const all = includeUncategorized ? [{ id: null as string | null, name: "Uncategorized", colorSlot: 0 }, ...categories] : categories;
+    const nothing = clearLabel ?? (includeUncategorized ? "Uncategorized" : null);
+    const all = nothing ? [{ id: null as string | null, name: nothing, colorSlot: 0 }, ...categories] : categories;
     const q = query.trim().toLowerCase();
     if (!q) return all;
     return all.filter((c) => c.name.toLowerCase().includes(q));
-  }, [categories, query, includeUncategorized]);
+  }, [categories, query, includeUncategorized, clearLabel]);
 
   function handleClose() {
     setQuery("");
@@ -84,7 +88,7 @@ export function CategoryPickerSheet({
           sheet, couldn't move it above the keyboard. */}
       <>
         <View className="flex-row items-center justify-between px-5 pt-1 pb-3">
-          <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }}>Category</Text>
+          <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }} accessibilityRole="header">Category</Text>
           <Pressable onPress={handleClose} hitSlop={12}>
             <X size={22} color={colors["text-2"]} />
           </Pressable>

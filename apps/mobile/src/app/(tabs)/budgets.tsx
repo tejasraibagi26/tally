@@ -20,6 +20,9 @@ import { useRF } from "@/theme/responsiveFont";
 import { AddBudgetSheet } from "@/components/AddBudgetSheet";
 import { TabHeader } from "@/components/ui/TabHeader";
 import { GoalBudgetLine } from "@/components/overview/GoalCard";
+import { monthlyNeed } from "@tally/core/goalMath";
+import { OnPaceCard } from "@/components/overview/PopOverview";
+import { useOverview } from "@/lib/queries/overview";
 import { useGoal } from "@/lib/queries/goals";
 import { useAccountProfile } from "@/lib/queries/account";
 import { RunwayRow } from "@/components/goalview/RunwayRow";
@@ -54,6 +57,7 @@ export default function BudgetsScreen() {
   const tabBarClearance = useTabBarBottomClearance();
   const colors = useThemeColors();
   const goal = useGoal();
+  const overview = useOverview();
   // The goal view is one account setting, shared with web (users.goal_view_at).
   const { data: profile } = useAccountProfile();
   const goalView = profile?.goalView ?? false;
@@ -85,6 +89,9 @@ export default function BudgetsScreen() {
   const colorFor = (b: BudgetLine) => series[((b.colorSlot ?? b.categoryColorSlot) - 1) % series.length] ?? series[0]!;
   const open = budgets.find((b) => b.categoryId === openId) ?? null;
   const label = { fontSize: rf(13) };
+  // What going over costs the goal: nothing once it's reached, and not a monthly figure near its end.
+  const need = goal.data?.projection ? monthlyNeed(goal.data.projection) : null;
+  const onPace = month === current ? overview.data?.onPace : null;
 
   function openTransactionsFor(budget: BudgetLine) {
     router.push({
@@ -110,22 +117,22 @@ export default function BudgetsScreen() {
               title="Budgets"
               meta={[
                 budgets.length > 0 && `${budgets.length} ${budgets.length === 1 ? "category" : "categories"} budgeted`,
-                summary.daysLeft != null && (summary.daysLeft <= 1 ? "Last day of the month" : `${summary.daysLeft - 1} days left`),
+                summary.daysLeft != null && (summary.daysLeft <= 1 ? "Last day of the month" : `${summary.daysLeft} days left`),
                 ctx.phase === "past" && "Finished",
               ]}
               actions={
-                <Pressable onPress={() => setAddOpen(true)} hitSlop={12} accessibilityLabel="Add budget" className="items-center justify-center rounded-full bg-brand" style={{ width: 34, height: 34 }}>
+                <Pressable onPress={() => setAddOpen(true)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Add budget" className="items-center justify-center rounded-full bg-brand" style={{ width: 34, height: 34 }}>
                   <Plus size={18} color={colors["on-brand"]} strokeWidth={2.3} />
                 </Pressable>
               }
             />
           </View>
           <View className="flex-row items-center justify-between">
-            <Pressable onPress={() => setMonth((m) => shiftMonth(m, -1))} hitSlop={12} accessibilityLabel="Previous month">
+            <Pressable onPress={() => setMonth((m) => shiftMonth(m, -1))} hitSlop={12} accessibilityRole="button" accessibilityLabel="Previous month">
               <ChevronLeft size={20} color={colors["text-2"]} />
             </Pressable>
             <Text className="font-ui-semibold text-text" style={{ fontSize: rf(15) }}>{monthLabel(month)}</Text>
-            <Pressable onPress={() => setMonth((m) => shiftMonth(m, 1))} hitSlop={12} accessibilityLabel="Next month">
+            <Pressable onPress={() => setMonth((m) => shiftMonth(m, 1))} hitSlop={12} accessibilityRole="button" accessibilityLabel="Next month">
               <ChevronRight size={20} color={colors["text-2"]} />
             </Pressable>
           </View>
@@ -135,8 +142,8 @@ export default function BudgetsScreen() {
 
         {isLoading ? (
           <View className="px-5 gap-4">
-            <Skeleton style={{ height: 130, borderRadius: 18 }} />
-            <Skeleton style={{ height: 320, borderRadius: 18 }} />
+            <Skeleton style={{ height: 130, borderRadius: 12 }} />
+            <Skeleton style={{ height: 320, borderRadius: 12 }} />
           </View>
         ) : isError && !data ? (
           <View className="px-5">
@@ -182,6 +189,8 @@ export default function BudgetsScreen() {
               </View>
             </Card>
 
+            {onPace && <OnPaceCard streak={onPace.streak} dailyPace={onPace.dailyPace} />}
+
             <Card className="overflow-hidden">
               {goalView
                 ? budgets.map((b, i) => (
@@ -189,7 +198,7 @@ export default function BudgetsScreen() {
                       key={b.categoryId}
                       line={b}
                       ctx={{ daysInMonth: daysInMonthOf(month), daysElapsed: ctx.phase === "current" ? ctx.daysElapsed : undefined }}
-                      neededPerMonth={goal.data?.projection?.neededPerMonth ?? null}
+                      neededPerMonth={need}
                       month={month}
                       color={colorFor(b)}
                       showTopBorder={i > 0}
@@ -226,7 +235,7 @@ export default function BudgetsScreen() {
         ) : (
           <View className="px-5">
             <Card className="px-5 pt-6 pb-5 gap-3">
-              <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }}>Set up {monthLabel(month).split(" ")[0]}</Text>
+              <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }} accessibilityRole="header">Set up {monthLabel(month).split(" ")[0]}</Text>
               <Text className="font-ui text-text-2" style={{ fontSize: rf(13.5), lineHeight: rf(19) }}>
                 {data?.setup?.copy || data?.setup?.average ? "Start from what you did before. You can adjust any amount after." : "Add a budget for a category to start tracking spending against a limit."}
                 {unbudgetedTotal > 0 && ctx.phase !== "future" ? ` You've spent ${fmtBudget(unbudgetedTotal)} so far.` : ""}

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AlertTriangle, ChevronRight } from "lucide-react";
 import { formatCents } from "@tally/core/money";
 import { safeToSpendLine } from "@tally/core/safeToSpend";
+import type { SpendAllowance } from "@tally/core/spendAllowance";
 import type { SafeToSpendResult } from "@/lib/safeToSpend";
 import { SidePanel } from "@/components/ui/SidePanel";
 import { showToast } from "@/lib/toast";
@@ -19,6 +20,23 @@ function M({ cents, className }: { cents: number; className?: string }) {
   return (
     <span className={cn("money money-fit", className)}>
       <span>{fmt(cents)}</span>
+    </span>
+  );
+}
+
+/** A sentence whose dollar amounts "hide amounts" masks. */
+function Private({ children, className }: { children: string; className?: string }) {
+  return (
+    <span className={className}>
+      {children.split(/(\$[\d,.]*\d)/).map((part, i) =>
+        i % 2 ? (
+          <span key={i} className="money money-fit">
+            <span>{part}</span>
+          </span>
+        ) : (
+          part
+        ),
+      )}
     </span>
   );
 }
@@ -83,7 +101,18 @@ function Line({ s }: { s: SafeToSpendResult }) {
  * is the way into Forecast; it also heads Forecast itself, where the panel
  * drops that link.
  */
-export function SafeToSpendCard({ s, className, forecastLink = true }: { s: SafeToSpendResult; className?: string; forecastLink?: boolean }) {
+export function SafeToSpendCard({
+  s,
+  allowance,
+  className,
+  forecastLink = true,
+}: {
+  s: SafeToSpendResult;
+  /** Overview: lead with the one daily figure (spendAllowance) instead of the total. Forecast leaves it out. */
+  allowance?: SpendAllowance | null;
+  className?: string;
+  forecastLink?: boolean;
+}) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -99,6 +128,7 @@ export function SafeToSpendCard({ s, className, forecastLink = true }: { s: Safe
   }, []);
 
   const short = s.amount < 0;
+  const daily = allowance && !short ? allowance : null;
   return (
     <>
       <button
@@ -111,13 +141,21 @@ export function SafeToSpendCard({ s, className, forecastLink = true }: { s: Safe
         )}
       >
         <span className="flex items-center justify-between w-full">
-          <span className="text-xs font-bold uppercase tracking-[0.08em] text-text">Safe to spend</span>
+          <span className="text-xs font-bold uppercase tracking-[0.08em] text-text">{daily ? "You can spend" : "Safe to spend"}</span>
           <ChevronRight size={18} strokeWidth={2} className="text-text" aria-hidden="true" />
         </span>
         <span className={cn("font-display text-[40px] leading-none tabular", short ? "text-negative" : "text-text")}>
-          <M cents={s.amount} />
+          <M cents={daily ? daily.perDay : s.amount} />
+          {daily && <span className="ml-1.5 font-sans text-[15px] font-medium text-text-2">a day</span>}
         </span>
-        <Line s={s} />
+        {daily ? (
+          <span className="flex flex-col gap-0.5 text-[13.5px] leading-snug text-text-2">
+            <Private className="font-semibold text-text">{daily.reason}</Private>
+            {daily.other && <Private>{daily.other}</Private>}
+          </span>
+        ) : (
+          <Line s={s} />
+        )}
         {s.payday.source === "month_end" && <span className="text-[13.5px] text-text-2">We haven&apos;t spotted a steady paycheque yet.</span>}
         <span className="mt-auto flex flex-col gap-2 w-full pt-1">
           {s.stale.length > 0 ? (

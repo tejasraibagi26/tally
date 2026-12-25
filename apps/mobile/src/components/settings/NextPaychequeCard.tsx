@@ -31,7 +31,7 @@ export function NextPaychequeCard() {
         <CalendarCheck size={20} color={colors.positive} strokeWidth={2} />
       </View>
       <View className="flex-1 gap-0.5">
-        <Text className="font-ui-semibold" style={{ fontSize: rf(11.5), letterSpacing: 0.8, textTransform: "uppercase", color: p?.confident ? colors.positive : colors["text-3"] }}>Next paycheque</Text>
+        <Text className="font-ui-semibold" style={{ fontSize: rf(12), color: p?.confident ? colors.positive : colors["text-3"] }}>Next paycheque</Text>
         {safe.isLoading ? (
           <Skeleton style={{ height: 14, width: 160, marginTop: 4 }} />
         ) : p?.confident ? (

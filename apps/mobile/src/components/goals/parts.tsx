@@ -10,7 +10,7 @@ export function SectionLabel({ children, right }: { children: string; right?: Re
   const rf = useRF();
   return (
     <View className="flex-row items-center justify-between px-1 -mb-1">
-      <Text className="font-ui-semibold text-text-3" style={{ fontSize: rf(12), letterSpacing: 0.6, textTransform: "uppercase" }}>
+      <Text className="font-ui-semibold text-text-3" style={{ fontSize: rf(12) }}>
         {children}
       </Text>
       {right}

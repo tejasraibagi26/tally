@@ -39,7 +39,21 @@ function caretAfter(masked: string, n: number): number {
  * Sets or changes the year-end goal (PUT /api/goals) and removes it
  * (DELETE). Changing the target keeps where the goal started.
  */
-export function GoalForm({ targetCents, deadline, defaultDeadline }: { targetCents?: number; deadline?: string; defaultDeadline: string }) {
+export function GoalForm({
+  targetCents,
+  deadline,
+  defaultDeadline,
+  suggestedCents,
+  nextYear,
+}: {
+  targetCents?: number;
+  deadline?: string;
+  defaultDeadline: string;
+  /** Offered under the field: where the current pace would land. */
+  suggestedCents?: number | null;
+  /** Sets this year's goal beside the one in force, instead of changing it. */
+  nextYear?: number;
+}) {
   const router = useRouter();
   const [amount, setAmount] = useState(targetCents != null ? maskAmount(String(targetCents / 100)) : "");
   const [date, setDate] = useState(deadline ?? defaultDeadline);
@@ -74,8 +88,12 @@ export function GoalForm({ targetCents, deadline, defaultDeadline }: { targetCen
     setSaving(true);
     setError(null);
     try {
-      const res = await fetch("/api/goals", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ targetCents: cents, deadline: date }) });
-      if (!res.ok) throw new Error();
+      const res = await fetch("/api/goals", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(nextYear ? { targetCents: cents, next: true } : { targetCents: cents, deadline: date }) });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        setError(res.status === 400 && body?.error ? body.error : "Couldn't save the goal. Try again.");
+        return;
+      }
       showToast(editing ? "Goal updated" : "Goal set", "positive");
       router.refresh();
     } catch {
@@ -121,6 +139,7 @@ export function GoalForm({ targetCents, deadline, defaultDeadline }: { targetCen
               <span className="text-text-3 text-[13.5px]">CAD</span>
             </span>
           </label>
+          {!nextYear && (
           <label className="flex flex-col gap-1.5">
             <span className="text-xs font-medium uppercase tracking-[0.06em] text-text-2">By</span>
             <input
@@ -130,11 +149,17 @@ export function GoalForm({ targetCents, deadline, defaultDeadline }: { targetCen
               className="h-10 w-[180px] rounded-control border border-border-strong bg-surface px-3 text-[15px] text-text tabular focus:outline focus:outline-2 focus:outline-info"
             />
           </label>
+          )}
         </div>
+        {suggestedCents != null && (
+          <button type="button" onClick={() => setAmount(maskAmount(String(suggestedCents / 100)))} className="self-start text-left text-[13.5px] text-text-2 tabular">
+            <span className="font-medium text-brand underline underline-offset-2">Use ${maskAmount(String(suggestedCents / 100))}</span>, a little past where your pace lands
+          </button>
+        )}
         {error && <InlineError>{error}</InlineError>}
         <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
-          <Button type="submit" loading={saving}>{editing ? "Save goal" : "Set goal"}</Button>
-          {editing && (
+          <Button type="submit" loading={saving}>{editing ? "Save goal" : nextYear ? `Set ${nextYear} goal` : "Set goal"}</Button>
+          {editing && !nextYear && (
             <Button type="button" variant="destructive" onClick={remove} disabled={saving} aria-haspopup="dialog" className="ml-auto">
               Remove goal
             </Button>

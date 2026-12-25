@@ -50,7 +50,7 @@ export function BudgetDetailSheet({
   const avg = recent.length ? Math.round(recent.reduce((s, h) => s + h.spend, 0) / recent.length) : null;
   const overCount = past.filter((h) => h.amount != null && h.spend > h.amount).length;
   const maxBar = Math.max(1, ...months.map((h) => Math.max(h.spend, h.amount ?? 0)));
-  const label = { fontSize: rf(11), letterSpacing: 0.6, textTransform: "uppercase" as const };
+  const label = { fontSize: rf(12) };
 
   function onSave() {
     setError(null);
@@ -105,7 +105,7 @@ export function BudgetDetailSheet({
                 return (
                   <View key={h.month} className="flex-1 items-center justify-end gap-1" style={{ height: 80 }}>
                     <View style={{ width: "100%", height: Math.max(2, (h.spend / maxBar) * 58), borderTopLeftRadius: 4, borderTopRightRadius: 4, backgroundColor: over ? colors.negative : color }} />
-                    <Text className="font-ui text-text-3" style={{ fontSize: rf(10) }}>{new Date(`${h.month}T00:00:00`).toLocaleDateString(undefined, { month: "short" })}</Text>
+                    <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>{new Date(`${h.month}T00:00:00`).toLocaleDateString(undefined, { month: "short" })}</Text>
                   </View>
                 );
               })}

@@ -183,7 +183,7 @@ function Planner({
   const retireYear = v.years != null ? startYear + Math.round(v.years) : null;
   const yearsToTarget = age != null ? Math.max(1, TARGET_AGE - age) : 20;
   const needed = v.res.years == null && !v.res.alreadyThere ? Math.ceil(requiredMonthlySaving(invested, v.target, r, yearsToTarget) / 100) * 100 : null;
-  const label = { fontSize: rf(12), letterSpacing: 0.6, textTransform: "uppercase" as const };
+  const label = { fontSize: rf(12) };
   const coveredMonths = defaults.coveredMonths ?? 12;
 
   return (

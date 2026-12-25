@@ -15,13 +15,13 @@ export interface LedgerMonth {
 function M({ cents }: { cents: number }) {
   return (
     <span className="money money-fit">
-      <span>{formatCents(Math.round(cents))}</span>
+      <span>{formatCents(Math.round(cents)).replace(/\.\d\d$/, "")}</span>
     </span>
   );
 }
 
 function shortMonth(month: string): string {
-  return new Date(`${month}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }).toUpperCase();
+  return new Date(`${month}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
 }
 
 /** Plot height in px. Bars and the requirement line share this one scale. */
@@ -102,7 +102,7 @@ export function SavingLedger({
             ? "No full month on file has reached what the goal needs."
             : reached != null
               ? `${reached} of the last ${full.length} full months reached what the goal needs.`
-              : "Set a goal and this line tells you how many months cleared it."}
+              : null}
         </p>
       </div>
     </Card>

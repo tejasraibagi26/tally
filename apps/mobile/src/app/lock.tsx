@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { PillButton } from "@/components/ui/PillButton";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Lock as LockIcon } from "lucide-react-native";
+import { confirmSignOut } from "@/lib/confirmSignOut";
 import { useAuth } from "@/lib/AuthContext";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
@@ -50,9 +51,9 @@ export default function LockScreen() {
           </Text>
         )}
         <PillButton label="Unlock" onPress={attempt} loading={attempting} size="md" inline className="mt-2 self-center" />
-        <Pressable onPress={logout} hitSlop={8} className="mt-2">
-          <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }}>
-            Log out instead
+        <Pressable onPress={() => confirmSignOut(logout)} accessibilityRole="button" className="justify-center px-4" style={{ minHeight: 44 }}>
+          <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(14) }}>
+            Sign out instead
           </Text>
         </Pressable>
       </View>

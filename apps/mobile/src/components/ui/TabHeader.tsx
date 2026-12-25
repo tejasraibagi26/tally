@@ -34,7 +34,7 @@ export function TabHeader({
       <View className="flex-row items-center justify-between gap-3">
         <View className="flex-1 gap-0.5 min-w-0">
           {/* Titles in the display face (Bricolage). */}
-          <Text className="font-display text-text" style={{ letterSpacing: -0.8, fontSize: rf(30) }} numberOfLines={2}>
+          <Text className="font-display text-text" style={{ letterSpacing: -0.8, fontSize: rf(30) }} numberOfLines={2} accessibilityRole="header">
             {title}
           </Text>
         </View>

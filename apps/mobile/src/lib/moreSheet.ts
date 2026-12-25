@@ -12,18 +12,20 @@ import { Platform } from "react-native";
  * title and captions; mobile v2.0.0) + 49 for Year-end goal. 596 = 645 -
  * 49: Year-end goal and Early retirement became one Goals row (v2.12.0).
  * 645 = 596 + 49 for Loans (v2.13.0). 648 = 645 + 3 for the title going
- * from 16 to 18pt, left-aligned (v2.16.2).
+ * from 16 to 18pt, left-aligned (v2.16.2). 703 = 648 + 49 for Rules + 6 for
+ * the 13pt captions (v2.32.0).
  */
-export const MORE_SHEET_CONTENT_HEIGHT = 648;
+export const MORE_SHEET_CONTENT_HEIGHT = 703;
 
 /**
  * On iOS 26 the form sheet floats above the home indicator, so no inset is
  * added, and a detent fraction comes out taller than fraction x window
  * height. Calibrated from a device screenshot (mobile v1.11.1): at
- * (415 * scale + inset) / height the content ended at ~79% of the sheet, so
- * iOS uses 0.79 of that height.
+ * (415 * scale + inset) / height the content ended at ~79% of the sheet.
+ * Raised to 0.86 in v2.32.0: with two more rows, 0.79 cut the build line off
+ * on a 402 x 874 iPhone (iOS 26.5).
  */
-const IOS_CALIBRATION = 0.79;
+const IOS_CALIBRATION = 0.86;
 
 /**
  * The detent for the More sheet. An explicit fraction, because

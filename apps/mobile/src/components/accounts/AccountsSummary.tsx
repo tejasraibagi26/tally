@@ -28,7 +28,7 @@ function Figure({ label, cents, tone = "text-text" }: { label: string; cents: nu
   const rf = useRF();
   return (
     <View className="flex-1 gap-1">
-      <Text className="font-ui text-text-3" style={{ fontSize: rf(11.5) }}>{label}</Text>
+      <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>{label}</Text>
       <MoneyText cents={cents} abbreviate className={`font-ui-semibold ${tone}`} style={{ fontSize: rf(16) }} numberOfLines={1} />
     </View>
   );
@@ -53,7 +53,7 @@ export function AttentionStrip({ count, blockedNames, onPress }: { count: number
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      className="flex-row items-center gap-3 rounded-[14px] px-4 py-3 active:opacity-80"
+      className="flex-row items-center gap-3 rounded-card px-4 py-3 active:opacity-80"
       style={{ backgroundColor: blocked ? colors["negative-subtle"] : colors["warning-subtle"], borderWidth: 1, borderColor: withAlpha(accent, 0.25) }}
     >
       <View className="flex-1 gap-0.5">
@@ -80,7 +80,7 @@ export function SyncBanner({ tone, title, body, onDismiss }: { tone: "warning" |
   const accent = colors[tone]!;
   return (
     <View
-      className="flex-row items-start gap-3 rounded-[14px] pl-4 pr-3 py-3"
+      className="flex-row items-start gap-3 rounded-card pl-4 pr-3 py-3"
       style={{ backgroundColor: colors[`${tone}-subtle`], borderWidth: 1, borderColor: withAlpha(accent, 0.25) }}
     >
       <View className="flex-1 gap-0.5">

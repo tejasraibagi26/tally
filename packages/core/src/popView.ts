@@ -16,8 +16,10 @@ export function greetingFor(hour: number): string {
 /**
  * The one line under the greeting: the number first, then the plain read.
  * "$459.45 left for 6 days. About $76 a day." Null with nothing budgeted.
+ * `perDay: false` where the "You can spend" card (spendAllowance.ts) already
+ * gives the one daily figure.
  */
-export function leftToSpendLine(summary: MonthSummary, formatMoney: (cents: number) => string): string | null {
+export function leftToSpendLine(summary: MonthSummary, formatMoney: (cents: number) => string, opts: { perDay?: boolean } = {}): string | null {
   if (summary.budgeted <= 0) return null;
   const days = summary.daysLeft;
   const dayWord = (n: number) => `${n} day${n === 1 ? "" : "s"}`;
@@ -27,7 +29,7 @@ export function leftToSpendLine(summary: MonthSummary, formatMoney: (cents: numb
   }
   if (summary.left === 0) return "Budget spent in full this month.";
   if (days == null || days === 0) return `${formatMoney(summary.left)} left this month.`;
-  const perDay = summary.perDay != null ? ` About ${formatMoney(Math.floor(summary.perDay / 100) * 100)} a day.` : "";
+  const perDay = summary.perDay != null && opts.perDay !== false ? ` About ${formatMoney(Math.floor(summary.perDay / 100) * 100)} a day.` : "";
   return `${formatMoney(summary.left)} left for ${dayWord(days)}.${perDay}`;
 }
 

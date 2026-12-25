@@ -138,7 +138,7 @@ export default function ForecastScreen() {
             </>
           ) : (
             <>
-              <Text className="font-ui-semibold text-text-2" style={{ fontSize: rf(10.5), letterSpacing: 0.7, textTransform: "uppercase" }}>
+              <Text className="font-ui-semibold text-text-2" style={{ fontSize: rf(12) }}>
                 {short ? "First short day" : "Lowest point"}
               </Text>
               <Text
@@ -152,7 +152,7 @@ export default function ForecastScreen() {
                 {short && (
                   <View className="flex-row items-center gap-1 rounded-full bg-negative-subtle px-2 py-0.5" style={{ borderWidth: 1.5, borderColor: colors.negative }}>
                     <AlertTriangle size={11} color={colors.negative} strokeWidth={2.5} />
-                    <Text className="font-ui-semibold" style={{ fontSize: rf(11), color: colors.negative }}>
+                    <Text className="font-ui-semibold" style={{ fontSize: rf(12), color: colors.negative }}>
                       {Math.round((Date.parse(`${h.date}T00:00:00Z`) - Date.parse(`${f.today}T00:00:00Z`)) / 86_400_000)} days
                     </Text>
                   </View>
@@ -305,13 +305,13 @@ function Ledger({
                 backgroundColor: isToday ? colors["brand-subtle"] : colors["surface-2"],
               }}
             >
-              <Text className="font-ui-semibold" style={{ fontSize: rf(9.5), letterSpacing: 0.6, color: tileText }}>
+              <Text className="font-ui-semibold" style={{ fontSize: rf(12), letterSpacing: 0.6, color: tileText }}>
                 {isToday ? "TODAY" : t.weekday}
               </Text>
               <Text className="font-num-bold" style={{ fontSize: rf(17), marginTop: 1, color: isToday ? colors.brand : colors.text, fontVariant: ["tabular-nums"] }}>
                 {t.day}
               </Text>
-              <Text className="font-ui-semibold" style={{ fontSize: rf(9.5), letterSpacing: 0.6, color: tileText }}>
+              <Text className="font-ui-semibold" style={{ fontSize: rf(12), letterSpacing: 0.6, color: tileText }}>
                 {t.month}
               </Text>
             </View>
@@ -334,7 +334,7 @@ function Ledger({
                       </Text>
                       {e.modelled && (
                         <View className="rounded-full px-1.5" style={{ borderWidth: 1, borderStyle: "dashed", borderColor: colors["border-strong"] }}>
-                          <Text className="font-ui-semibold text-text-3" style={{ fontSize: rf(10.5) }}>projected</Text>
+                          <Text className="font-ui-semibold text-text-3" style={{ fontSize: rf(12) }}>projected</Text>
                         </View>
                       )}
                     </View>
@@ -342,7 +342,7 @@ function Ledger({
                       <Text
                         className={e.date < today ? "font-ui-medium" : "font-ui"}
                         numberOfLines={1}
-                        style={{ fontSize: rf(11.5), color: e.date < today ? colors.warning : colors["text-3"] }}
+                        style={{ fontSize: rf(12), color: e.date < today ? colors.warning : colors["text-3"] }}
                       >
                         {e.date < today ? `Overdue · was ${dayLabel(e.date)}` : "On a card · paid with its statement"}
                       </Text>

@@ -537,7 +537,7 @@ function Group({ label, children }: { label: string; children: React.ReactNode }
   const rf = useRF();
   return (
     <View className="gap-2">
-      <Text className="font-ui-semibold text-text-3 px-1" style={{ textTransform: "uppercase", letterSpacing: 0.7, fontSize: rf(11) }}>{label}</Text>
+      <Text className="font-ui-semibold text-text-3 px-1" style={{ fontSize: rf(12) }}>{label}</Text>
       {children}
     </View>
   );
@@ -944,8 +944,8 @@ function LoadingSkeleton() {
         </View>
       </View>
       <Skeleton style={{ width: "45%", height: 40 }} />
-      <Skeleton style={{ height: 120, borderRadius: 16 }} />
-      <Skeleton style={{ height: 96, borderRadius: 16 }} />
+      <Skeleton style={{ height: 120, borderRadius: 12 }} />
+      <Skeleton style={{ height: 96, borderRadius: 12 }} />
     </View>
   );
 }

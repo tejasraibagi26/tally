@@ -42,6 +42,8 @@ import { OnPaceCard, TallyUpBanner, YearReviewBanner } from "@/components/overvi
 import { featuredReviewYear } from "@tally/core/yearReview";
 import { SafeToSpendCard } from "@/components/overview/SafeToSpend";
 import { safeToSpendFor } from "@/lib/safeToSpend";
+import { spendAllowance } from "@tally/core/spendAllowance";
+import { monthlyNeed } from "@tally/core/goalMath";
 import { GoalCard } from "@/components/goals/GoalCard";
 import { goalSummary, goalsIntroSeen } from "@/lib/goals";
 import { GoalIntroModal } from "@/components/goals/GoalIntroModal";
@@ -175,7 +177,7 @@ export default async function OverviewPage() {
   // The greeting, the left-to-spend line, the on-pace streak and the review banner.
   const hour = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone }).format(new Date()));
   const monthName = new Date(month + "T00:00:00Z").toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
-  const popLine = leftToSpendLine(monthSummary(budgets, { phase: "current", daysElapsed, daysInMonth }), (c) => formatCents(c));
+  const budgetSummary = monthSummary(budgets, { phase: "current", daysElapsed, daysInMonth });
   const dailyPace = totalBudgeted > 0 ? Math.floor(totalBudgeted / daysInMonth) : 0;
   const streak = onPaceDays(spendByDay, dailyPace, today, monthStart);
   const unreviewed = toReview?.count ?? 0;
@@ -187,6 +189,9 @@ export default async function OverviewPage() {
   // The right-hand column: safe to spend over the on-pace card, at equal
   // heights; either alone fills it. With neither, Connections takes it.
   const showSafe = safe.cash.length > 0;
+  // One daily figure on the page: the lower of what the budget and the cash allow.
+  const allowance = spendAllowance(budgetSummary, safe, (c) => formatCents(c));
+  const popLine = leftToSpendLine(budgetSummary, (c) => formatCents(c), { perDay: !showSafe });
   const popColumn = showSafe || dailyPace > 0;
   // One modal per visit, in the order they shipped: the goals intro, then
   // the forecast one.
@@ -213,9 +218,14 @@ export default async function OverviewPage() {
           this month is costing. Everything below Row 2 is shared. */}
       {goalView && (
         <>
-          <GoalStand netWorth={netWorth} summary={goal} deltaLine={netWorthDeltaLine} style={reveal(0)} />
-          {goal && <PaceSplit summary={goal}>{showSafe && <SafeToSpendCard s={safe} forecastLink={false} />}</PaceSplit>}
-          {ledger && <SavingLedger months={ledger} neededPerMonth={goal?.projection.neededPerMonth ?? null} daysLeft={daysInMonth - daysElapsed} />}
+          <GoalStand netWorth={netWorth} summary={goal} deltaLine={netWorthDeltaLine} today={today} style={reveal(0)} />
+          {goal?.projection.pace != null ? (
+            <PaceSplit summary={goal}>{showSafe && <SafeToSpendCard s={safe} allowance={allowance} />}</PaceSplit>
+          ) : (
+            // No goal, or no pace yet: what you can spend still shows, on its own.
+            showSafe && <SafeToSpendCard s={safe} allowance={allowance} />
+          )}
+          {ledger && <SavingLedger months={ledger} neededPerMonth={goal ? monthlyNeed(goal.projection) : null} daysLeft={daysInMonth - daysElapsed + 1} />}
           <GoalCosts budgets={budgets} month={month} ctx={{ daysElapsed, daysInMonth }} neededPerMonth={goal?.projection.neededPerMonth ?? null} />
           <NetWorthRangeCard points={netWorthPoints} netWorth={netWorth} today={today} />
         </>
@@ -255,7 +265,7 @@ export default async function OverviewPage() {
 
         {popColumn && (
           <div className="lg:col-span-4 flex flex-col gap-4">
-            {showSafe && <SafeToSpendCard s={safe} className="flex-1 basis-0" />}
+            {showSafe && <SafeToSpendCard s={safe} allowance={allowance} className="flex-1 basis-0" />}
             {dailyPace > 0 && (
               <OnPaceCard
                 className="flex-1 basis-0"
@@ -297,7 +307,7 @@ export default async function OverviewPage() {
           label="Spent this month"
           value={<AnimatedNumber cents={thisMonth.spend} />}
           delta={spendDelta ? { ...spendDelta, goodDirection: "down", comparisonLabel: "vs last month" } : undefined}
-          secondary={totalBudgeted > 0 ? `${formatPercent(thisMonth.spend / totalBudgeted)} of ${formatCents(totalBudgeted)} budget` : "Projected " + formatCents(projectedSpend)}
+          secondary={totalBudgeted > 0 ? `${formatCents(budgetSummary.spent)} of ${formatCents(totalBudgeted)} budget` : "Projected " + formatCents(projectedSpend)}
           href={`/transactions?from=${monthStart}&to=${monthEnd}&kind=expense&transfer=0&excluded=0`}
         />
         <StatTile
@@ -331,7 +341,7 @@ export default async function OverviewPage() {
       {featuredReviewYear(today) != null && <YearReviewBanner year={featuredReviewYear(today)!} style={reveal(2)} />}
 
       {/* The year-end goal (lib/goals.ts), or a prompt to set one */}
-      {!goalView && <GoalCard summary={goal} style={reveal(2)} />}
+      {!goalView && <GoalCard summary={goal} today={today} style={reveal(2)} />}
       {/* Once per account, and not once a goal exists */}
       <GoalIntroModal show={!introSeen && !goal} />
       <ForecastIntroModal show={!forecastSeen && goalsStepDone} />

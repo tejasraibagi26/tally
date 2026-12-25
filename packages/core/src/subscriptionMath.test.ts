@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monthlyCost, subscriptionsMonthlyTotal, type StreamCostInput } from "./subscriptionMath";
+import { billsMonthlyTotal, byNextDue, monthlyCost, subscriptionsMonthlyTotal, type StreamCostInput } from "./subscriptionMath";
 
 const s = (extra: Partial<StreamCostInput> = {}): StreamCostInput => ({
   averageAmount: -1_199,
@@ -33,5 +33,13 @@ describe("subscriptionMath", () => {
   it("leaves out bills added by hand, like rent", () => {
     const out = subscriptionsMonthlyTotal([s(), s({ averageAmount: -215_000, isManual: true, manualNextDueDate: "2026-11-01" })]);
     expect(out).toEqual({ activeCount: 1, monthlyTotal: 1_199 });
+  });
+  it("the bills total covers added bills too, and says how it splits", () => {
+    const rent = s({ averageAmount: -150_000, isManual: true, manualNextDueDate: "2027-01-01" });
+    expect(billsMonthlyTotal([s(), rent, s({ averageAmount: 300_000 })])).toEqual({ total: 151_199, subscriptions: 1_199, added: 150_000 });
+  });
+  it("sorts by next due, a date set by hand first, none last", () => {
+    const row = (id: string, manualNextDueDate: string | null, predictedNextDate: string | null) => ({ id, manualNextDueDate, predictedNextDate });
+    expect(byNextDue([row("none", null, null), row("b", null, "2027-01-05"), row("a", "2027-01-02", "2027-02-01")]).map((r) => r.id)).toEqual(["a", "b", "none"]);
   });
 });

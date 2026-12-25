@@ -11,7 +11,7 @@ import { Pager } from "@/components/ui/Pager";
 import { RuleForm } from "@/components/rules/RuleForm";
 import { RuleRow } from "@/components/rules/RuleRow";
 import { RULE_COLUMNS } from "@/components/rules/ruleColumns";
-import { summarizeMatch, summarizeActions } from "@/lib/ruleSummary";
+import { summarizeMatch, summarizeActions } from "@tally/core/ruleSummary";
 import { groupCategoryOptions } from "@/lib/categoryOptions";
 import type { RuleActions, RuleMatch } from "@tally/core/rulesEngine";
 import { accountDisplayName } from "@tally/core/accountName";

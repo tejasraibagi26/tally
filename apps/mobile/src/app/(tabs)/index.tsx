@@ -5,6 +5,7 @@ import { Ellipsis, Eye, EyeOff } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card } from "@/components/ui/Card";
+import { NativeIconButton } from "@/components/ui/NativeIconButton";
 import { MeterBar } from "@/components/ui/MeterBar";
 import { ScreenGlow } from "@/components/ui/ScreenGlow";
 import { useAccounts } from "@/lib/queries/accounts";
@@ -17,7 +18,7 @@ import { useHoldings } from "@/lib/queries/investments";
 import { useCategoryBreakdown } from "@/lib/queries/spendBreakdown";
 import { CategorySpendBar } from "@/components/charts/CategorySpendBar";
 import { NetWorthHero } from "@/components/overview/NetWorthHero";
-import { AttentionStack } from "@/components/overview/AttentionStack";
+import { BankAlerts, ReviewPrompt } from "@/components/overview/AttentionStack";
 import { MonthCard } from "@/components/overview/MonthCard";
 import { StatPair } from "@/components/overview/StatPair";
 import { RecentList } from "@/components/overview/RecentList";
@@ -26,28 +27,30 @@ import { useTabBarBottomClearance } from "@/lib/useTabBarBottomClearance";
 import { highCardCount, rankBudgets } from "@tally/core/overviewView";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
-import { HeroSurface, OnPaceCard } from "@/components/overview/PopOverview";
-import { SafeToSpendCard } from "@/components/overview/SafeToSpend";
+import { HeroSurface } from "@/components/overview/PopOverview";
+import { SpendCard } from "@/components/overview/SafeToSpend";
 import { useSafeToSpend } from "@/lib/queries/safeToSpend";
 import { GoalCard } from "@/components/overview/GoalCard";
 import { GoalIntroDialog } from "@/components/overview/GoalIntroDialog";
 import { ForecastIntroDialog } from "@/components/forecast/ForecastIntroDialog";
 import { useAccountProfile } from "@/lib/queries/account";
 import { GoalStand } from "@/components/goalview/GoalStand";
-import { PaceSplit } from "@/components/goalview/PaceSplit";
-import { SavingLedger } from "@/components/goalview/SavingLedger";
 import { useGoal } from "@/lib/queries/goals";
+import { monthLastDay } from "@tally/core/budgetMath";
 import { monthSummary } from "@tally/core/budgetView";
+import { spendAllowance } from "@tally/core/spendAllowance";
+import { NotLoaded } from "@/components/ui/NotLoaded";
+import { Skeleton, SkeletonList } from "@/components/ui/Skeleton";
 import { greetingFor, leftToSpendLine } from "@tally/core/popView";
 import { featuredReviewYear } from "@tally/core/yearReview";
 import { formatCents } from "@tally/core/money";
 import { todayISO } from "@/lib/today";
 import { useTabBarScroll } from "@/lib/tabBarScroll";
 
-// MOBILE_DESIGN.md §5.2 -- hero net worth (unboxed, direct on canvas), what
-// needs a tap (banks, review backlog), "This month", Investments / Credit
-// used, "Budget this month" (the three most-used), "Recent
-// activity" and "Where it went."
+// MOBILE_DESIGN.md §5.2 -- banks that need a tap, where you stand (the goal
+// view's card, or net worth unboxed on the canvas), "You can spend", the
+// review backlog, "This month", "Budget this month" (the three most-used),
+// "Recent activity" and "Where it went."
 export default function OverviewScreen() {
   // Tapping the already-focused tab scrolls back to the top.
   const scrollRef = useRef<ScrollView>(null);
@@ -73,9 +76,7 @@ export default function OverviewScreen() {
   const overview = useOverview();
   const trend = useNetWorthTrend();
   const recent = useTransactions();
-  // Two months is all the classic overview compares; the goal view's saving
-  // record draws six.
-  const cashFlow = useCashFlowTrend(goalView ? 6 : 2);
+  const cashFlow = useCashFlowTrend(2);
   const liabilities = useLiabilities();
   const holdings = useHoldings();
   const breakdown = useCategoryBreakdown();
@@ -105,17 +106,23 @@ export default function OverviewScreen() {
   const currentMonth = months[months.length - 1];
   const priorMonth = months.length > 1 ? months[months.length - 2] : undefined;
 
-  const totalBudgeted = overview.data?.budgets.totalBudgeted ?? 0;
   const investmentsCents = holdings.data && holdings.data.holdings.length > 0 ? holdings.data.value : null;
   const now = new Date();
   const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
 
-  // Tally Pop: a greeting with what's left to spend (@tally/core/popView).
-  const popTitle = `${greetingFor(now.getHours())} Here's ${now.toLocaleDateString("en-US", { month: "long" })}.`;
-  const popLine = overview.data
-    ? leftToSpendLine(monthSummary(overview.data.budgets.categories, { phase: "current", daysElapsed: now.getDate(), daysInMonth }), (c) => formatCents(c))
-    : null;
-  const onPace = overview.data?.onPace ?? null;
+  const monthName = now.toLocaleDateString("en-US", { month: "long" });
+  const monthStart = `${todayISO().slice(0, 8)}01`;
+  const thisMonth = { from: monthStart, to: monthLastDay(monthStart) };
+  const budgetSummary = overview.data ? monthSummary(overview.data.budgets.categories, { phase: "current", daysElapsed: now.getDate(), daysInMonth }) : null;
+  const canSpend = spendAllowance(budgetSummary, safe.data ?? null, (c) => formatCents(c)) != null;
+  const spendLoading = !canSpend && (safe.isLoading || overview.isLoading);
+  // The goal view opens straight on the goal, so its title is one word; the
+  // classic overview keeps the greeting. What's left a day is the "You can
+  // spend" card's to say.
+  const popTitle = goalView ? monthName : greetingFor(now.getHours());
+  const popLine = budgetSummary ? leftToSpendLine(budgetSummary, (c) => formatCents(c), { perDay: false }) : null;
+  // First open with nothing saved and no answer: one message instead of a page of empty cards.
+  const nothingLoaded = accounts.isError && !accounts.data && overview.isError && !overview.data;
 
   const refreshing = accounts.isFetching || overview.isFetching || trend.isFetching;
   function onRefresh() {
@@ -181,65 +188,56 @@ export default function OverviewScreen() {
               hasSynced(accounts.data?.institutions.map((i) => i.lastSyncedAt) ?? []) && <SyncFreshness key="sync" syncedAt={accounts.data?.institutions.map((i) => i.lastSyncedAt) ?? []} />,
             ]}
             actions={
-              <View className="flex-row items-center gap-4">
-          <Pressable onPress={togglePrivacy} hitSlop={12} accessibilityRole="switch" accessibilityLabel="Hide sensitive amounts" accessibilityState={{ checked: hidden }}>
-            {hidden ? <EyeOff size={20} color={colors["text-2"]} strokeWidth={1.75} /> : <Eye size={20} color={colors["text-2"]} strokeWidth={1.75} />}
-          </Pressable>
-          <Pressable onPress={() => router.push("/more")} hitSlop={12}>
-            <Ellipsis size={22} color={colors["text-2"]} strokeWidth={1.75} />
-          </Pressable>
-              </View>
+              <>
+                <NativeIconButton symbol={hidden ? "eye.slash" : "eye"} icon={hidden ? EyeOff : Eye} label={hidden ? "Show amounts" : "Hide amounts"} onPress={togglePrivacy} />
+                <NativeIconButton symbol="ellipsis" icon={Ellipsis} label="More" onPress={() => router.push("/more")} />
+              </>
             }
           />
         </View>
 
+      {nothingLoaded ? (
+        <View className="px-5 pt-3">
+          <NotLoaded onRetry={onRefresh} />
+        </View>
+      ) : (
       <View className="gap-7 px-5 pt-3">
-        {goalView ? (
-          <View className="gap-3.5">
-            <GoalStand netWorth={netCents} summary={goal.data} deltaLine={netWorthDeltaLine} />
-            <PaceSplit summary={goal.data} />
-            <SavingLedger
-              months={cashFlow.data?.months?.slice(-6) ?? []}
-              neededPerMonth={goal.data?.projection?.neededPerMonth}
-              currentMonth={`${todayISO().slice(0, 8)}01`}
-            />
-            {/* Web's goal view ends its lead group on this card too. */}
-            <Card className="p-4">
-              <NetWorthHero variant="card" netCents={netCents} points={trend.data?.points ?? []} loading={!accounts.data} onScrubChange={setIsScrubbingChart} />
-            </Card>
-          </View>
-        ) : (
-        <>
-        {/* Hero net worth -- unboxed, per MOBILE_DESIGN.md */}
-        <HeroSurface>
-          <NetWorthHero netCents={netCents} points={trend.data?.points ?? []} loading={!accounts.data} onScrubChange={setIsScrubbingChart} />
-        </HeroSurface>
-        </>
-        )}
+        <BankAlerts institutions={accounts.data?.institutions ?? []} />
 
-        {/* Safe to spend over a compact on-pace row (the streak needs a budget to pace against) */}
-        {/* Safe to spend, the compact on-pace row and the year-end goal (or a
-            prompt to set one) read as one group: the tighter gap-3.5 between
-            them, gap-7 only around the group. */}
+        {/* Where you stand, what you can spend and what wants a tap read as one
+            group: gap-3.5 between them, gap-7 only around the group. */}
         <View className="gap-3.5">
-          {safe.data && safe.data.cash.length > 0 && <SafeToSpendCard s={safe.data} initiallyOpen={params.safe === "1"} />}
-          {onPace && <OnPaceCard streak={onPace.streak} dailyPace={onPace.dailyPace} compact={(safe.data?.cash.length ?? 0) > 0} />}
-          {!goalView && <GoalCard summary={goal.data} />}
+          {goalView ? (
+            accounts.data ? (
+              <GoalStand netWorth={netCents} summary={goal.data} deltaLine={netWorthDeltaLine} />
+            ) : (
+              <Skeleton style={{ height: 210, borderRadius: 12 }} />
+            )
+          ) : (
+            // Unboxed, straight on the canvas, per MOBILE_DESIGN.md.
+            <HeroSurface>
+              <NetWorthHero netCents={netCents} points={trend.data?.points ?? []} loading={!accounts.data} onScrubChange={setIsScrubbingChart} />
+            </HeroSurface>
+          )}
+          {canSpend ? (
+            <SpendCard budget={budgetSummary} s={safe.data ?? null} initiallyOpen={params.safe === "1"} />
+          ) : (
+            spendLoading && <Skeleton style={{ height: 132, borderRadius: 12 }} />
+          )}
+          {!goalView && (goal.isLoading ? <Skeleton style={{ height: 150, borderRadius: 12 }} /> : <GoalCard summary={goal.data} />)}
+          <ReviewPrompt unreviewed={recent.data?.pages[0]?.summary?.unreviewed ?? 0} />
         </View>
 
-        {/* Banks that need a tap and this month's review backlog (the same count as
-            the Transactions tab's "N to review" banner) -- renders nothing when all
-            is well; sync freshness already sits in the header meta line. */}
-        <AttentionStack institutions={accounts.data?.institutions ?? []} unreviewed={recent.data?.pages[0]?.summary?.unreviewed ?? 0} />
-
         {/* This month, one card: spend against budget, income, saved, then Investments
-            and Credit used as its last row. Before the month loads the pair stands alone. */}
-        {currentMonth ? (
+            and Credit used as its last row. If the month can't load the pair stands alone. */}
+        {cashFlow.isLoading ? (
+          <Skeleton style={{ height: 290, borderRadius: 12 }} />
+        ) : currentMonth ? (
           <MonthCard
             spend={currentMonth.spend}
             income={currentMonth.income}
             priorIncome={priorMonth?.income}
-            totalBudgeted={totalBudgeted}
+            budgets={budgetSummary}
             daysElapsed={now.getDate()}
             daysInMonth={daysInMonth}
             footer={<StatPair inCard investmentsCents={investmentsCents} credit={liabilities.data?.utilization ?? null} highCards={highCardCount(liabilities.data?.cards ?? [])} />}
@@ -248,12 +246,19 @@ export default function OverviewScreen() {
           <StatPair investmentsCents={investmentsCents} credit={liabilities.data?.utilization ?? null} highCards={highCardCount(liabilities.data?.cards ?? [])} />
         )}
 
+        {/* The goal view's one chart; the classic overview leads with it. How the pace splits and what was saved each month live on Goals. */}
+        {goalView && (
+          <Card className="p-4">
+            <NetWorthHero variant="card" netCents={netCents} points={trend.data?.points ?? []} loading={!accounts.data} onScrubChange={setIsScrubbingChart} />
+          </Card>
+        )}
+
         {/* Budget this month */}
         {topBudgets.length > 0 && (
           <View className="gap-4">
             <View className="flex-row items-center justify-between">
-              <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }}>Budget this month</Text>
-              <Pressable onPress={() => router.push("/(tabs)/budgets")}>
+              <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }} accessibilityRole="header">Budget this month</Text>
+              <Pressable onPress={() => router.push("/(tabs)/budgets")} hitSlop={12} accessibilityRole="button" accessibilityLabel="View all budgets">
                 <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13.5) }}>View all</Text>
               </Pressable>
             </View>
@@ -266,23 +271,25 @@ export default function OverviewScreen() {
         )}
 
         {/* Recent activity */}
-        <RecentList items={recentItems} />
+        {recent.isLoading ? <SkeletonList rows={4} /> : <RecentList items={recentItems} />}
 
-        {/* Where it went -- analysis rather than action, so it closes the screen */}
-        {(breakdown.data?.rows.length ?? 0) > 0 && (
+        {/* Where it went -- analysis rather than action, so it closes the screen.
+            The goal view leaves it out when "Budget this month" already says it. */}
+        {(breakdown.data?.rows.length ?? 0) > 0 && !(goalView && topBudgets.length > 0) && (
           <View className="gap-4">
             <View className="flex-row items-center justify-between">
-              <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }}>Where it went</Text>
-              <Pressable onPress={() => router.push("/(tabs)/transactions")} hitSlop={8}>
+              <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }} accessibilityRole="header">Where it went</Text>
+              <Pressable onPress={() => router.push({ pathname: "/(tabs)/transactions", params: thisMonth })} hitSlop={12} accessibilityRole="button" accessibilityLabel="View all of this month's spending">
                 <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13.5) }}>View all</Text>
               </Pressable>
             </View>
             <Card className="p-5">
-              <CategorySpendBar rows={breakdown.data!.rows} />
+              <CategorySpendBar rows={breakdown.data!.rows} onPressRow={(row) => router.push({ pathname: "/(tabs)/transactions", params: { category: row.key, ...thisMonth } })} />
             </Card>
           </View>
         )}
       </View>
+      )}
       </ScrollView>
       {profile.data && <GoalIntroDialog summary={goal.data} />}
       {/* Second in the chain: after the goals intro. */}

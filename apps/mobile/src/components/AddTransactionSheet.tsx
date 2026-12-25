@@ -211,12 +211,12 @@ export function AddTransactionSheet({ visible, onClose }: { visible: boolean; on
     }
   }
 
-  const caption = { fontSize: rf(11), letterSpacing: 0.66, textTransform: "uppercase" as const };
+  const caption = { fontSize: rf(12) };
 
   return (
     <Sheet visible={visible} onClose={handleClose} maxHeight="92%">
       <View className="flex-row items-center justify-between px-5 pt-1 pb-2">
-        <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }}>Add transaction</Text>
+        <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }} accessibilityRole="header">Add transaction</Text>
         <Pressable
           onPress={handleClose}
           hitSlop={8}
@@ -278,7 +278,7 @@ export function AddTransactionSheet({ visible, onClose }: { visible: boolean; on
               {amountInput || "0"}
             </Text>
           </View>
-          <Text style={{ fontFamily: "JetBrainsMono", fontSize: rf(11), letterSpacing: 0.4, color: colors["text-3"], marginTop: -4 }}>{DEFAULT_CURRENCY}</Text>
+          <Text style={{ fontFamily: "JetBrainsMono", fontSize: rf(12), letterSpacing: 0.4, color: colors["text-3"], marginTop: -4 }}>{DEFAULT_CURRENCY}</Text>
         </View>
 
         <View style={{ gap: 8 }}>

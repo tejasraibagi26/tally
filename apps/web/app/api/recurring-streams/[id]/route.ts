@@ -20,6 +20,9 @@ const patchSchema = z.object({
   // false restores a stream the user dismissed ("This won't recur" or Remove);
   // detection refreshes its dates on the next run. Dismissing stays DELETE.
   dismissed: z.literal(false).optional(),
+  // Bills added by hand only: a detected one's name and amount come from its charges.
+  description: z.string().trim().min(1).max(120).optional(),
+  amount: z.number().int().positive().optional(), // cents, stored negative like POST's
 });
 
 // Sets or clears manualNextDueDate (schema.ts's override for a recurring
@@ -39,6 +42,7 @@ async function PATCH_handler(req: Request, { params }: { params: Promise<{ id: s
     .select({
       id: schema.recurringStreams.id,
       userId: schema.recurringStreams.userId,
+      isManual: schema.recurringStreams.isManual,
       amortizeMonthly: schema.recurringStreams.amortizeMonthly,
       amortizeMonths: schema.recurringStreams.amortizeMonths,
       lastDate: schema.recurringStreams.lastDate,
@@ -64,6 +68,13 @@ async function PATCH_handler(req: Request, { params }: { params: Promise<{ id: s
     // Next charge is one term after the last one (Upcoming bills reads this;
     // detection may re-derive it from real charge gaps later, which is fine).
     if (existing.lastDate) update.predictedNextDate = shiftDateByMonths(existing.lastDate, parsed.data.amortizeMonths);
+  }
+  if (parsed.data.description !== undefined || parsed.data.amount !== undefined) {
+    if (!existing.isManual) {
+      return NextResponse.json({ error: "Only a bill you added can be renamed or given a new amount" }, { status: 400 });
+    }
+    if (parsed.data.description !== undefined) update.description = parsed.data.description;
+    if (parsed.data.amount !== undefined) update.averageAmount = -parsed.data.amount;
   }
   if (Object.keys(update).length === 0) {
     return NextResponse.json({ error: "Nothing to update" }, { status: 400 });

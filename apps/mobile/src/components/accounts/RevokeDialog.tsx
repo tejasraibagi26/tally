@@ -75,7 +75,7 @@ export function useRevokeDialog(onRevoked?: (institutionName: string) => void) {
         target &&
         target.accounts.length > 0 && (
           <View className="rounded-[10px] bg-surface-2 px-3 py-2.5" style={{ borderWidth: 1, borderColor: colors.border, gap: 6 }}>
-            <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(11.5), letterSpacing: 0.6, textTransform: "uppercase" }}>
+            <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(12) }}>
               Stops updating
             </Text>
             {target.accounts.slice(0, LIST_MAX).map((a) => (

@@ -50,7 +50,7 @@ export function ConnectFirstBank({ onConnect, connecting }: { onConnect: () => v
         <Landmark size={22} color={colors.brand} strokeWidth={1.8} />
       </View>
       <View className="gap-1.5">
-        <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }}>Connect your first bank</Text>
+        <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }} accessibilityRole="header">Connect your first bank</Text>
         <Text className="font-ui text-text-2" style={{ fontSize: rf(13.5), lineHeight: rf(19) }}>
           Tally reads your balances and transactions so budgets, bills and net worth fill themselves in.
         </Text>

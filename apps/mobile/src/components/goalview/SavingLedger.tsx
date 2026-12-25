@@ -1,7 +1,7 @@
 import { Text, View } from "react-native";
 import { PACE_MONTHS } from "@tally/core/goalMath";
 import { Card } from "@/components/ui/Card";
-import { usePrivateMoney } from "@/components/overview/GoalCard";
+import { usePrivateMoney } from "@/lib/goalCopy";
 import type { CashFlowMonth } from "@/lib/queries/cashflow";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
@@ -10,7 +10,7 @@ import { useRF } from "@/theme/responsiveFont";
 const PLOT = 96;
 
 function shortMonth(month: string): string {
-  return new Date(`${month}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }).toUpperCase();
+  return new Date(`${month}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
 }
 
 /**
@@ -53,7 +53,8 @@ export function SavingLedger({
   }));
 
   const peak = Math.max(neededPerMonth ?? 0, ...rows.map((r) => Math.abs(r.saved)), 1);
-  const scale = peak / 0.9;
+  // The tallest bar stops short of the top, leaving room for its figure.
+  const scale = peak / 0.75;
   const height = (cents: number) => Math.max(2, Math.round((Math.max(0, cents) / scale) * PLOT));
   const needBottom = neededPerMonth != null ? Math.round((neededPerMonth / scale) * PLOT) : null;
 
@@ -62,7 +63,7 @@ export function SavingLedger({
 
   return (
     <Card className="p-4">
-      <Text className="font-ui-semibold uppercase" style={{ fontSize: rf(11), letterSpacing: 0.7, color: colors["text-3"] }}>
+      <Text className="font-ui-semibold" style={{ fontSize: rf(13), color: colors["text-3"] }}>
         What you&apos;ve actually saved
       </Text>
 
@@ -77,10 +78,11 @@ export function SavingLedger({
             <View key={r.month} className="flex-1 items-center justify-end" style={{ height: PLOT }}>
               <Text
                 className={r.inPaceWindow ? "font-ui-semibold" : "font-ui"}
-                style={{ fontSize: rf(10.5), color: r.inPaceWindow ? colors.text : colors["text-2"], marginBottom: 4 }}
+                style={{ fontSize: rf(12), color: r.inPaceWindow ? colors.text : colors["text-2"], marginBottom: 4 }}
                 numberOfLines={1}
+                adjustsFontSizeToFit
               >
-                {money(r.saved)}
+                {money(r.saved).replace(/\.\d\d$/, "")}
               </Text>
               <View
                 style={{
@@ -100,7 +102,7 @@ export function SavingLedger({
             <Text
               key={r.month}
               className="font-ui-semibold flex-1 text-center"
-              style={{ fontSize: rf(10), letterSpacing: 0.4, color: r.inProgress ? colors["text-2"] : colors["text-3"] }}
+              style={{ fontSize: rf(12), color: r.inProgress ? colors["text-2"] : colors["text-3"] }}
             >
               {shortMonth(r.month)}
             </Text>

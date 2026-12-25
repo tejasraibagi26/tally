@@ -11,8 +11,8 @@ import { db, schema } from "@/db";
 
 const WINDOW_MS = 15 * 60 * 1000;
 
-/** Failures allowed per key in WINDOW_MS before that key is refused. */
-const LIMITS = { email: 10, user: 10, ip: 50 } as const;
+/** Failures allowed per key in WINDOW_MS before that key is refused. reset and reset_ip count every password reset asked for. */
+const LIMITS = { email: 10, user: 10, ip: 50, reset: 3, reset_ip: 20 } as const;
 type Kind = keyof typeof LIMITS;
 
 export function attemptKey(kind: Kind, value: string): string {

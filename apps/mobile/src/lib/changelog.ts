@@ -16,6 +16,25 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.32.0",
+    date: "2026-12-25",
+    changes: [
+      { kind: "new", text: "Reaching your year-end goal gets its own card: what you passed, by how much, how early, and how far you've come." },
+      { kind: "new", text: "Tap an account to open it: balance, latest transactions, its name and type, and whether it counts as spending money." },
+      { kind: "new", text: "Rules has a screen under More: turn one off, change it, or delete it." },
+      { kind: "new", text: "Transactions steps from month to month, filters by category, and names each filter that's on so you can remove just that one." },
+      { kind: "improved", text: "Overview shows one daily figure, \"You can spend\": the lower of what your budget and your cash allow, and which one it is. On-pace days moved to Budgets." },
+      { kind: "improved", text: "The hide amounts and ⋯ buttons are the system's own, glass on iOS 26." },
+      { kind: "improved", text: "Bills are sorted by when they're next due, show the date, and open to edit or remove." },
+      { kind: "improved", text: "Reviewing moves on right away, with Undo." },
+      { kind: "improved", text: "Goal view is shorter: how your pace splits and what you saved each month moved to Goals." },
+      { kind: "improved", text: "Banks that need you come first on Overview, small text is bigger, and field outlines are easier to see." },
+      { kind: "improved", text: "Sign-in fills from your password manager, can show the password, and links to a reset. Signing out asks first." },
+      { kind: "fixed", text: "\"To review\" on Transactions shows only what's left to review." },
+      { kind: "fixed", text: "The Bills total includes bills you added yourself, like rent, and days left in the month count today." },
+    ],
+  },
+  {
     version: "2.31.0",
     date: "2026-12-24",
     changes: [
