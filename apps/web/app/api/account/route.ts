@@ -26,7 +26,7 @@ async function GET_handler(req: Request) {
 
   const [user] = await db
     // seenAnnouncements: one-time modals already dismissed (lib/announcements.ts).
-    .select({ name: schema.users.name, email: schema.users.email, birthDate: schema.users.birthDate, recapsEnabled: schema.users.recapsEnabled, seenAnnouncements: schema.users.seenAnnouncements, goalViewAt: schema.users.goalViewAt })
+    .select({ name: schema.users.name, email: schema.users.email, birthDate: schema.users.birthDate, recapsEnabled: schema.users.recapsEnabled, seenAnnouncements: schema.users.seenAnnouncements, classicOverviewAt: schema.users.classicOverviewAt })
     .from(schema.users)
     .where(eq(schema.users.id, userId))
     .limit(1);
@@ -34,8 +34,8 @@ async function GET_handler(req: Request) {
 
   // goalView as a boolean rather than the timestamp: the clients only ever
   // ask whether it is on (lib/goalView.ts owns the column).
-  const { goalViewAt, ...rest } = user;
-  return NextResponse.json({ ...rest, goalView: goalViewAt != null });
+  const { classicOverviewAt, ...rest } = user;
+  return NextResponse.json({ ...rest, goalView: classicOverviewAt == null });
 }
 
 // Updates name/birthDate, and starts an email change. Email is the login

@@ -60,7 +60,7 @@ export default function BudgetsScreen() {
   const overview = useOverview();
   // The goal view is one account setting, shared with web (users.goal_view_at).
   const { data: profile } = useAccountProfile();
-  const goalView = profile?.goalView ?? false;
+  const goalView = profile?.goalView ?? true;
   const rf = useRF();
   const router = useRouter();
   const { colorScheme } = useColorScheme();

@@ -67,8 +67,8 @@ export default function OverviewScreen() {
   // ?safe=1 from an alert email (via the web's /open and +native-intent) opens the breakdown.
   const params = useLocalSearchParams<{ safe?: string }>();
   const profile = useAccountProfile();
-  // One account setting, shared with web (users.goal_view_at).
-  const goalView = profile.data?.goalView ?? false;
+  // One account setting, shared with web (users.classic_overview_at).
+  const goalView = profile.data?.goalView ?? true;
   // The forecast intro waits for the goals step to be settled, so only one
   // dialog ever appears per visit.
   const goalsStepDone = goal.data != null ? goal.data.goal != null || goal.data.introSeen !== false : false;
@@ -189,8 +189,8 @@ export default function OverviewScreen() {
             ]}
             actions={
               <>
-                <NativeIconButton symbol={hidden ? "eye.slash" : "eye"} icon={hidden ? EyeOff : Eye} label={hidden ? "Show amounts" : "Hide amounts"} onPress={togglePrivacy} />
-                <NativeIconButton symbol="ellipsis" icon={Ellipsis} label="More" onPress={() => router.push("/more")} />
+                <NativeIconButton icon={hidden ? EyeOff : Eye} label={hidden ? "Show amounts" : "Hide amounts"} onPress={togglePrivacy} />
+                <NativeIconButton icon={Ellipsis} iconSize={22} label="More" onPress={() => router.push("/more")} />
               </>
             }
           />

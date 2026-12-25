@@ -8,7 +8,7 @@ export interface AccountProfile {
   recapsEnabled: boolean;
   /** One-time modals already dismissed (web lib/announcements.ts); missing on older servers. */
   seenAnnouncements?: string[];
-  /** On the goal view (users.goal_view_at). Missing on older servers, which means off. */
+  /** On the goal view, the default (off once users.classic_overview_at is set). */
   goalView?: boolean;
 }
 
@@ -63,7 +63,7 @@ export function useWipeAccount() {
 
 /**
  * The goal view, shared with web: one account setting, one column
- * (users.goal_view_at). Turning it on here turns it on there too, which is
+ * (users.classic_overview_at). Changing it here changes it there too, which is
  * the point -- it is how you read your money, not a per-device preference.
  */
 export function useUpdateGoalView() {

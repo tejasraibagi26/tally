@@ -10,10 +10,10 @@ export default async function DisplaySettingsPage() {
   return (
     <SettingsGroup id="display" title="Display" description="How Overview and Budgets read. Everything else in Tally looks the same either way.">
       <SettingsRow
-        title="The goal view"
-        description="Net worth leads with your year-end goal, your pace splits into what you saved and what markets did, and every budget says what going over costs the goal."
+        title="Classic overview"
+        description="The earlier Overview and Budgets, without your year-end goal at the center: no goal in the net worth card, no split of your pace, and no goal cost on budgets."
       >
-        <GoalViewToggle enabled={goalView} />
+        <GoalViewToggle goalView={goalView} />
       </SettingsRow>
     </SettingsGroup>
   );

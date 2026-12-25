@@ -213,7 +213,7 @@ export default async function OverviewPage() {
         }
       />
 
-      {/* The goal view (lib/goalView.ts, opt-in): net worth leads with the
+      {/* The goal view (lib/goalView.ts, the default): net worth leads with the
           goal attached, then why it is moving, then the record, then what
           this month is costing. Everything below Row 2 is shared. */}
       {goalView && (

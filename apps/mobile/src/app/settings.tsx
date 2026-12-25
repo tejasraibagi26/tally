@@ -216,7 +216,7 @@ export default function SettingsScreen() {
   const [recapsEnabled, setRecapsEnabled] = useState(true);
   // Read straight off the profile: the mutation invalidates ["account"], so
   // the switch follows the server rather than keeping its own copy.
-  const goalView = profile?.goalView ?? false;
+  const goalView = profile?.goalView ?? true;
   const [biometricBusy, setBiometricBusy] = useState(false);
   const [sheet, setSheet] = useState<"profile" | "password" | "export" | null>(null);
   const [wipeOpen, setWipeOpen] = useState(false);
@@ -323,13 +323,13 @@ export default function SettingsScreen() {
           <Row first icon={(c) => <SunMoon size={15} color={c} strokeWidth={1.9} />} label="Appearance" right={<AppearanceSegments />} />
           <Row
             icon={(c) => <Target size={15} color={c} strokeWidth={1.9} />}
-            label="The goal view"
+            label="Classic overview"
             right={
               <ThemedSwitch
-                value={goalView}
-                onValueChange={(v) => updateGoalView.mutate(v)}
+                value={!goalView}
+                onValueChange={(v) => updateGoalView.mutate(!v)}
                 disabled={updateGoalView.isPending}
-                label="Show Overview and Budgets built around your goal"
+                label="Use the classic Overview and Budgets, without your goal at the center"
               />
             }
           />

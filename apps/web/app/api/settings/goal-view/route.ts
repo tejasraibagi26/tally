@@ -7,7 +7,7 @@ import { setGoalView } from "@/lib/goalView";
 const bodySchema = z.object({ enabled: z.boolean() });
 
 // A display preference, like the recaps toggle: one click, no password. The
-// caller reloads afterwards, because the opt-in is read server-side on
+// caller reloads afterwards, because the choice is read server-side on
 // /overview, /budgets and in the root layout's data-skin attribute.
 async function PATCH_handler(req: Request) {
   let userId: string;

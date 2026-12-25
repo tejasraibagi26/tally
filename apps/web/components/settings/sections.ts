@@ -8,7 +8,7 @@ export const SETTINGS_SECTIONS = [
   { href: "/settings", label: "Account", hint: "Profile and password" },
   { href: "/settings/notifications", label: "Notifications", hint: "Email alerts and recap" },
   { href: "/settings/income", label: "Income & safe to spend", hint: "Paycheque, accounts, cushion" },
-  { href: "/settings/display", label: "Display", hint: "The goal view" },
+  { href: "/settings/display", label: "Display", hint: "Classic overview" },
   { href: "/settings/data", label: "Data & developer", hint: "Export, API tokens" },
   { href: "/settings/danger", label: "Danger zone", hint: "Delete or wipe data" },
 ] as const;

@@ -45,16 +45,9 @@ export interface GoalSummary {
   /** Next year's goal, once set: it takes over on Jan 1 without replacing this one. */
   next: GoalRow | null;
   /** The year "Set your ... goal" is for, and a target to start from. */
-  nextYear: number | null;
+  nextYear: number;
   suggestedNextCents: number | null;
 }
-
-/**
- * Whether two goals (this year's and next year's) can be kept at once. Off
- * until migration 0046 has run on production: before it, one unique index
- * allows a single goal per user. While off, clients aren't offered one.
- */
-export const NEXT_GOAL_READY = false;
 
 const goalColumns = {
   id: schema.goals.id,
@@ -133,8 +126,8 @@ export async function goalSummary(userId: string): Promise<GoalSummary | null> {
     cuts,
     reachedOn: firstReached(points, goal.targetCents, goal.startDate) ?? (projection.status === "reached" ? today : null),
     next,
-    nextYear: NEXT_GOAL_READY ? nextGoalYear(goal.deadline, today) : null,
-    suggestedNextCents: NEXT_GOAL_READY ? suggestTarget({ current, pace, months: 12 }) : null,
+    nextYear: nextGoalYear(goal.deadline, today),
+    suggestedNextCents: suggestTarget({ current, pace, months: 12 }),
   };
 }
 

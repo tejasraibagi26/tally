@@ -16,6 +16,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.33.0",
+    date: "2026-12-25",
+    changes: [
+      { kind: "improved", text: "Overview and Budgets now open in the goal view for everyone. Prefer the earlier pages? Turn on Classic overview in Settings." },
+      { kind: "new", text: "Set next year's goal before this year ends. It takes over on January 1." },
+      { kind: "improved", text: "The hide amounts and ⋯ buttons have their original icons back, still on the system's glass." },
+    ],
+  },
+  {
     version: "2.32.0",
     date: "2026-12-25",
     changes: [

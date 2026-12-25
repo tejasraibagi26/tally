@@ -656,8 +656,11 @@ import Constants from "expo-constants";
  * reached goal card, app/account/[id].tsx, app/rules.tsx, a month stepper
  * and named filter chips on Transactions, undo in review, native header
  * buttons (components/ui/NativeIconButton.tsx).
+ *
+ * v2.33.0: the goal view is the default (Settings has "Classic overview"),
+ * and next year's goal can be set early. Needs migration 0046 on the server.
  */
-export const APP_VERSION = "2.32.0";
+export const APP_VERSION = "2.33.0";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build
