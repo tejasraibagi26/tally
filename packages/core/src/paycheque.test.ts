@@ -60,19 +60,19 @@ describe("detectPaycheques", () => {
 
   it("keeps pay whose posting day wobbles", () => {
     const [p] = detectPaycheques(run(["2026-10-16", "2026-10-29", "2026-11-13", "2026-11-26", "2026-12-11"]), "2026-12-20");
-    expect(p).toMatchObject({ cadence: "biweekly", nextDate: "2026-12-25", confident: true });
+    expect(p).toMatchObject({ cadence: "biweekly", nextDate: "2026-12-24", confident: true });
   });
 
   it("follows a raise bigger than the usual swing", () => {
     const [p] = detectPaycheques(run(fridays, (i) => (i > 7 ? 290000 : 240000)), "2026-12-20");
-    expect(p).toMatchObject({ cadence: "biweekly", nextDate: "2026-12-25", confident: true, amount: 290000 });
+    expect(p).toMatchObject({ cadence: "biweekly", nextDate: "2026-12-24", confident: true, amount: 290000 });
   });
 
   it("follows pay that moved to another account", () => {
     const rows = run(fridays).map((d, i) => (i > 8 ? { ...d, accountId: "new" } : d));
     const found = detectPaycheques(rows, "2026-12-20");
     expect(found).toHaveLength(1);
-    expect(found[0]).toMatchObject({ accountId: "new", nextDate: "2026-12-25", confident: true });
+    expect(found[0]).toMatchObject({ accountId: "new", nextDate: "2026-12-24", confident: true });
   });
 
   it("still tells twice-a-month from every other week", () => {
@@ -100,8 +100,8 @@ describe("detectPaycheques", () => {
   });
   it("reads paydays late in the month that aren't the last day", () => {
     const rows = ["2026-10-13", "2026-10-28", "2026-11-13", "2026-11-27", "2026-12-11"].map((d) => adp(d));
-    expect(steady(rows, "2026-12-20")).toMatchObject({ cadence: "semimonthly", nextDate: "2026-12-28" });
-    expect(steady(["2026-09-25", "2026-10-27", "2026-11-27"].map((d) => adp(d)), "2026-12-20")).toMatchObject({ cadence: "monthly", nextDate: "2026-12-25" });
+    expect(steady(rows, "2026-12-20")).toMatchObject({ cadence: "semimonthly", nextDate: "2026-12-24" });
+    expect(steady(["2026-09-25", "2026-10-27", "2026-11-27"].map((d) => adp(d)), "2026-12-20")).toMatchObject({ cadence: "monthly", nextDate: "2026-12-24" });
   });
   it("looks past one off-cycle deposit, and counts deposits a day apart once", () => {
     expect(steady(["2026-10-15", "2026-10-29", "2026-11-12", "2026-11-26", "2026-12-02", "2026-12-10"].map((d) => adp(d)))).toMatchObject({ cadence: "biweekly", nextDate: "2026-12-24" });
@@ -111,9 +111,26 @@ describe("detectPaycheques", () => {
     const old = ["2026-10-02", "2026-10-16", "2026-10-30"].map((d) => adp(d));
     const later = ["2026-11-13", "2026-11-27", "2026-12-11"];
     for (const more of [{ merchantName: "ADP" }, { evidence: "transfer" as const }, { evidence: "other" as const, merchantName: "Acme Payroll" }]) {
-      expect(steady([...old, ...later.map((d) => adp(d, more))], "2026-12-20")).toMatchObject({ label: "ADP Paycheck", nextDate: "2026-12-25" });
+      expect(steady([...old, ...later.map((d) => adp(d, more))], "2026-12-20")).toMatchObject({ label: "ADP Paycheck", nextDate: "2026-12-24" });
     }
     // A transfer of about that size from someone else isn't pay.
     expect(steady([...old, ...later.map((d) => adp(d, { merchantName: "Savings", evidence: "transfer" }))], "2026-12-20")).toBeNull();
+  });
+
+  it("pays before a holiday, never on or after it", () => {
+    const every2 = ["2026-10-23", "2026-11-06", "2026-11-20", "2026-12-04", "2026-12-18"].map((d) => adp(d));
+    expect(steady(every2, "2026-12-20")).toMatchObject({ cadence: "biweekly", nextDate: "2026-12-31", countFrom: "2027-01-01" });
+    // The next one goes back to the usual Friday.
+    expect(steady([...every2, adp("2026-12-31")], "2027-01-02")).toMatchObject({ nextDate: "2027-01-15" });
+    // The 28th is Boxing Day observed, after a weekend, after Christmas.
+    expect(steady(["2026-10-13", "2026-10-28", "2026-11-13", "2026-11-27", "2026-12-11"].map((d) => adp(d)), "2026-12-20")!.nextDate).toBe("2026-12-24");
+  });
+  it("goes by what's filed as a paycheque, whatever the payers are called", () => {
+    const names = ["ADP Paycheck", "Acme Corp", "Deposit", "ADP Paycheck", "Payroll"];
+    const pay = ["2026-10-15", "2026-10-30", "2026-11-13", "2026-11-30", "2026-12-15"].map((d, i) => adp(d, { merchantName: names[i]!, isPay: true }));
+    const rent = ["2026-10-01", "2026-11-02", "2026-12-01"].map((d) => ({ ...dep(d, 300000, "TENANT RENT"), merchantName: "Tenant" }));
+    const found = detectPaycheques([...pay, ...rent, ...interest], "2026-12-20");
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject({ cadence: "semimonthly", nextDate: "2026-12-31", confident: true });
   });
 });

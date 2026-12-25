@@ -10,6 +10,7 @@
  * from its day-of-month anchors with resolvePayDate, not by adding the
  * median gap, which would drift.
  */
+import { businessDayOnOrBefore } from "./bankHolidays";
 import { resolvePayDate, type DayAnchor } from "./incomeScheduleMath";
 import { normalizeMerchantKey, sameMerchant } from "./recurringDetection";
 import { ruleTargetFor } from "./rulesEngine";
@@ -28,6 +29,8 @@ export interface IncomeDeposit {
    * by itself; it can only fill a gap in one already found (fillGaps).
    */
   evidence?: "other" | "transfer";
+  /** The user (or the bank) filed it as a paycheque. When any are, only those are looked at for pay. */
+  isPay?: boolean;
 }
 
 export interface Paycheque {
@@ -44,6 +47,10 @@ export interface Paycheque {
   depositIds: string[];
   /** The days those landed, oldest first. */
   dates: string[];
+  /** Twice-a-month and monthly pay: the days of the month it's due. */
+  anchors: DayAnchor[];
+  /** Weekly and biweekly pay: the next payday before any move for a holiday, to count on from. */
+  countFrom: string | null;
 }
 
 const AMOUNT_TOLERANCE = 0.15;
@@ -103,7 +110,10 @@ interface Shape {
 /** Days from `date` to the nearest payday `period` days apart from `start`. */
 function gridGap(date: string, start: number, period: number): number {
   const m = (((toDay(date) - start) % period) + period) % period;
-  return Math.min(m, period - m);
+  const after = toDay(date) + (period - m);
+  // Paid ahead of a holiday, it's on time for the payday that follows.
+  const moved = Math.abs(gapDays(businessDayOnOrBefore(fromDay(after)), date));
+  return Math.min(m, period - m, moved);
 }
 
 /** The payday rhythm that fits best, so one early (holiday) payday doesn't set it. Ties go to the latest date. */
@@ -151,15 +161,16 @@ function periodOf(cadence: PaychequeCadence): number | null {
   return cadence === "weekly" ? 7 : cadence === "biweekly" ? 14 : null;
 }
 
-/** The first payday after `last` the cadence puts next, clear of last's own (possibly shifted) payday. */
-function nextAfter(last: string, { cadence, anchors, start }: Shape): string {
+/** The first payday after `last` the cadence puts next, clear of last's own (possibly moved) payday. A weekend or holiday moves it earlier, never later. */
+function nextAfter(last: string, { cadence, anchors, start }: Shape): { date: string; countFrom: string | null } {
   const period = periodOf(cadence);
+  const clear = (d: string) => gapDays(last, d) > PAYDAY_TOLERANCE_DAYS;
   if (period) {
-    let next = toDay(last) + 1;
-    while (next - toDay(last) <= PAYDAY_TOLERANCE_DAYS || gridGap(fromDay(next), start, period) !== 0) next++;
-    return fromDay(next);
+    let due = toDay(last) - ((((toDay(last) - start) % period) + period) % period);
+    while (!clear(businessDayOnOrBefore(fromDay(due)))) due += period;
+    return { date: businessDayOnOrBefore(fromDay(due)), countFrom: fromDay(due) };
   }
-  return anchorDates(anchors, last).find((d) => gapDays(last, d) > PAYDAY_TOLERANCE_DAYS)!;
+  return { date: anchorDates(anchors, last).find(clear)!, countFrom: null };
 }
 
 /** The deposits that landed where the cadence puts a payday. */
@@ -191,7 +202,7 @@ function readRun(label: string, rows: IncomeDeposit[], tolerance: number, today:
   if (!shape) return null;
 
   const onTime = onSchedule(dates, shape);
-  const nextDate = nextAfter(onTime.at(-1) ?? dates.at(-1)!, shape);
+  const { date: nextDate, countFrom } = nextAfter(onTime.at(-1) ?? dates.at(-1)!, shape);
   const overdue = gapDays(nextDate, today) > PAYDAY_TOLERANCE_DAYS;
   return {
     accountId: recent.at(-1)!.accountId,
@@ -203,6 +214,8 @@ function readRun(label: string, rows: IncomeDeposit[], tolerance: number, today:
     confident: isSteady(dates, onTime, shape) && !overdue,
     depositIds: recent.map((r) => r.id),
     dates,
+    anchors: shape.anchors,
+    countFrom,
   };
 }
 
@@ -236,7 +249,10 @@ const perMonth = (p: Paycheque) => p.amount * (p.cadence === "weekly" ? 52 / 12 
 
 /** Every payer with a cadence, most money a month first. */
 export function detectPaycheques(deposits: IncomeDeposit[], today: string): Paycheque[] {
-  const all = deposits.filter((d) => d.amount > 0 && d.date <= today && !NOT_PAY.test(`${d.merchantName ?? ""} ${d.name}`));
+  const usable = deposits.filter((d) => d.amount > 0 && d.date <= today && !NOT_PAY.test(`${d.merchantName ?? ""} ${d.name}`));
+  const filed = usable.filter((d) => d.isPay);
+  // Filed as pay beats every guess: the rest can only fill gaps.
+  const all = filed.length ? usable.map((d) => ({ ...d, evidence: d.isPay ? undefined : (d.evidence ?? "other") })) : usable;
   const payers = new Map<string, { label: string; accounts: Map<string, IncomeDeposit[]> }>();
   for (const d of all) {
     if (d.evidence) continue;
@@ -256,6 +272,11 @@ export function detectPaycheques(deposits: IncomeDeposit[], today: string): Payc
     // Pay that moved to another account (or a reconnected bank) is only steady across both.
     const best = (accounts.size > 1 ? readPayer(label, [...accounts.values()].flat(), today) : null) ?? each[0];
     if (best) found.push(best.confident ? best : fillGaps(best, all, today));
+  }
+  // One employer can arrive under unrelated names: everything filed as pay, read as one.
+  if (filed.length && !found.some((p) => p.confident)) {
+    const together = readPayer(labelOf([...filed].sort((a, b) => a.date.localeCompare(b.date)).at(-1)!), filed, today);
+    if (together?.confident) return [together];
   }
   return found.sort((a, b) => perMonth(b) - perMonth(a));
 }

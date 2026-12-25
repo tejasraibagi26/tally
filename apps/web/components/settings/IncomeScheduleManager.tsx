@@ -165,7 +165,7 @@ export function IncomeScheduleManager({
                 <span className="text-[15px] text-text truncate">{s.label}</span>
                 <span className="text-[13.5px] text-text-3 truncate">
                   {s.accountName ? `${s.accountName} ····${s.accountMask ?? "----"}` : "—"} · {s.dayAnchors.map(anchorLabel).join(" & ")}
-                  {s.dayAnchors.length > 1 ? " (Friday if it lands on a weekend)" : ""}
+                  {s.dayAnchors.length > 1 ? " (earlier if it lands on a weekend or holiday)" : ""}
                   {s.categoryName ? ` · ${s.categoryName}` : ""}
                 </span>
               </div>
@@ -230,7 +230,7 @@ export function IncomeScheduleManager({
             options={[{ value: "", label: "Uncategorized" }, ...categories.map((c) => ({ value: c.id, label: c.name }))]}
           />
         </FormField>
-        <FormField label="Paid on" hint="Moved to the preceding Friday if it lands on a weekend.">
+        <FormField label="Paid on" hint="Moved to the business day before if it lands on a weekend or bank holiday.">
           <SearchableSelect value={anchor1} onChange={setAnchor1} className="w-full" options={dayOptions()} />
           {anchor2 !== NONE ? (
             <div className="flex items-center gap-2">

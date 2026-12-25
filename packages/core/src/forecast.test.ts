@@ -217,7 +217,7 @@ describe("income", () => {
       streams: [], cards: [], incomes: [],
       paycheque: { label: "ACME PAYROLL", amount: 245000, cadence: "biweekly", nextDate: "2026-11-06", lastDate: "2026-10-23" },
     }));
-    expect(f.events.map((e) => e.date)).toEqual(["2026-11-06", "2026-11-20", "2026-12-04", "2026-12-18"]);
+    expect(f.events.map((e) => e.date)).toEqual(["2026-11-06", "2026-11-20", "2026-12-04", "2026-12-18", "2026-12-31"]);
   });
 
   it("reads a semi-monthly paycheque's anchors off its own two dates", () => {

@@ -19,6 +19,7 @@
  * currency, and pass "today" (YYYY-MM-DD, the user's zone).
  */
 import { PAID_EARLY_DAYS } from "./recurringDetection";
+import { businessDayOnOrBefore } from "./bankHolidays";
 import { payDatesForMonth, resolvePayDate, type DayAnchor } from "./incomeScheduleMath";
 import { UPCOMING_GRACE_DAYS, countsAsBill, daysBefore } from "./overviewView";
 import { countsAsCash, nextDueFromDay, type CashAccountInput } from "./safeToSpend";
@@ -119,6 +120,9 @@ export interface ForecastPaychequeInput {
    * days of the month *are* the schedule, and nothing has to be assumed.
    */
   lastDate: string;
+  /** The detector's own schedule (Paycheque.anchors, .countFrom), when known: exact where the two dates above were moved for a holiday. */
+  anchors?: DayAnchor[];
+  countFrom?: string | null;
 }
 
 export interface DailySpendProfile {
@@ -369,21 +373,17 @@ export function incomeEvents(input: ForecastInput, from: string, to: string): Fo
 
   const p = input.paycheque;
   if (!p) return out;
-  if (p.cadence === "semimonthly") {
-    byAnchors(semiMonthlyAnchors(p.lastDate, p.nextDate), p.label, p.amount, "paycheque");
+  if (p.cadence === "semimonthly" || (p.cadence === "monthly" && p.anchors?.length)) {
+    byAnchors(p.anchors?.length ? p.anchors : semiMonthlyAnchors(p.lastDate, p.nextDate), p.label, p.amount, "paycheque");
     return out;
   }
   const step = CADENCE_STEP[p.cadence];
-  let d = p.nextDate;
-  // Every step must advance; bailing on a non-advancing one turns what would
-  // be an unbounded loop into a short series rather than silent nonsense.
-  while (d < from) {
-    const next = step(d);
-    if (next <= d) return out;
-    d = next;
-  }
-  while (d <= to) {
-    out.push({ date: d, amount: p.amount, kind: "income", label: p.label, sourceId: "paycheque", modelled: false, affectsCash: true });
+  let d = p.countFrom ?? p.nextDate;
+  // Counted from the real payday; each date is then moved off a holiday or
+  // weekend. Every step must advance, or a bad one would loop forever.
+  for (let guard = 0; guard < 400 && businessDayOnOrBefore(d) <= to; guard++) {
+    const date = businessDayOnOrBefore(d);
+    if (date >= from) out.push({ date, amount: p.amount, kind: "income", label: p.label, sourceId: "paycheque", modelled: false, affectsCash: true });
     const next = step(d);
     if (next <= d) break;
     d = next;

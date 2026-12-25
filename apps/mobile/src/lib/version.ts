@@ -663,7 +663,7 @@ import Constants from "expo-constants";
  * v2.34.0: "Not now" on a reached goal (POST /api/goals/skip, web 2.37.0);
  * Budgets sorted by amount (core byBudgetSize).
  */
-export const APP_VERSION = "2.34.1";
+export const APP_VERSION = "2.34.2";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

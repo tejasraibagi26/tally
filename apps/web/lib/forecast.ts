@@ -281,7 +281,7 @@ export async function forecastFor(userId: string, days?: number): Promise<Foreca
     loans,
     incomes,
     paycheque: paycheque?.confident
-      ? { label: paycheque.label, amount: paycheque.amount, cadence: paycheque.cadence, nextDate: paycheque.nextDate, lastDate: paycheque.lastDate }
+      ? { label: paycheque.label, amount: paycheque.amount, cadence: paycheque.cadence, nextDate: paycheque.nextDate, lastDate: paycheque.lastDate, anchors: paycheque.anchors, countFrom: paycheque.countFrom }
       : null,
     spend,
     cushion: user?.cushion ?? 0,

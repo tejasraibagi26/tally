@@ -1,5 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { businessDayOnOrBefore } from "@tally/core/bankHolidays";
 import { duePayDates, type DayAnchor } from "@tally/core/incomeScheduleMath";
 import { DEFAULT_CURRENCY } from "@tally/core/fx";
 import { todayFor } from "@/lib/userTimezone";
@@ -32,7 +33,9 @@ export async function generateDuePaychecks(schedule: ScheduleRow, throughDate: s
     .select({ postedDate: schema.transactions.postedDate })
     .from(schema.transactions)
     .where(and(eq(schema.transactions.incomeScheduleId, schedule.id), eq(schema.transactions.userId, schedule.userId)));
-  const existingDates = new Set(existing.map((r) => r.postedDate));
+  // Also the day it would be paid now: one posted on a holiday itself (before
+  // paydays moved off them) isn't posted again for the day before.
+  const existingDates = new Set(existing.flatMap((r) => [r.postedDate, businessDayOnOrBefore(r.postedDate)]));
 
   const missing = candidates.filter((d) => !existingDates.has(d));
   if (missing.length === 0) return 0;

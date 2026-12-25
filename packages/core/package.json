@@ -7,6 +7,7 @@
     "./fireMath": "./src/fireMath.ts",
     "./budgetMath": "./src/budgetMath.ts",
     "./portfolioMath": "./src/portfolioMath.ts",
+    "./bankHolidays": "./src/bankHolidays.ts",
     "./incomeScheduleMath": "./src/incomeScheduleMath.ts",
     "./transferDetection": "./src/transferDetection.ts",
     "./rulesEngine": "./src/rulesEngine.ts",

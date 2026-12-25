@@ -4,6 +4,7 @@ import { liveAccount } from "@/lib/liveAccounts";
 import { creditCardsForUser, viewForCard } from "@/lib/liabilities";
 import { loanInputsFor } from "@/lib/loans";
 import { loanPaymentsBesideBills } from "@tally/core/loans";
+import { userCategories } from "@/lib/userCategories";
 import { getUserTimezone } from "@/lib/userTimezone";
 import { todayInZone } from "@tally/core/zonedDate";
 import { toNetWorthCurrency } from "@tally/core/fx";
@@ -24,10 +25,13 @@ export interface SafeToSpendResult extends SafeToSpend {
   paycheque: Paycheque | null;
 }
 
+/** Category names that mean pay, whatever the user calls it. */
+const PAY_CATEGORY = /\b(pay ?(che(ck|que)|cheque)s?|payroll|salary|wages?|pay)\b/i;
 const NOT_PAY_PFC = new Set(["INCOME_INTEREST_EARNED", "INCOME_DIVIDENDS", "INCOME_TAX_REFUND"]);
 
 /** Synced deposits the paycheque detector reads: income (by category, or Plaid's INCOME), and the rest marked as weaker evidence. */
 async function incomeDeposits(userId: string, today: string) {
+  const uc = userCategories(userId); // the user's own names for categories
   const rows = await db
     .select({
       id: schema.transactions.id,
@@ -40,10 +44,11 @@ async function incomeDeposits(userId: string, today: string) {
       pfcPrimary: schema.transactions.pfcPrimary,
       pfcDetailed: schema.transactions.pfcDetailed,
       isTransfer: schema.transactions.isTransfer,
-      categoryKind: schema.categories.kind,
+      categoryKind: uc.kind,
+      categoryName: uc.name,
     })
     .from(schema.transactions)
-    .leftJoin(schema.categories, eq(schema.transactions.categoryId, schema.categories.id))
+    .leftJoin(uc, eq(schema.transactions.categoryId, uc.id))
     .where(
       and(
         eq(schema.transactions.userId, userId),
@@ -55,9 +60,10 @@ async function incomeDeposits(userId: string, today: string) {
       ),
     );
   return rows
-    .filter((r) => !NOT_PAY_PFC.has(r.pfcDetailed ?? ""))
+    .filter((r) => !NOT_PAY_PFC.has(r.pfcDetailed ?? "") || PAY_CATEGORY.test(r.categoryName ?? ""))
     .map((r) => ({
       evidence: r.isTransfer ? ("transfer" as const) : r.categoryKind === "income" || r.pfcPrimary === "INCOME" ? undefined : ("other" as const),
+      isPay: (r.categoryKind === "income" && PAY_CATEGORY.test(r.categoryName ?? "")) || (r.categoryKind == null && r.pfcDetailed === "INCOME_WAGES"),
       id: r.id,
       accountId: r.accountId,
       merchantName: r.merchantName,

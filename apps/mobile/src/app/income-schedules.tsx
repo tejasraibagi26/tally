@@ -233,7 +233,7 @@ export default function IncomeSchedulesScreen() {
         <SheetField label="Category">
           <SheetPickerRow value={selectedCategory?.name} placeholder="Category (optional)" onPress={() => setPickingCategory(true)} />
         </SheetField>
-        <SheetField label="Paid on" hint="Moved to the preceding Friday if it lands on a weekend.">
+        <SheetField label="Paid on" hint="Moved to the business day before if it lands on a weekend or bank holiday.">
           <SheetPickerRow value={DAY_ITEMS.find((d) => d.id === anchor1)?.label} placeholder="Choose a day" onPress={() => setPickingAnchor(1)} />
           {anchor2 !== NONE ? (
             <View className="flex-row items-center gap-2">

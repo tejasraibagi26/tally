@@ -15,6 +15,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.37.7",
+    date: "2026-12-25",
+    changes: [
+      { kind: "improved", text: "Your next paycheque comes from the deposits filed under your paycheque category, whatever name they arrive with." },
+      { kind: "improved", text: "A payday on a weekend or Canadian bank holiday moves to the business day before, never after." },
+    ],
+  },
+  {
     version: "2.37.6",
     date: "2026-12-25",
     changes: [
