@@ -51,7 +51,7 @@ export function GoalReached({ summary, tones, showNow = true }: { summary: GoalS
   const mark = reachedMark(goal.startCents, p.target, p.current) * 100;
   const open = goal.deadline >= today;
   const past = p.current - p.target;
-  const figure = hidden ? "Your goal" : money(p.target);
+  const figure = hidden ? "Goal reached" : money(p.target);
   const line = hidden ? null : past > 0 ? `${money(past)} past your goal` : "Right on your goal";
   const reached = summary.reachedOn ? `Reached ${deadlineLabel(summary.reachedOn)}` : null;
 
@@ -63,11 +63,11 @@ export function GoalReached({ summary, tones, showNow = true }: { summary: GoalS
 
   return (
     <View className="gap-4">
-      <View className="flex-row items-center gap-3.5" accessible accessibilityLabel={[`You passed ${figure}`, line].filter(Boolean).join(". ")}>
+      <View className="flex-row items-center gap-3.5" accessible accessibilityLabel={[hidden ? figure : `You passed ${figure}`, line].filter(Boolean).join(". ")}>
         <DrawnTally seenKey={`${goal.id}.${p.target}`} color={c.text} accent={c.accent} />
         {/* The amount has a line to itself, so it never wraps on a narrow phone. */}
         <View className="flex-1">
-          <Text className="font-ui-medium" style={{ fontSize: rf(14), lineHeight: rf(19), color: c.dim }}>You passed</Text>
+          {!hidden && <Text className="font-ui-medium" style={{ fontSize: rf(14), lineHeight: rf(19), color: c.dim }}>You passed</Text>}
           <Text className="font-display" style={{ fontSize: rf(28), lineHeight: rf(33), color: c.text }} numberOfLines={1} adjustsFontSizeToFit>{figure}</Text>
           {line && <Text className="font-ui" style={{ fontSize: rf(14), lineHeight: rf(20), color: c.dim, fontVariant: ["tabular-nums"] }}>{line}</Text>}
         </View>

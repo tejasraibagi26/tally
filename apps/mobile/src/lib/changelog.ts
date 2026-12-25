@@ -16,6 +16,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.34.1",
+    date: "2026-12-25",
+    changes: [
+      { kind: "improved", text: "With amounts hidden, a goal you passed says \"Goal reached\"." },
+    ],
+  },
+  {
     version: "2.34.0",
     date: "2026-12-25",
     changes: [

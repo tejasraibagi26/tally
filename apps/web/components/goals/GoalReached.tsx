@@ -36,10 +36,12 @@ export function GoalReached({ summary, today, hero = false }: { summary: GoalSum
       <div className="flex items-center gap-4">
         <DrawnTally seenKey={`${goal.id}:${p.target}`} />
         <div className="flex flex-col gap-1 min-w-0">
-          <span className="flex flex-col sm:block font-display text-[28px] leading-tight text-text tabular">
+          {/* With amounts hidden, words instead of a sentence full of dots. */}
+          <span className="when-amounts-hidden font-display text-[28px] leading-tight text-text">Goal reached</span>
+          <span className="when-amounts-shown flex flex-col sm:block font-display text-[28px] leading-tight text-text tabular">
             <span className="max-sm:font-ui max-sm:text-[14px] max-sm:text-text-2">You passed</span> <M cents={p.target} />
           </span>
-          <span className="text-[14px] text-text-2 tabular">
+          <span className="when-amounts-shown text-[14px] text-text-2 tabular">
             {p.current > p.target ? <><M cents={p.current - p.target} /> past your goal</> : <>Right on your goal</>}
           </span>
         </div>

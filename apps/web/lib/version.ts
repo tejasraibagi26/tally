@@ -773,7 +773,7 @@
  * 2.33.2: opening /demo rebuilds a demo that predates goal view, once
  * (lib/demo/refreshOutdatedDemo.ts), instead of waiting for the nightly job.
  */
-export const APP_VERSION = "2.37.3";
+export const APP_VERSION = "2.37.4";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

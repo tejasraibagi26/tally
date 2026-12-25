@@ -521,6 +521,12 @@ body {
    dots overflow past the right edge while wider ones stopped short --
    a ragged column. right: -1px cancels letter-spacing's trailing gap so
    the last dot sits flush with unmasked right-aligned text below it. */
+/* Copy that reads differently with amounts hidden: one of each, side by side. */
+html[data-hide-amounts="true"] .when-amounts-shown,
+html:not([data-hide-amounts="true"]) .when-amounts-hidden {
+  display: none;
+}
+
 [data-hide-amounts="true"] .text-right > .money::after,
 [data-hide-amounts="true"] .money.text-right::after {
   left: auto;
