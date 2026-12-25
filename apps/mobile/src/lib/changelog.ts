@@ -20,6 +20,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-12-25",
     changes: [
       { kind: "improved", text: "With amounts hidden, a goal you passed says \"Goal reached\"." },
+      { kind: "fixed", text: "Hiding amounts also hides how much your net worth moved this month." },
     ],
   },
   {

@@ -91,7 +91,7 @@ export function GoalStand({
         <div className="flex-1 min-w-0 flex flex-col">
           <span className="text-xs font-semibold uppercase tracking-[0.07em] text-text-2">Net worth ({NET_WORTH_CURRENCY})</span>
           <AnimatedNumber cents={netWorth} className="mt-1.5 font-display text-[40px] lg:text-[56px] leading-none text-text tabular money" />
-          {deltaLine && <span className="mt-2 text-[13px] text-text-2 tabular">{deltaLine}</span>}
+          {deltaLine && <span className="when-amounts-shown mt-2 text-[13px] text-text-2 tabular">{deltaLine}</span>}
 
           {goal && p?.status === "reached" ? (
             <span className="mt-4 text-[13px] text-text-2 tabular">Goal set {deadlineLabel(goal.startDate)}, at <M cents={goal.startCents} /></span>

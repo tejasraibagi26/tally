@@ -15,6 +15,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.37.5",
+    date: "2026-12-25",
+    changes: [
+      { kind: "fixed", text: "Hiding amounts also hides how much your net worth moved this month." },
+    ],
+  },
+  {
     version: "2.37.4",
     date: "2026-12-25",
     changes: [
