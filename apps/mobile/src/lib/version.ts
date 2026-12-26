@@ -662,8 +662,11 @@ import Constants from "expo-constants";
  *
  * v2.34.0: "Not now" on a reached goal (POST /api/goals/skip, web 2.37.0);
  * Budgets sorted by amount (core byBudgetSize).
+ *
+ * 2.34.3: every Investments chart range opens; days before the first snapshot
+ * are drawn as 0 (@tally/core/investments summarizeRange).
  */
-export const APP_VERSION = "2.34.2";
+export const APP_VERSION = "2.34.3";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

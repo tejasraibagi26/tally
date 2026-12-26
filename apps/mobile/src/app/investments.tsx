@@ -225,7 +225,7 @@ export default function InvestmentsScreen() {
                 </Text>
               ) : (
                 <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5) }}>
-                  <MoneyText cents={summary.growth} signed style={{ color: summary.growth < 0 ? colors.negative : colors.positive }} /> growth · <MoneyText cents={summary.added} signed /> added · {RANGE_PHRASE[activeRange]}
+                  <MoneyText cents={summary.growth} signed style={{ color: summary.growth < 0 ? colors.negative : colors.positive }} /> growth · <MoneyText cents={summary.added} signed /> added · {summary.covered ? RANGE_PHRASE[activeRange] : RANGE_PHRASE.ALL}
                 </Text>
               ))}
             {enough ? (
@@ -233,7 +233,7 @@ export default function InvestmentsScreen() {
                 <Bleed>
                   <PortfolioChart points={summary.points} onScrub={setScrubIndex} onScrubbingChange={setScrubbing} />
                 </Bleed>
-                <Segmented options={RANGES} value={activeRange} onChange={setRange} disabled={(r) => !coveredFor(r)} />
+                <Segmented options={RANGES} value={activeRange} onChange={setRange} />
               </>
             ) : (
               <View className="h-[110px] rounded-[12px] bg-sunken items-center justify-center px-6">

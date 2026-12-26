@@ -159,4 +159,19 @@ describe("buildPortfolioHistory", () => {
     expect(summarizeRange(history, "1M", "2026-10-05")).toMatchObject({ growth: 150, added: 50, covered: true });
     expect(summarizeRange(history, "1Y", "2026-10-05")).toMatchObject({ growth: 300, added: 200, covered: false });
   });
+
+  it("fills the days before tracking with zeros, without counting the opening balance", () => {
+    const history = [
+      { date: "2026-10-03", value: 1000, invested: 1000 },
+      { date: "2026-10-05", value: 1100, invested: 1050 },
+    ];
+    const s = summarizeRange(history, "1M", "2026-10-05");
+    expect(s).toMatchObject({ growth: 50, added: 50, covered: false });
+    expect(s.points).toHaveLength(30); // 28 zero days (Sep 5 to Oct 2) + 2 snapshots
+    expect(s.points[0]).toEqual({ date: "2026-09-05", value: 0, invested: 0 });
+    expect(s.points[27]).toEqual({ date: "2026-10-02", value: 0, invested: 0 });
+    expect(s.points.slice(28)).toEqual(history);
+    expect(summarizeRange(history, "ALL", "2026-10-05").points).toEqual(history);
+    expect(summarizeRange([], "1Y", "2026-10-05").points).toEqual([]);
+  });
 });

@@ -344,6 +344,7 @@ export function rangeStart(range: HistoryRange, today: string): string | null {
 }
 
 export interface RangeSummary {
+  /** For the chart: days before tracking began are filled in as 0. */
   points: HistoryPoint[];
   /** Market growth over the range: value change minus money added. */
   growth: number;
@@ -352,6 +353,21 @@ export interface RangeSummary {
   covered: boolean;
 }
 
+/** One zero point per day from `start` up to the day before `firstDate`. Daily, because the charts space points evenly. */
+function zerosBefore(start: string, firstDate: string): HistoryPoint[] {
+  const zeros: HistoryPoint[] = [];
+  for (const d = new Date(`${start}T00:00:00Z`); ; d.setUTCDate(d.getUTCDate() + 1)) {
+    const date = d.toISOString().slice(0, 10);
+    if (date >= firstDate) return zeros;
+    zeros.push({ date, value: 0, invested: 0 });
+  }
+}
+
+/**
+ * A range reaching back before the first snapshot is drawn from 0, but its
+ * growth and added are measured from that first snapshot: the opening
+ * balance is neither a gain nor a deposit.
+ */
 export function summarizeRange(history: HistoryPoint[], range: HistoryRange, today: string): RangeSummary {
   const start = rangeStart(range, today);
   const points = start ? history.filter((p) => p.date >= start) : history;
@@ -360,5 +376,6 @@ export function summarizeRange(history: HistoryPoint[], range: HistoryRange, tod
   const first = points[0]!;
   const last = points[points.length - 1]!;
   const added = last.invested - first.invested;
-  return { points, growth: last.value - first.value - added, added, covered };
+  const filled = start && !covered ? [...zerosBefore(start, first.date), ...points] : points;
+  return { points: filled, growth: last.value - first.value - added, added, covered };
 }

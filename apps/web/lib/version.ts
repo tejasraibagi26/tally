@@ -772,8 +772,11 @@
  *
  * 2.33.2: opening /demo rebuilds a demo that predates goal view, once
  * (lib/demo/refreshOutdatedDemo.ts), instead of waiting for the nightly job.
+ *
+ * 2.37.8: every Investments chart range opens; days before the first snapshot
+ * are drawn as 0 (@tally/core/investments summarizeRange).
  */
-export const APP_VERSION = "2.37.7";
+export const APP_VERSION = "2.37.8";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

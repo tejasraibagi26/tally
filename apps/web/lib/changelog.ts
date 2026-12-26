@@ -15,6 +15,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.37.8",
+    date: "2026-12-26",
+    changes: [
+      { kind: "improved", text: "Every range on the Investments chart opens now. Time before Tally started tracking shows as 0, and growth still counts from your first recorded day." },
+    ],
+  },
+  {
     version: "2.37.7",
     date: "2026-12-25",
     changes: [

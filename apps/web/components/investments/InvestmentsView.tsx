@@ -145,7 +145,6 @@ function HeroCard({ history, today, holdings, baseCurrency }: { history: History
   const value = holdings.reduce((s, h) => s + h.institutionValue, 0);
   const summary = summarizeRange(history, range, today);
   const enough = history.length >= 2;
-  const trackingSince = history[0]?.date;
 
   return (
     <Card className="lg:col-span-2 p-5 lg:p-6 [--bleed:20px] lg:[--bleed:24px] flex flex-col gap-4">
@@ -156,34 +155,25 @@ function HeroCard({ history, today, holdings, baseCurrency }: { history: History
           {enough && (
             <span className="text-[13.5px] text-text-2">
               <span className={cn("money", summary.growth < 0 ? "text-negative" : "text-positive")}>{formatCents(summary.growth, { signed: true })}</span>{" "}
-              growth · <span className="money">{formatCents(summary.added, { signed: true })}</span> added · {RANGE_PHRASE[range]}
+              growth · <span className="money">{formatCents(summary.added, { signed: true })}</span> added · {summary.covered ? RANGE_PHRASE[range] : RANGE_PHRASE.ALL}
             </span>
           )}
         </div>
         {enough && (
           <div className="flex flex-col items-start sm:items-end gap-2.5">
             <div className="flex gap-1 rounded-full bg-sunken p-[3px]" role="tablist" aria-label="Chart range">
-              {RANGES.map((r) => {
-                const covered = summarizeRange(history, r.key, today).covered;
-                return (
-                  <button
-                    key={r.key}
-                    type="button"
-                    role="tab"
-                    aria-selected={range === r.key}
-                    disabled={!covered}
-                    title={covered ? undefined : `Tracking since ${trackingSince}. ${r.label} unlocks once there's enough history.`}
-                    onClick={() => setRange(r.key)}
-                    className={cn(
-                      "px-2.5 py-1 rounded-full text-xs font-medium",
-                      range === r.key ? "bg-raised text-text" : "text-text-3 hover:text-text",
-                      !covered && "opacity-40 cursor-not-allowed hover:text-text-3",
-                    )}
-                  >
-                    {r.label}
-                  </button>
-                );
-              })}
+              {RANGES.map((r) => (
+                <button
+                  key={r.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={range === r.key}
+                  onClick={() => setRange(r.key)}
+                  className={cn("px-2.5 py-1 rounded-full text-xs font-medium", range === r.key ? "bg-raised text-text" : "text-text-3 hover:text-text")}
+                >
+                  {r.label}
+                </button>
+              ))}
             </div>
             <div className="flex gap-3.5 text-xs text-text-3">
               <span className="inline-flex items-center gap-1.5">
