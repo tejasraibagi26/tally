@@ -9,6 +9,7 @@ import { Faq } from "@/components/marketing/Faq";
 import { HeroVisual } from "@/components/marketing/HeroVisual";
 import { ArrowRight, Check } from "lucide-react";
 import { isDemoAvailable } from "@/lib/demoAccount";
+import { TallyMarks } from "@/components/ui/TallyMarks";
 import { DemoCta } from "@/components/demo/DemoCta";
 import { SOURCE_URL } from "@/lib/source";
 import { APP_VERSION } from "@/lib/version";
@@ -16,9 +17,9 @@ import { APP_VERSION } from "@/lib/version";
 const TRUST_POINTS = ["No ads", "No data resale", "Nothing sent to a third-party LLM"] as const;
 
 const STEPS = [
-  { n: "01", title: "Connect", body: "Link your bank, card and brokerage accounts through Plaid. Your bank password never reaches Tally." },
-  { n: "02", title: "It stays current", body: "New transactions and balances appear on their own, already sorted into categories." },
-  { n: "03", title: "Decide", body: "Check what's safe to spend, which budget is running hot, and whether you'll reach your goal." },
+  { title: "Connect", body: "Link your bank, card and brokerage accounts through Plaid. Your bank password never reaches Tally." },
+  { title: "It stays current", body: "New transactions and balances appear on their own, already sorted into categories." },
+  { title: "Decide", body: "Check what's safe to spend, which budget is running hot, and whether you'll reach your goal." },
 ] as const;
 
 const H2 = "font-display text-[clamp(28px,3.2vw,44px)] leading-[1.1] text-balance text-text";
@@ -42,17 +43,6 @@ export default async function RootPage() {
 
   return (
     <div className="min-h-screen bg-canvas overflow-x-hidden">
-      <div className="fixed inset-0 -z-10 overflow-hidden" aria-hidden>
-        <div
-          className="absolute -top-32 -left-32 w-[480px] h-[480px] rounded-full opacity-[0.12]"
-          style={{ background: "var(--series-1)", filter: "blur(90px)", animation: "drift 18s ease-in-out infinite" }}
-        />
-        <div
-          className="absolute top-1/3 -right-40 w-[420px] h-[420px] rounded-full opacity-[0.10]"
-          style={{ background: "var(--series-7)", filter: "blur(100px)", animation: "drift 22s ease-in-out infinite reverse" }}
-        />
-      </div>
-
       <header className="max-w-[1120px] mx-auto px-6 py-6 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <LogoMark size={28} />
@@ -86,7 +76,6 @@ export default async function RootPage() {
         {/* Sections are 72px apart on phones and 120px on desktop: half from each neighbour. */}
         <section className="max-w-[1120px] mx-auto px-6 pt-8 lg:pt-16 pb-9 lg:pb-[60px] grid grid-cols-1 lg:grid-cols-[max-content_minmax(0,1fr)] gap-12 lg:gap-24 items-center">
           <div className="flex flex-col gap-6">
-            <span className="text-xs font-medium uppercase tracking-[0.08em] text-brand">Private · Self-hosted · Plaid-powered</span>
             <h1 className="font-display text-[clamp(34px,10.4vw,72px)] lg:text-[clamp(48px,5vw,72px)] leading-[1.02] text-text">
               Every account.
               <br />
@@ -152,9 +141,12 @@ export default async function RootPage() {
         <section className="max-w-[1120px] mx-auto px-6 py-9 lg:py-[60px]">
           <h2 className={`${H2} mb-8 lg:mb-12 max-w-3xl`}>Connect once. Tally keeps up.</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {STEPS.map((s) => (
-              <div key={s.n} className="flex flex-col gap-2">
-                <span className="font-display text-4xl text-brand">{s.n}</span>
+            {STEPS.map((s, i) => (
+              <div key={s.title} className="flex flex-col gap-2">
+                {/* The step number, counted the way the logo does. */}
+                <span className="mb-1 text-brand">
+                  <TallyMarks count={i + 1} height={28} />
+                </span>
                 <h3 className="text-[17px] font-semibold text-text">{s.title}</h3>
                 <p className="text-[15px] text-text-2 leading-relaxed">{s.body}</p>
               </div>

@@ -781,8 +781,12 @@
  *
  * 2.37.10: labels are sentence case through one class (ui-label), type steps
  * merged, figures no longer count up, empty states hold still.
+ *
+ * 2.37.11: homepage and sign-in lose their hidden drifting blobs and extra
+ * labels; the steps are counted in tally marks; every web shot recaptured
+ * from the demo as of 2026-12-24, so it agrees with the iOS shot.
  */
-export const APP_VERSION = "2.37.10";
+export const APP_VERSION = "2.37.11";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

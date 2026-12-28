@@ -6,7 +6,6 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { InlineError } from "@/components/ui/InlineError";
-import { LogoMark } from "@/components/Logo";
 import { DemoCta } from "@/components/demo/DemoCta";
 
 /** Middleware hands over an absolute URL on this site; anything pointing
@@ -49,18 +48,10 @@ export function LoginForm({ demoMode }: { demoMode: boolean }) {
       onSubmit={handleSubmit}
       className="w-full max-w-sm bg-surface border border-border rounded-panel shadow-raised p-8 flex flex-col gap-5"
     >
-      <div className="flex flex-col items-center gap-3 pb-2 text-center">
-        <div style={{ animation: "empty-pop 450ms ease-out" }}>
-          <LogoMark size={40} />
-        </div>
-        <div className="flex flex-col gap-1">
-          <span className="font-display text-2xl text-text">Sign in</span>
-          <span className="text-[15px] text-text-2">See exactly where you stand.</span>
-        </div>
-      </div>
+      <h1 className="m-0 font-display text-2xl text-text">Sign in</h1>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="email" className="text-xs font-medium uppercase tracking-wide text-text-2">
+        <label htmlFor="email" className="ui-label text-text-2">
           Email
         </label>
         <input
@@ -75,7 +66,7 @@ export function LoginForm({ demoMode }: { demoMode: boolean }) {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="password" className="text-xs font-medium uppercase tracking-wide text-text-2">
+        <label htmlFor="password" className="ui-label text-text-2">
           Password
         </label>
         <input

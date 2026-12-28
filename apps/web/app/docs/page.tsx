@@ -134,7 +134,7 @@ export default function DocsPage() {
 
         <main className="min-w-0 flex flex-col gap-14">
           <div className="flex flex-col gap-4 pt-4">
-            <span className="text-xs font-medium uppercase tracking-[0.08em] text-brand">Self-hosting guide</span>
+            <span className="ui-label text-brand">Self-hosting guide</span>
             <h1 className="font-display text-[44px] leading-[1.1] text-text">Run your own copy of Tally</h1>
             <p className="text-[17px] text-text-2 leading-relaxed max-w-2xl">
               You bring a host, a database and a Plaid account. Tally runs on them, and your data stays there. You should
@@ -189,9 +189,9 @@ export default function DocsPage() {
               <table className="w-full text-[13.5px] border-collapse">
                 <thead>
                   <tr className="text-left border-b border-border">
-                    <th className="pr-6 py-2 font-medium text-text-3 uppercase text-xs tracking-wide">Variable</th>
-                    <th className="pr-6 py-2 font-medium text-text-3 uppercase text-xs tracking-wide">Required</th>
-                    <th className="py-2 w-full font-medium text-text-3 uppercase text-xs tracking-wide">Purpose</th>
+                    <th className="ui-label pr-6 py-2 text-text-3">Variable</th>
+                    <th className="ui-label pr-6 py-2 text-text-3">Required</th>
+                    <th className="ui-label py-2 w-full text-text-3">Purpose</th>
                   </tr>
                 </thead>
                 <tbody>

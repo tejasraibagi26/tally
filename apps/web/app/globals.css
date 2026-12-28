@@ -667,16 +667,6 @@ html:not([data-hide-amounts="true"]) .when-amounts-hidden {
   }
 }
 
-/* Marketing homepage (app/page.tsx) — slow ambient background drift, never more than a few px so it reads as "alive," not distracting. */
-@keyframes drift {
-  0%, 100% {
-    transform: translate(0, 0) scale(1);
-  }
-  50% {
-    transform: translate(3%, -4%) scale(1.05);
-  }
-}
-
 @keyframes fade-in-up {
   from {
     opacity: 0;
@@ -688,15 +678,11 @@ html:not([data-hide-amounts="true"]) .when-amounts-hidden {
   }
 }
 
-/* The logo mark on the sign-in card. */
+/* components/AccountNotice.tsx: its badge, once. */
 @keyframes empty-pop {
   0% {
     opacity: 0;
-    transform: scale(0.7);
-  }
-  60% {
-    opacity: 1;
-    transform: scale(1.08);
+    transform: scale(0.94);
   }
   100% {
     opacity: 1;

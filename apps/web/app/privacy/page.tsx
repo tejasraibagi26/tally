@@ -40,7 +40,7 @@ export default function PrivacyPage() {
 
       <div className="max-w-[760px] mx-auto px-6 pb-24 flex flex-col gap-14">
         <div className="flex flex-col gap-4 pt-4">
-          <span className="text-xs font-medium uppercase tracking-[0.08em] text-brand">Privacy policy</span>
+          <span className="ui-label text-brand">Privacy policy</span>
           <h1 className="font-display text-[40px] leading-[1.1] text-text">How Tally handles your data</h1>
           <p className="text-[17px] text-text-2 max-w-2xl leading-relaxed">
             Tally is source-available software that each operator runs on their own infrastructure and their own
