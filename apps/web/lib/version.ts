@@ -785,8 +785,11 @@
  * 2.37.11: homepage and sign-in lose their hidden drifting blobs and extra
  * labels; the steps are counted in tally marks; every web shot recaptured
  * from the demo as of 2026-12-24, so it agrees with the iOS shot.
+ *
+ * 2.37.12: the homepage hero stacks on desktop, so its shots keep to the same
+ * 1120px grid as the sections below instead of running past it.
  */
-export const APP_VERSION = "2.37.11";
+export const APP_VERSION = "2.37.12";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

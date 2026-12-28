@@ -74,8 +74,9 @@ export default async function RootPage() {
 
       <main>
         {/* Sections are 72px apart on phones and 120px on desktop: half from each neighbour. */}
-        <section className="max-w-[1120px] mx-auto px-6 pt-8 lg:pt-16 pb-9 lg:pb-[60px] grid grid-cols-1 lg:grid-cols-[max-content_minmax(0,1fr)] gap-12 lg:gap-24 items-center">
-          <div className="flex flex-col gap-6">
+        <section className="max-w-[1120px] mx-auto px-6 pt-8 lg:pt-16 pb-9 lg:pb-[60px] flex flex-col gap-12 lg:gap-16">
+          {/* Desktop: headline left, the rest right, both ending on one line above the shots. */}
+          <div className="grid grid-cols-1 lg:grid-cols-[max-content_minmax(0,1fr)] gap-6 lg:gap-24 lg:items-end">
             <h1 className="font-display text-[clamp(34px,10.4vw,72px)] lg:text-[clamp(48px,5vw,72px)] leading-[1.02] text-text">
               Every account.
               <br />
@@ -83,44 +84,46 @@ export default async function RootPage() {
               <br />
               Zero guesswork.
             </h1>
-            <p className="text-[18px] text-text-2 max-w-md leading-relaxed">
-              A personal finance dashboard you run yourself. See every account, budget and bill in one place, on your
-              own server.
-            </p>
-            {/* With a demo to show, it leads: a visitor who can't sign in to
-                an invite-only instance has nothing to do with "Sign in",
-                which stays in the header. Without one, signing in is the
-                only thing to do here. */}
-            <div className="flex items-center gap-4 flex-wrap max-w-md">
-              {demoAvailable && <DemoCta />}
-              {demoAvailable ? (
-                <Link
-                  href="/docs"
-                  className="ui-btn ui-btn-secondary h-11 px-5 inline-flex items-center rounded-control bg-surface border border-border-strong text-text text-[15px] font-medium hover:bg-sunken transition-colors"
-                >
-                  Self-host it
-                </Link>
-              ) : (
-                <Link
-                  href="/login"
-                  className="ui-btn ui-btn-primary h-11 px-5 inline-flex items-center rounded-control bg-brand text-on-brand text-[15px] font-medium hover:bg-brand-hover transition-colors"
-                >
-                  Sign in
-                </Link>
-              )}
-              <span className="basis-full text-sm text-text-3">
+            <div className="flex flex-col gap-6">
+              <p className="text-[18px] text-text-2 max-w-md leading-relaxed">
+                A personal finance dashboard you run yourself. See every account, budget and bill in one place, on your
+                own server.
+              </p>
+              {/* With a demo to show, it leads: a visitor who can't sign in to
+                  an invite-only instance has nothing to do with "Sign in",
+                  which stays in the header. Without one, signing in is the
+                  only thing to do here. */}
+              <div className="flex items-center gap-4 flex-wrap max-w-md">
+                {demoAvailable && <DemoCta />}
                 {demoAvailable ? (
-                  <>No sign-up, and nothing to connect. The demo is sample data.</>
+                  <Link
+                    href="/docs"
+                    className="ui-btn ui-btn-secondary h-11 px-5 inline-flex items-center rounded-control bg-surface border border-border-strong text-text text-[15px] font-medium hover:bg-sunken transition-colors"
+                  >
+                    Self-host it
+                  </Link>
                 ) : (
-                  <>
-                    No account? This instance is invite-only, but you can{" "}
-                    <Link href="/docs" className="text-text-2 hover:text-brand underline underline-offset-2">
-                      self-host your own
-                    </Link>
-                    .
-                  </>
+                  <Link
+                    href="/login"
+                    className="ui-btn ui-btn-primary h-11 px-5 inline-flex items-center rounded-control bg-brand text-on-brand text-[15px] font-medium hover:bg-brand-hover transition-colors"
+                  >
+                    Sign in
+                  </Link>
                 )}
-              </span>
+                <span className="basis-full text-sm text-text-3">
+                  {demoAvailable ? (
+                    <>No sign-up, and nothing to connect. The demo is sample data.</>
+                  ) : (
+                    <>
+                      No account? This instance is invite-only, but you can{" "}
+                      <Link href="/docs" className="text-text-2 hover:text-brand underline underline-offset-2">
+                        self-host your own
+                      </Link>
+                      .
+                    </>
+                  )}
+                </span>
+              </div>
             </div>
           </div>
           <HeroVisual />

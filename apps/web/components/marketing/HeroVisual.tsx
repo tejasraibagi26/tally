@@ -37,19 +37,19 @@ export function HeroVisual() {
         </Phone>
       </div>
 
-      {/* Desktop: wider than its column on purpose, so it runs off the right edge (the page clips it). */}
-      <div className="hidden lg:block relative w-[900px] pb-14">
-        <div className="overflow-hidden rounded-[16px] border border-border bg-surface shadow-overlay">
+      {/* Desktop: phone and window together span the page's content width, edge to edge. */}
+      <div className="hidden lg:block relative pb-14">
+        <div className="ml-20 overflow-hidden rounded-[16px] border border-border bg-surface shadow-overlay">
           <ThemedShot
             priority
             light={overviewDesktopLight}
             dark={overviewDesktopDark}
-            sizes="900px"
+            sizes="(min-width: 1120px) 992px, calc(100vw - 128px)"
             alt="Tally's Overview: net worth, progress to a year-end goal, and safe to spend"
           />
         </div>
-        <Phone className="absolute bottom-0 -left-10 w-[190px]">
-          <ThemedShot priority light={appLight} dark={appDark} sizes="190px" alt="Tally's mobile app" />
+        <Phone className="absolute bottom-0 left-0 w-[220px]">
+          <ThemedShot priority light={appLight} dark={appDark} sizes="220px" alt="Tally's mobile app" />
         </Phone>
       </div>
     </>
