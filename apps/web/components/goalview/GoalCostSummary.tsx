@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
 function M({ cents }: { cents: number }) {
   return (
     <span className="money money-fit">
-      <span>{formatCents(Math.round(cents)).replace(/\.00$/, "")}</span>
+      <span>{formatCents(Math.round(cents))}</span>
     </span>
   );
 }

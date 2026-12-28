@@ -24,7 +24,7 @@ function M({ cents, signed }: { cents: number; signed?: boolean }) {
 function Tile({ label, children, sub, href }: { label: string; children: React.ReactNode; sub?: React.ReactNode; href?: string }) {
   const body = (
     <>
-      <span className="text-xs font-medium uppercase tracking-wide text-text-3">{label}</span>
+      <span className="ui-label text-text-3">{label}</span>
       <span className="ui-figure font-display text-[30px] leading-none text-text tabular">{children}</span>
       {sub && <span className="text-[13.5px] text-text-2">{sub}</span>}
     </>
@@ -82,7 +82,7 @@ export default async function YearInReviewPage({ searchParams }: { searchParams:
         <>
           {/* Net worth over the year, on Pop's brand card. */}
           <Card className="ui-hero p-6 lg:p-8 flex flex-col gap-3">
-            <span className="text-xs font-medium uppercase tracking-wide text-text-3">Net worth {r.inProgress ? "so far this year" : `in ${year}`}</span>
+            <span className="ui-label text-text-3">Net worth {r.inProgress ? "so far this year" : `in ${year}`}</span>
             {r.netWorth ? (
               <>
                 <span className={cn("font-display text-[44px] lg:text-[60px] leading-none tabular", r.netWorth.change >= 0 ? "text-text" : "text-negative")}>
@@ -166,7 +166,7 @@ export default async function YearInReviewPage({ searchParams }: { searchParams:
                     <span className="ui-tile w-8 h-8 rounded-control bg-sunken flex items-center justify-center font-display text-[15px] text-text flex-none">{i + 1}</span>
                     <span className="flex flex-col min-w-0 flex-1">
                       <span className="text-text truncate">{m.label}</span>
-                      {m.count != null && <span className="text-[12.5px] text-text-3">{m.count} time{m.count === 1 ? "" : "s"}</span>}
+                      {m.count != null && <span className="text-[12px] text-text-3">{m.count} time{m.count === 1 ? "" : "s"}</span>}
                     </span>
                     <span className="text-text tabular">{formatCents(m.total)}</span>
                   </li>

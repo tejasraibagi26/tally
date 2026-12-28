@@ -13,7 +13,7 @@ import { InlineError } from "@/components/ui/InlineError";
 import type { BudgetHistoryMonth, BudgetLine } from "@/lib/budgets";
 
 function fmt(c: number) {
-  return formatCents(c).replace(/\.00$/, "");
+  return formatCents(c);
 }
 
 /**
@@ -130,25 +130,25 @@ export function BudgetPanel({
 
         <div className="flex justify-between">
           <div className="flex flex-col gap-0.5">
-            <span className="text-xs font-medium uppercase tracking-wide text-text-3">Spent</span>
+            <span className="ui-label text-text-3">Spent</span>
             <span className="ui-figure tabular text-[22px] font-semibold text-text">{fmt(current.spend)}</span>
             {/* Navigation about the money, so it sits with the money rather
                 than among the form's actions at the bottom. */}
             <Link
               href={`/transactions?category=${current.categoryId}&from=${month}&to=${monthLastDay(month)}&transfer=0&excluded=0`}
-              className="text-[13px] font-semibold text-brand hover:underline self-start"
+              className="text-[13.5px] font-semibold text-brand hover:underline self-start"
             >
               See transactions →
             </Link>
           </div>
           <div className="flex flex-col gap-0.5 items-end">
-            <span className="text-xs font-medium uppercase tracking-wide text-text-3">Budget</span>
+            <span className="ui-label text-text-3">Budget</span>
             <span className="ui-figure tabular text-[22px] font-semibold text-text">{fmt(current.amount + current.rolloverFromPrior)}</span>
           </div>
         </div>
 
         <section className="flex flex-col gap-2">
-          <h3 className="m-0 text-[12px] font-semibold uppercase tracking-wide text-text-3">Last 6 months</h3>
+          <h3 className="ui-label m-0 text-text-3">Last 6 months</h3>
           {history == null ? (
             <div className="h-[86px] rounded-control bg-sunken animate-pulse" />
           ) : (
@@ -181,7 +181,7 @@ export function BudgetPanel({
         </section>
 
         <label className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium uppercase tracking-wide text-text-3">Monthly budget</span>
+          <span className="ui-label text-text-3">Monthly budget</span>
           {/* The $ sits inside the field, like FormPanel's AmountInput. */}
           <span className="relative">
             <span aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-text-3 text-[15px] pointer-events-none">$</span>
@@ -190,7 +190,7 @@ export function BudgetPanel({
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium uppercase tracking-wide text-text-3">What it&apos;s for</span>
+          <span className="ui-label text-text-3">What it&apos;s for</span>
           <input
             type="text"
             value={description}

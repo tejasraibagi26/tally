@@ -45,7 +45,7 @@ export function ProfileSection({ name, email, birthDate }: { name: string; email
         <SettingsRow title="Birth date" description="Lets the early-retirement planner show the age you'd reach it">
           <span className="text-[13.5px] text-text-2 tabular-nums">{birthDate ? longDate(birthDate) : "Not set"}</span>
         </SettingsRow>
-        <div className="flex justify-end px-[18px] py-3">
+        <div className="flex justify-end px-5 py-3">
           <Button variant="secondary" size="sm" onClick={() => setEditing(true)} aria-haspopup="dialog">
             Edit profile
           </Button>

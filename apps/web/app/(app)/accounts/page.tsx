@@ -223,7 +223,7 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
 function Figure({ label, value, className }: { label: string; value: string; className?: string }) {
   return (
     <div className="bg-surface p-[18px_24px] flex flex-col gap-2">
-      <span className="text-xs font-medium uppercase tracking-wide text-text-3">{label}</span>
+      <span className="ui-label text-text-3">{label}</span>
       <span className={`font-display text-3xl tabular money ${className ?? "text-text"}`}>{value}</span>
     </div>
   );

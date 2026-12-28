@@ -98,14 +98,14 @@ export default async function LoansPage() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Card className="p-5 flex flex-col gap-1.5">
-          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-text-2">You owe</span>
+          <span className="ui-label text-text-2">You owe</span>
           {[...totals].map(([currency, cents]) => (
             <Money key={currency} cents={cents} currency={currency} className="ui-page-title text-[34px] leading-tight text-text" />
           ))}
           <span className="text-[13.5px] text-text-2">Counted against your net worth</span>
         </Card>
         <Card className="p-5 flex flex-col gap-1.5">
-          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-text-2">Payments a month</span>
+          <span className="ui-label text-text-2">Payments a month</span>
           {monthly.size === 0 ? (
             <span className="ui-page-title text-[34px] leading-tight text-text-3">—</span>
           ) : (
@@ -148,7 +148,7 @@ export default async function LoansPage() {
                   {d?.nextPaymentAmount != null ? (
                     <span className="flex flex-col">
                       <Money cents={d.nextPaymentAmount} currency={l.currency} className="text-[15px] text-text" />
-                      <span className={d.isOverdue ? "text-[12.5px] font-semibold text-negative" : "text-[12.5px] text-text-3"}>
+                      <span className={d.isOverdue ? "text-[12px] font-semibold text-negative" : "text-[12px] text-text-3"}>
                         {d.isOverdue ? "Past due" : d.nextPaymentDueDate ? `Due ${dateLabel(d.nextPaymentDueDate)}` : "No due date reported"}
                       </span>
                     </span>
@@ -177,7 +177,7 @@ export default async function LoansPage() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5 min-w-0">
-      <span className="text-[12px] font-semibold uppercase tracking-wider text-text-3">{label}</span>
+      <span className="ui-label text-text-3">{label}</span>
       {children}
     </div>
   );

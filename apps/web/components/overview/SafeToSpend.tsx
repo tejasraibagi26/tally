@@ -141,7 +141,7 @@ export function SafeToSpendCard({
         )}
       >
         <span className="flex items-center justify-between w-full">
-          <span className="text-xs font-bold uppercase tracking-[0.08em] text-text">{daily ? "You can spend" : "Safe to spend"}</span>
+          <span className="ui-label text-text">{daily ? "You can spend" : "Safe to spend"}</span>
           <ChevronRight size={18} strokeWidth={2} className="text-text" aria-hidden="true" />
         </span>
         <span className={cn("font-display text-[40px] leading-none tabular", short ? "text-negative" : "text-text")}>
@@ -159,7 +159,7 @@ export function SafeToSpendCard({
         {s.payday.source === "month_end" && <span className="text-[13.5px] text-text-2">We haven&apos;t spotted a steady paycheque yet.</span>}
         <span className="mt-auto flex flex-col gap-2 w-full pt-1">
           {s.stale.length > 0 ? (
-            <span className="self-start inline-flex items-center gap-1.5 rounded-full border-2 border-[var(--ink,var(--warning))] bg-warning-subtle text-warning px-2.5 py-0.5 text-[12.5px] font-semibold">
+            <span className="self-start inline-flex items-center gap-1.5 rounded-full border-2 border-[var(--ink,var(--warning))] bg-warning-subtle text-warning px-2.5 py-0.5 text-[12px] font-semibold">
               <AlertTriangle size={13} strokeWidth={2} aria-hidden="true" />
               {s.stale[0]!.name} {syncedAgo(s.stale[0]!.syncedAt)}
             </span>
@@ -178,7 +178,7 @@ function Row({ title, sub, cents, children }: { title: React.ReactNode; sub?: Re
     <li className="flex items-start gap-3 py-2 border-t border-border first:border-t-0">
       <span className="flex flex-col gap-0.5 min-w-0 flex-1">
         <span className="text-[13.5px] text-text truncate">{title}</span>
-        {sub && <span className="text-[12.5px] text-text-3">{sub}</span>}
+        {sub && <span className="text-[12px] text-text-3">{sub}</span>}
         {children}
       </span>
       <M cents={cents} className="text-[13.5px] text-text tabular" />
@@ -221,7 +221,7 @@ function SafeToSpendPanel({ s, open, onClose, forecastLink }: { s: SafeToSpendRe
       <div className="flex flex-col gap-6 p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
-            <span className="text-xs font-bold uppercase tracking-[0.08em] text-text-3">Safe to spend</span>
+            <span className="ui-label text-text-3">Safe to spend</span>
             <span className={cn("font-display text-[40px] leading-none tabular", s.amount < 0 ? "text-negative" : "text-text")}>
               <M cents={s.amount} />
             </span>
@@ -259,7 +259,7 @@ function SafeToSpendPanel({ s, open, onClose, forecastLink }: { s: SafeToSpendRe
             ))}
           </ul>
           {s.notCounted.length > 0 && (
-            <span className="text-[12.5px] text-text-3">
+            <span className="text-[12px] text-text-3">
               {s.notCounted.map((a) => a.name).join(", ")} {s.notCounted.length === 1 ? "isn't" : "aren't"} counted. Savings stay separate.
             </span>
           )}
@@ -289,7 +289,7 @@ function SafeToSpendPanel({ s, open, onClose, forecastLink }: { s: SafeToSpendRe
                   {c.assumed && (
                     <span className="flex flex-col items-start gap-1 pt-0.5">
                       <span className="text-[12px] font-semibold text-warning bg-warning-subtle rounded-full px-2 py-0.5">Assumed due before payday</span>
-                      <Link href="/settings/income#safe-to-spend" className="text-[12.5px] font-semibold text-brand">
+                      <Link href="/settings/income#safe-to-spend" className="text-[12px] font-semibold text-brand">
                         Add due day (optional)
                       </Link>
                     </span>

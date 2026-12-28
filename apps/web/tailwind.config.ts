@@ -46,6 +46,8 @@ const config: Config = {
         "series-7": "var(--series-7)",
         "series-8": "var(--series-8)",
       },
+      // text-sm is the scale's "small" (DESIGN.md §4), not Tailwind's 14px.
+      fontSize: { sm: ["13.5px", "20px"] },
       fontFamily: {
         ui: ["var(--font-inter)", "ui-sans-serif", "system-ui", "sans-serif"],
         display: ["var(--font-instrument-serif)", "Georgia", "serif"],

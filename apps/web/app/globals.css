@@ -4,6 +4,14 @@
 /* Every in-app page sits in the same frame (DESIGN.md §6): one content
    width, one gutter, one top/bottom rhythm. Pages add their own flex/gap. */
 @layer components {
+  /* Every label over a figure or field, table headers and list group headers.
+     Sentence case; pair it with a text colour. */
+  .ui-label {
+    font-size: 13.5px;
+    line-height: 1.4;
+    font-weight: 500;
+  }
+
   .ui-page {
     @apply mx-auto w-full max-w-[1280px] px-4 py-5 lg:px-8 lg:py-7;
   }
@@ -669,15 +677,6 @@ html:not([data-hide-amounts="true"]) .when-amounts-hidden {
   }
 }
 
-@keyframes fade-dot {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.3;
-  }
-}
-
 @keyframes fade-in-up {
   from {
     opacity: 0;
@@ -689,7 +688,7 @@ html:not([data-hide-amounts="true"]) .when-amounts-hidden {
   }
 }
 
-/* components/ui/EmptyState.tsx — badge pop-in plus a small, slow idle motion on the icon. */
+/* The logo mark on the sign-in card. */
 @keyframes empty-pop {
   0% {
     opacity: 0;
@@ -702,73 +701,6 @@ html:not([data-hide-amounts="true"]) .when-amounts-hidden {
   100% {
     opacity: 1;
     transform: scale(1);
-  }
-}
-
-@keyframes empty-float {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-3px);
-  }
-}
-
-@keyframes empty-wiggle {
-  0%, 100% {
-    transform: rotate(0deg);
-  }
-  25% {
-    transform: rotate(-10deg);
-  }
-  75% {
-    transform: rotate(10deg);
-  }
-}
-
-@keyframes empty-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* components/transactions/EmptyPeriodIllustration.tsx — the calendar card's
-   idle rock, the checked-day ring pulsing outward, and the drifting sparkles
-   around it. */
-@keyframes empty-card-tilt {
-  0%, 100% {
-    transform: rotate(-2deg);
-  }
-  50% {
-    transform: rotate(2deg);
-  }
-}
-
-@keyframes empty-ring-pulse {
-  0% {
-    r: 4;
-    opacity: 0.85;
-  }
-  100% {
-    r: 10;
-    opacity: 0;
-  }
-}
-
-@keyframes empty-sparkle-drift {
-  0% {
-    transform: translateY(0);
-    opacity: 0;
-  }
-  25% {
-    opacity: 0.9;
-  }
-  100% {
-    transform: translateY(-10px);
-    opacity: 0;
   }
 }
 

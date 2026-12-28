@@ -84,7 +84,7 @@ export function GoalCard({ summary, className, style, today, showCurrent = false
   return (
     <Link href="/goals" className={cn("block", className)} style={style}>
       <Card className="p-5 lg:p-6 flex flex-col gap-3 hover:border-border-strong transition-colors">
-        <span className="text-xs font-semibold uppercase tracking-[0.08em] text-text-2">Year-end goal</span>
+        <span className="ui-label text-text-2">Year-end goal</span>
         {/* One size per line, so the masked dots read evenly too. */}
         {/* Leads with what's left, not net worth again (Overview's card above has it). One size per line. */}
         <span className="font-display text-[32px] leading-none text-text tabular">

@@ -18,7 +18,6 @@ import { CategoryAvatar } from "@/components/transactions/CategoryAvatar";
 import { listUserCategories } from "@/lib/userCategories";
 import { PageHeader, SyncFreshness } from "@/components/ui/PageHeader";
 import { StatTile } from "@/components/ui/StatTile";
-import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { NetWorthChart } from "@/components/charts/NetWorthChart";
 import { CashFlowChart } from "@/components/charts/CashFlowChart";
@@ -237,8 +236,8 @@ export default async function OverviewPage() {
         <Card className="ui-hero lg:col-span-8 p-5 lg:p-7 flex flex-col gap-4 overflow-hidden">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-12">
             <div className="flex flex-col gap-3">
-              <span className="text-xs font-medium uppercase tracking-wide text-text-3">Net worth ({NET_WORTH_CURRENCY})</span>
-              <AnimatedNumber cents={netWorth} className="font-display text-[40px] lg:text-[56px] leading-none text-text tabular money" />
+              <span className="ui-label text-text-3">Net worth ({NET_WORTH_CURRENCY})</span>
+              <span className="font-display text-[40px] lg:text-[56px] leading-none text-text tabular money">{formatCents(netWorth)}</span>
               <div className="flex flex-wrap items-center gap-2">
                 {netWorthDelta && (
                   <span className={`text-xs font-medium ${netWorthDelta.direction === "up" ? "text-positive" : "text-negative"}`}>
@@ -286,7 +285,7 @@ export default async function OverviewPage() {
                 <span className="text-text truncate">{item.institutionName ?? "Unknown"}</span>
                 <span className={cn("inline-flex items-center gap-1.5", item.status === "healthy" ? "text-positive" : "text-negative")}>
                   {item.status === "healthy" && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-positive flex-none" style={{ animation: "fade-dot 1.8s ease-in-out infinite" }} />
+                    <span className="w-1.5 h-1.5 rounded-full bg-positive flex-none" />
                   )}
                   {item.status === "healthy" ? "Healthy" : "Needs attention"}
                 </span>
@@ -305,20 +304,20 @@ export default async function OverviewPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4" style={reveal(1)}>
         <StatTile
           label="Spent this month"
-          value={<AnimatedNumber cents={thisMonth.spend} />}
+          value={formatCents(thisMonth.spend)}
           delta={spendDelta ? { ...spendDelta, goodDirection: "down", comparisonLabel: "vs last month" } : undefined}
           secondary={totalBudgeted > 0 ? `${formatCents(budgetSummary.spent)} of ${formatCents(totalBudgeted)} budget` : "Projected " + formatCents(projectedSpend)}
           href={`/transactions?from=${monthStart}&to=${monthEnd}&kind=expense&transfer=0&excluded=0`}
         />
         <StatTile
           label="Income this month"
-          value={<AnimatedNumber cents={thisMonth.income} className="money" />}
+          value={<span className="money">{formatCents(thisMonth.income)}</span>}
           delta={incomeDelta ? { ...incomeDelta, goodDirection: "up", comparisonLabel: "vs last month" } : undefined}
           href={`/transactions?from=${monthStart}&to=${monthEnd}&kind=income&transfer=0&excluded=0`}
         />
         <StatTile
           label="Investments"
-          value={holdings.length > 0 ? <AnimatedNumber cents={investmentsTotal} className="money" /> : "—"}
+          value={holdings.length > 0 ? <span className="money">{formatCents(investmentsTotal)}</span> : "—"}
           secondary={holdings.length > 0 ? "Portfolio value" : "No investments connected"}
           href="/investments"
         />
@@ -385,7 +384,7 @@ export default async function OverviewPage() {
                 />
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
                   <span className="text-[15px] text-text truncate">{t.merchantName ?? t.name}</span>
-                  {t.isPending && <span className="text-[12px] text-warning uppercase tracking-wide flex-none">Pending</span>}
+                  {t.isPending && <span className="text-[12px] text-text-3 flex-none">pending</span>}
                 </div>
                 <span className="font-mono text-xs text-text-3 tabular flex-none w-20 text-right whitespace-nowrap">{relativeDate(t.postedDate, today)}</span>
                 <span className={`text-[15px] tabular flex-none w-24 text-right ${t.amount > 0 ? "text-positive" : "text-text"}`}>

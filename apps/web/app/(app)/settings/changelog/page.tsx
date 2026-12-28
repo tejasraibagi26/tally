@@ -46,7 +46,7 @@ export default function ChangelogPage() {
             <div className="flex flex-col gap-5">
               {KIND_ORDER.filter((kind) => entry.changes.some((c) => c.kind === kind)).map((kind) => (
                 <section key={kind} className="flex flex-col gap-2">
-                  <h2 className={`m-0 flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.06em] ${KIND_STYLE[kind].text}`}>
+                  <h2 className={`ui-label m-0 flex items-center gap-2 ${KIND_STYLE[kind].text}`}>
                     <span className={`w-1.5 h-1.5 rounded-full ${KIND_STYLE[kind].dot}`} />
                     {KIND_STYLE[kind].label}
                   </h2>

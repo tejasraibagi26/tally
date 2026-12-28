@@ -55,17 +55,17 @@ export default async function TagPage({ params }: { params: Promise<{ tag: strin
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card className="ui-hero p-5 flex flex-col gap-2">
-          <span className="text-xs font-medium uppercase tracking-wide text-text-3">Total</span>
+          <span className="ui-label text-text-3">Total</span>
           <span className="font-display text-[36px] leading-none text-text tabular">{formatCents(s.spend)}</span>
           {s.income > 0 && <span className="text-[13.5px] text-text-2">{formatCents(s.income)} came back in</span>}
         </Card>
         <Card className="p-5 flex flex-col gap-2">
-          <span className="text-xs font-medium uppercase tracking-wide text-text-3">Per day</span>
+          <span className="ui-label text-text-3">Per day</span>
           <span className="ui-figure font-display text-[30px] leading-none text-text tabular">{s.perDay != null ? formatCents(s.perDay) : "—"}</span>
           <span className="text-[13.5px] text-text-2">over {s.days} day{s.days === 1 ? "" : "s"}</span>
         </Card>
         <Card className="p-5 flex flex-col gap-2">
-          <span className="text-xs font-medium uppercase tracking-wide text-text-3">Biggest share</span>
+          <span className="ui-label text-text-3">Biggest share</span>
           <span className="ui-figure font-display text-[30px] leading-none text-text">{s.byCategory[0]?.label ?? "—"}</span>
           {s.byCategory[0] && <span className="text-[13.5px] text-text-2">{formatPercent(s.byCategory[0].share)} of it</span>}
         </Card>
@@ -117,7 +117,7 @@ export default async function TagPage({ params }: { params: Promise<{ tag: strin
                 <MerchantAvatar name={t.name} logoUrl={t.logoUrl} className="w-9 h-9 rounded-tile text-[13.5px]" />
                 <span className="flex-1 min-w-0 flex flex-col">
                   <span className="text-[13.5px] font-medium text-text truncate">{t.name}</span>
-                  <span className="text-[12.5px] text-text-3 truncate">
+                  <span className="text-[12px] text-text-3 truncate">
                     {day(t.date)} · {t.categoryLabel}
                   </span>
                 </span>

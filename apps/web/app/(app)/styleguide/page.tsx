@@ -39,7 +39,7 @@ export default function StyleguidePage() {
           <h1 className="text-2xl font-semibold text-text">H1: Page title</h1>
           <h2 className="text-xl font-semibold text-text">H2: Panel title</h2>
           <p className="text-[15px] text-text">Body text, 15px/1.55, the default reading size.</p>
-          <span className="text-xs font-medium uppercase tracking-wide text-text-2">Label text</span>
+          <span className="ui-label text-text-2">Label text</span>
           <span className="font-mono text-xs text-text-3">Chase Sapphire ····4021 · txn_1PqR8kLm9vZt</span>
         </Card>
       </section>
@@ -49,7 +49,7 @@ export default function StyleguidePage() {
         <div className="flex flex-col gap-4">
           {COLOR_GROUPS.map((group) => (
             <Card key={group.name} className="p-5">
-              <span className="text-xs font-medium uppercase tracking-wide text-text-3 mb-3 block">
+              <span className="ui-label text-text-3 mb-3 block">
                 {group.name}
               </span>
               <div className="flex flex-wrap gap-3">
@@ -66,7 +66,7 @@ export default function StyleguidePage() {
             </Card>
           ))}
           <Card className="p-5">
-            <span className="text-xs font-medium uppercase tracking-wide text-text-3 mb-3 block">
+            <span className="ui-label text-text-3 mb-3 block">
               Chart series (fixed order, never cycle)
             </span>
             <div className="flex flex-wrap gap-3">
@@ -111,7 +111,7 @@ export default function StyleguidePage() {
         <h3 className="text-base font-semibold text-text mb-3">Stat tile</h3>
         <div className="grid grid-cols-4 gap-4">
           <Card className="p-4 flex flex-col gap-2.5">
-            <span className="text-xs font-medium uppercase tracking-wide text-text-3">Spent this month</span>
+            <span className="ui-label text-text-3">Spent this month</span>
             <span className="font-display text-3xl text-text tabular money">{formatCents(214055)}</span>
             <span className="text-[13.5px] text-negative tabular">▲ 12% vs last month</span>
           </Card>

@@ -68,14 +68,13 @@ export default async function RulesPage({ searchParams }: { searchParams: Promis
           <div className="flex-1 min-h-0 flex items-center justify-center px-4 py-10">
             <EmptyState
               icon={Wand2}
-              animation="wiggle"
               title="No rules yet"
               description={'Use New rule, or click "Always categorize this way" on any transaction to add one automatically.'}
             />
           </div>
         ) : (
           <>
-            <div className={`${RULE_COLUMNS} py-2.5 bg-surface-2 border-b border-border text-xs font-medium uppercase tracking-wide text-text-3 flex-none`}>
+            <div className={`${RULE_COLUMNS} ui-label py-2.5 bg-surface-2 border-b border-border text-text-3 flex-none`}>
               <span>Priority</span>
               <span>Rule</span>
               <span>Enabled</span>

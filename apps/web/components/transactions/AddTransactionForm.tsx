@@ -209,7 +209,7 @@ export function AddTransactionForm({ accounts, categories }: { accounts: Transac
     }
   }
 
-  const caption = "text-[11px] font-semibold uppercase tracking-[0.06em] text-text-3 px-1";
+  const caption = "ui-label text-text-3 px-1";
 
   return (
     <>
@@ -263,7 +263,7 @@ export function AddTransactionForm({ accounts, categories }: { accounts: Transac
               style={{ fontSize: amountSize, width: `${Math.max(1, (amountInput || "0").length) + 0.4}ch` }}
             />
           </label>
-          <span className="font-mono text-[11px] tracking-[0.04em] text-text-3 -mt-1">{DEFAULT_CURRENCY}</span>
+          <span className="font-mono text-[12px] tracking-[0.04em] text-text-3 -mt-1">{DEFAULT_CURRENCY}</span>
         </div>
 
         <label className="flex flex-col gap-2">

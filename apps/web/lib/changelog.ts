@@ -15,6 +15,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.37.10",
+    date: "2026-12-28",
+    changes: [
+      { kind: "improved", text: "Labels read as normal sentences instead of small capitals, and text comes in fewer sizes." },
+      { kind: "improved", text: "Your net worth and totals show the right figure straight away instead of counting up to it." },
+      { kind: "improved", text: "Transactions are calmer: one color per row, and the currency is named once when every row shares it." },
+      { kind: "improved", text: "Budgets always shows cents, and a bar's color only tells you about pace." },
+    ],
+  },
+  {
     version: "2.37.9",
     date: "2026-12-28",
     changes: [

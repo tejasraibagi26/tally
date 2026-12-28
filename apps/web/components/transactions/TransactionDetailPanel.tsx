@@ -351,7 +351,7 @@ export function TransactionDetailPanel({
           <>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <span className="text-xs font-medium uppercase tracking-wide text-text-3">Transaction</span>
+                <span className="ui-label text-text-3">Transaction</span>
                 <SaveStatus state={status} retry={retry} />
               </div>
               <div className="flex items-center gap-1 text-text-3">
@@ -377,7 +377,7 @@ export function TransactionDetailPanel({
                 <MerchantAvatar name={display} logoUrl={transaction.logoUrl} className="w-10 h-10 rounded-tile bg-surface-2 font-semibold text-[15px]" />
                 <div className="flex flex-col gap-0.5 min-w-0 flex-1">
                   <MerchantNameEditor transactionId={transaction.id} display={display} renameable={!!transaction.plaidTransactionId && !transaction.isManual} />
-                  <span className="text-[12.5px] text-text-3 truncate">
+                  <span className="text-[12px] text-text-3 truncate">
                     {longDate(transaction.postedDate)} · {transaction.accountName}
                     {transaction.accountMask ? ` ••${transaction.accountMask}` : ""}
                   </span>
@@ -441,7 +441,7 @@ export function TransactionDetailPanel({
                             type="button"
                             onClick={() => pickCategory(s.categoryId)}
                             title={`Press ${i + 1}`}
-                            className={cn("inline-flex items-center gap-1.5 h-7 pl-2 pr-2.5 rounded-full text-[12.5px]", on ? "bg-brand-subtle text-brand font-medium" : "bg-surface text-text-2 hover:text-text")}
+                            className={cn("inline-flex items-center gap-1.5 h-7 pl-2 pr-2.5 rounded-full text-[12px]", on ? "bg-brand-subtle text-brand font-medium" : "bg-surface text-text-2 hover:text-text")}
                           >
                             {dot(s.colorSlot)}
                             {s.name}
@@ -452,7 +452,7 @@ export function TransactionDetailPanel({
                     </div>
                   )}
                   {ruleTarget && transaction.splits.length <= 1 && (
-                    <div className="pt-3 border-t border-border text-[12.5px] leading-snug text-text-2">
+                    <div className="pt-3 border-t border-border text-[12px] leading-snug text-text-2">
                       {ruleMade ? (
                         <span>
                           {ruleTarget.kind === "merchant" ? <b className="text-text font-semibold">{ruleTarget.label}</b> : <>Transactions like <b className="text-text font-semibold">{ruleTarget.label}</b></>} now always go{ruleTarget.kind === "merchant" ? "es" : ""} to <b className="text-text font-semibold">{current?.name}</b>.{" "}
@@ -522,7 +522,7 @@ export function TransactionDetailPanel({
               />
               <div className="flex items-center gap-1.5 flex-wrap">
                 {tags.map((t) => (
-                  <span key={t} className="h-7 inline-flex items-center rounded-full bg-surface-2 text-[12.5px] text-text-2">
+                  <span key={t} className="h-7 inline-flex items-center rounded-full bg-surface-2 text-[12px] text-text-2">
                     <Link href={`/tags/${encodeURIComponent(t)}`} className="pl-2.5 pr-1 hover:text-brand" title={`See everything tagged ${t}`}>
                       {t}
                     </Link>
@@ -547,10 +547,10 @@ export function TransactionDetailPanel({
                     maxLength={40}
                     placeholder="Tag name"
                     aria-label="New tag name"
-                    className="h-7 w-32 rounded-full bg-surface-2 border border-border-strong px-2.5 text-[12.5px] text-text outline-none"
+                    className="h-7 w-32 rounded-full bg-surface-2 border border-border-strong px-2.5 text-[12px] text-text outline-none"
                   />
                 ) : (
-                  <button type="button" onClick={() => setTagInput("")} className="h-7 px-2.5 rounded-full border border-dashed border-border-strong text-[12.5px] text-text-3 hover:text-text">
+                  <button type="button" onClick={() => setTagInput("")} className="h-7 px-2.5 rounded-full border border-dashed border-border-strong text-[12px] text-text-3 hover:text-text">
                     + New tag
                   </button>
                 )}
@@ -560,12 +560,12 @@ export function TransactionDetailPanel({
 
             {/* Details */}
             <div className="mt-auto pt-3 border-t border-border flex flex-col gap-3">
-              <button type="button" onClick={() => setDetailsOpen((o) => !o)} className="flex items-center justify-between text-[12.5px] text-text-3 hover:text-text-2" aria-expanded={detailsOpen}>
+              <button type="button" onClick={() => setDetailsOpen((o) => !o)} className="flex items-center justify-between text-[12px] text-text-3 hover:text-text-2" aria-expanded={detailsOpen}>
                 Details
                 <ChevronDown size={14} className={cn("transition-transform motion-reduce:transition-none", detailsOpen && "rotate-180")} />
               </button>
               {detailsOpen && (
-                <div className="flex flex-col gap-2 rounded-card bg-sunken p-3.5 text-[12.5px]">
+                <div className="flex flex-col gap-2 rounded-card bg-sunken p-3.5 text-[12px]">
                   <DetailRow label="Original description" value={transaction.name} mono />
                   <DetailRow label="Account" value={`${transaction.accountName}${transaction.accountMask ? ` ••${transaction.accountMask}` : ""}`} />
                   <DetailRow label="Status" value={transaction.isPending ? "Pending" : "Posted"} />
@@ -607,7 +607,7 @@ export function TransactionDetailPanel({
 function Group({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="m-0 flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wide text-text-3">
+      <h3 className="ui-label m-0 flex items-center gap-2 text-text-3">
         {label}
         {hint && <kbd className="font-mono text-[10px] normal-case tracking-normal px-1.5 rounded border border-border bg-sunken text-text-2">{hint}</kbd>}
       </h3>
@@ -834,12 +834,12 @@ function SpreadView({ transaction, months, onBack, onDone }: { transaction: Tran
       <BackBar title="Spread" onBack={onBack} />
       <div className="flex flex-col gap-0.5">
         <span className="text-[15px] font-semibold text-text">{transaction.merchantName ?? transaction.name}</span>
-        <span className="text-[12.5px] text-text-3 tabular">
+        <span className="text-[12px] text-text-3 tabular">
           {longDate(transaction.postedDate)} · {formatCents(transaction.amount, { signed: true })}
         </span>
       </div>
       <section className="flex flex-col gap-2">
-        <h3 className="m-0 text-[12px] font-semibold uppercase tracking-wide text-text-3">It&apos;s paid every</h3>
+        <h3 className="ui-label m-0 text-text-3">It&apos;s paid every</h3>
         <div className="grid grid-cols-4 gap-1 rounded-control bg-surface p-1" role="radiogroup" aria-label="Term">
           {TERMS.map((m) => (
             <button key={m} type="button" role="radio" aria-checked={term === m} onClick={() => setTerm(m)} className={cn("h-8 rounded-badge text-[13.5px] font-medium", term === m ? "bg-surface-2 text-text" : "text-text-3 hover:text-text-2")}>

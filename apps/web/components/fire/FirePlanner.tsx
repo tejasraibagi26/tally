@@ -150,7 +150,7 @@ export function FirePlanner({
             <div className="flex flex-col gap-2">
               {result.alreadyThere ? (
                 <>
-                  <span className="text-xs font-medium uppercase tracking-wide text-text-3">{"You've reached your number"}</span>
+                  <span className="ui-label text-text-3">{"You've reached your number"}</span>
                   <span className="font-display text-[44px] leading-none text-positive tabular money">{compact(invested)}</span>
                   <span className="text-[13.5px] text-text-2">
                     {formatPercent(progress)} of {compact(target)}. At {pct1(swr)} it supports {money(invested * swr)} a year.
@@ -158,7 +158,7 @@ export function FirePlanner({
                 </>
               ) : years == null ? (
                 <>
-                  <span className="text-xs font-medium uppercase tracking-wide text-text-3">At this pace</span>
+                  <span className="ui-label text-text-3">At this pace</span>
                   <span className="font-display text-[40px] leading-none text-text">Not reachable</span>
                   <span className="text-[13.5px] text-text-2">
                     With {money(saving)} a month and {pct1(r)} after inflation, {compact(invested)} never grows to {compact(target)}.
@@ -166,7 +166,7 @@ export function FirePlanner({
                 </>
               ) : (
                 <>
-                  <span className="text-xs font-medium uppercase tracking-wide text-text-3">{retireAge != null ? "You could retire at" : "You could retire in"}</span>
+                  <span className="ui-label text-text-3">{retireAge != null ? "You could retire at" : "You could retire in"}</span>
                   <span className="font-display text-[48px] leading-none text-text tabular">
                     {retireAge != null ? (
                       <>

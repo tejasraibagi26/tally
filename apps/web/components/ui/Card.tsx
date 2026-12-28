@@ -22,9 +22,9 @@ export function CardHeader({
   metaIsMoney?: boolean;
 }) {
   return (
-    <div className="flex items-baseline justify-between px-5 py-[18px] border-b border-border">
+    <div className="flex items-baseline justify-between gap-4 px-5 py-4 border-b border-border">
       <h2 className="ui-card-title m-0 text-xl font-semibold text-text">{title}</h2>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-none items-center gap-3 whitespace-nowrap">
         {meta && <span className={cn("text-[13.5px] text-text-2 tabular", metaIsMoney && "money text-right")}>{meta}</span>}
         {action}
       </div>

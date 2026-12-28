@@ -136,7 +136,7 @@ function YearReviewSticker({ active }: { active: boolean }) {
       <span className="font-display text-[28px] leading-[0.9] tracking-[-0.04em]">&apos;{String(year).slice(2)}</span>
       <span className="flex flex-col min-w-0">
         <span className="text-[15px] font-bold leading-tight">Your year</span>
-        <span className="text-[12.5px] font-medium leading-tight">is ready · see it ›</span>
+        <span className="text-[12px] font-medium leading-tight">is ready · see it ›</span>
       </span>
     </Link>
   );
@@ -168,7 +168,7 @@ function NavRow({ item, active }: { item: NavItem; active: boolean }) {
         </span>
       ) : (
         item.meta &&
-        item.meta !== "0" && <span className="font-mono text-[12.5px] leading-none text-text-3">{item.meta}</span>
+        item.meta !== "0" && <span className="font-mono text-[12px] leading-none text-text-3">{item.meta}</span>
       )}
     </Link>
   );
@@ -226,7 +226,7 @@ export function SideNav({
             {i > 0 && <div className="h-px bg-border mx-2" />}
             <div className="flex flex-col gap-[2px]">
               {group.label && (
-                <div className="text-xs font-medium uppercase tracking-[0.06em] text-text-3 px-2 pb-1">{group.label}</div>
+                <div className="ui-label text-text-3 px-2 pb-1">{group.label}</div>
               )}
               {group.items.map((item) => (
                 <NavRow key={item.href} item={item} active={isActive(item.href)} />
@@ -293,9 +293,9 @@ export function SideNav({
             <Link
               href="/settings/changelog"
               title={`Tally version ${APP_VERSION}, build ${BUILD_SHA}. See what's new`}
-              className="flex items-center gap-1.5 rounded-badge px-1.5 py-0.5 font-mono text-[10.5px] tracking-[0.03em] text-text-3 hover:bg-sunken hover:text-text-2 focus-visible:outline-2 focus-visible:outline-brand"
+              className="flex items-center gap-1.5 rounded-badge px-1.5 py-0.5 font-mono text-[12px] text-text-3 hover:bg-sunken hover:text-text-2 focus-visible:outline-2 focus-visible:outline-brand"
             >
-              <span className="uppercase text-text-3/70">Build</span>
+              <span className="text-text-3/70">Build</span>
               <span className="text-text-2">v{APP_VERSION}</span>
               <span className="text-text-3/50">·</span>
               <span className="text-text-3/70">{BUILD_SHA}</span>

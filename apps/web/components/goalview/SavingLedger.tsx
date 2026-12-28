@@ -67,14 +67,14 @@ export function SavingLedger({
           <div className="relative grid gap-4" style={{ gridTemplateColumns: `repeat(${months.length}, minmax(0, 1fr))`, height: PLOT, alignItems: "end" }}>
             {needBottom != null && (
               <span className="absolute left-0 right-0 border-t border-dashed border-border-strong" style={{ bottom: needBottom }} aria-hidden="true">
-                <span className="absolute -top-5 right-0 bg-surface px-1.5 text-[11.5px] font-medium text-text-3 tabular">
+                <span className="absolute -top-5 right-0 bg-surface px-1.5 text-[12px] font-medium text-text-3 tabular">
                   Goal needs <M cents={neededPerMonth!} />
                 </span>
               </span>
             )}
             {months.map((m) => (
               <div key={m.month} className="flex h-full flex-col justify-end">
-                <span className={`mb-1.5 text-center text-[12.5px] tabular ${m.inPaceWindow ? "font-medium text-text" : "text-text-2"}`}>
+                <span className={`mb-1.5 text-center text-[12px] tabular ${m.inPaceWindow ? "font-medium text-text" : "text-text-2"}`}>
                   <M cents={m.saved} />
                 </span>
                 <span
@@ -87,7 +87,7 @@ export function SavingLedger({
           </div>
           <div className="grid gap-4 border-t border-border pt-2" style={{ gridTemplateColumns: `repeat(${months.length}, minmax(0, 1fr))` }}>
             {months.map((m) => (
-              <span key={m.month} className={`text-center text-[11.5px] font-medium tracking-[0.04em] ${m.inProgress ? "text-text-2" : "text-text-3"}`}>
+              <span key={m.month} className={`text-center text-[12px] font-medium tracking-[0.04em] ${m.inProgress ? "text-text-2" : "text-text-3"}`}>
                 {shortMonth(m.month)}
                 {m.inProgress && daysLeft != null && <span className="font-normal"> · {daysLeft} left</span>}
               </span>
@@ -95,7 +95,7 @@ export function SavingLedger({
           </div>
         </div>
 
-        <p className="mt-4 text-[13px] text-text-2 tabular">
+        <p className="mt-4 text-[13.5px] text-text-2 tabular">
           <span className="font-medium text-text">Solid bars are the {PACE_MONTHS} months your pace is measured over.</span>{" "}
           {slipping && "Your saving has slipped every month of that window. "}
           {reached === 0

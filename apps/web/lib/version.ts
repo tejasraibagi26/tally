@@ -778,8 +778,11 @@
  *
  * 2.37.9: phone layouts. Bills (below xl) and Credit cards (below lg) are
  * stacked rows instead of a scrolling table; Holdings drops to two columns.
+ *
+ * 2.37.10: labels are sentence case through one class (ui-label), type steps
+ * merged, figures no longer count up, empty states hold still.
  */
-export const APP_VERSION = "2.37.9";
+export const APP_VERSION = "2.37.10";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

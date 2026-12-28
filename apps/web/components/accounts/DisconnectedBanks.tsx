@@ -26,7 +26,7 @@ export function DisconnectedBanks({ banks, mock }: { banks: DisconnectedBank[]; 
   return (
     <section className="flex flex-col gap-3" aria-labelledby="disconnected-heading">
       <div className="flex flex-col gap-0.5 px-1">
-        <h2 id="disconnected-heading" className="m-0 text-[12px] font-semibold uppercase tracking-wide text-text-3">
+        <h2 id="disconnected-heading" className="ui-label m-0 text-text-3">
           Disconnected · {banks.length}
         </h2>
         <p className="m-0 text-[13.5px] text-text-2">
@@ -51,7 +51,7 @@ export function DisconnectedBanks({ banks, mock }: { banks: DisconnectedBank[]; 
                 {bank.accounts.map((a) => (
                   <li key={a.id} className="flex justify-between gap-3 text-[13.5px] text-text-2">
                     <span className="truncate">{a.name}</span>
-                    {a.mask && <span className="font-mono text-[12.5px] text-text-3 flex-none">····{a.mask}</span>}
+                    {a.mask && <span className="font-mono text-[12px] text-text-3 flex-none">····{a.mask}</span>}
                   </li>
                 ))}
               </ul>

@@ -13,7 +13,7 @@ export function TagSuggestions({ known, applied, typed, onPick }: { known: strin
       onMouseDown={(e) => e.preventDefault()}
       onClick={() => onPick(t)}
       aria-label={`Add tag ${t}`}
-      className="h-7 max-w-full truncate px-2.5 rounded-full border border-border text-[12.5px] text-text-2 hover:border-border-strong hover:text-text transition-colors"
+      className="h-7 max-w-full truncate px-2.5 rounded-full border border-border text-[12px] text-text-2 hover:border-border-strong hover:text-text transition-colors"
     >
       + {t}
     </button>

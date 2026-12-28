@@ -22,7 +22,7 @@ export function SaveStatus({ state, retry }: { state: SaveState; retry?: (() => 
 
   if (state === "error") {
     return (
-      <span role="alert" className="inline-flex items-center gap-1.5 rounded-full bg-negative-subtle px-2.5 py-0.5 text-[12.5px] text-negative">
+      <span role="alert" className="inline-flex items-center gap-1.5 rounded-full bg-negative-subtle px-2.5 py-0.5 text-[12px] text-negative">
         <AlertTriangle size={12} strokeWidth={2} className="flex-none" />
         Couldn&apos;t save
         {retry && (
@@ -38,7 +38,7 @@ export function SaveStatus({ state, retry }: { state: SaveState; retry?: (() => 
   }
   if (state === "saving" || (state === "saved" && showSaved)) {
     return (
-      <span aria-live="polite" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-2 px-2.5 py-0.5 text-[12.5px] text-text-3">
+      <span aria-live="polite" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-2 px-2.5 py-0.5 text-[12px] text-text-3">
         {state === "saving" ? <Spinner /> : <span className="w-1.5 h-1.5 rounded-full bg-positive" />}
         {state === "saving" ? "Saving" : "Saved"}
       </span>

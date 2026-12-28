@@ -114,7 +114,7 @@ export function SubscriptionsTable({ streams, today }: { streams: SubscriptionSt
       </ul>
 
       <div className="hidden xl:block">
-        <div className={`${COLUMNS} py-2.5 bg-surface-2 border-b border-border text-xs font-medium uppercase tracking-wide text-text-3`}>
+        <div className={`${COLUMNS} ui-label py-2.5 bg-surface-2 border-b border-border text-text-3`}>
           <span>Merchant</span>
           <span>Category</span>
           <span>Account</span>

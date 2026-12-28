@@ -34,7 +34,7 @@ export function ThemeToggle({ variant = "icon" }: { variant?: "icon" | "row" }) 
           {isDark ? <Moon size={17} strokeWidth={1.75} /> : <Sun size={17} strokeWidth={1.75} />}
           Appearance
         </span>
-        <span className="text-[12.5px] text-text-3">{isDark ? "Dark" : "Light"}</span>
+        <span className="text-[12px] text-text-3">{isDark ? "Dark" : "Light"}</span>
       </button>
     );
   }

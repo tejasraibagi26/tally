@@ -260,6 +260,10 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
     splits: splitsByTransaction.get(t.id) ?? [],
     logoUrl: logos.get(t.id) ?? null,
   }));
+  // When every row shares one currency the page says so once, and the per-row
+  // tag is left for the rows that differ.
+  const rowCurrencies = new Set(rowData.map((r) => r.currency ?? DEFAULT_CURRENCY));
+  const listCurrency = rowCurrencies.size === 1 ? [...rowCurrencies][0]! : DEFAULT_CURRENCY;
 
   const total = countRows[0]?.count ?? 0;
   const periodSpend = Number(countRows[0]?.spend ?? 0);
@@ -310,7 +314,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
 
           </>
         }
-        meta={[<SyncFreshness key="sync" syncedAt={items.map((i) => i.lastSyncedAt)} />]}
+        meta={[<SyncFreshness key="sync" syncedAt={items.map((i) => i.lastSyncedAt)} />, listCurrency !== DEFAULT_CURRENCY && `Transactions in ${listCurrency}`]}
         actions={
           <>
             <Link href="/rules" className="text-sm text-brand mr-1.5">
@@ -383,7 +387,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
         </Card>
       ) : (
         <Card className="flex-1 min-h-0 flex flex-col overflow-hidden">
-          <div className="hidden lg:grid grid-cols-[20px_28px_minmax(180px,1fr)_minmax(150px,200px)_130px_110px] gap-x-3 items-center px-4 py-2.5 bg-surface-2 border-b border-border text-xs font-medium uppercase tracking-wide text-text-3 flex-none">
+          <div className="ui-label hidden lg:grid grid-cols-[20px_28px_minmax(180px,1fr)_minmax(150px,200px)_130px_110px] gap-x-3 items-center px-4 py-2.5 bg-surface-2 border-b border-border text-text-3 flex-none">
             <span />
             <span />
             <span>Merchant</span>
@@ -393,7 +397,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
           </div>
 
           <div className="flex-1 min-h-0 overflow-y-auto">
-            <TransactionsList rows={rowData} accountsById={accountsById} categories={categoryOptions} today={today} defaultCurrency={DEFAULT_CURRENCY} knownTags={knownTags} />
+            <TransactionsList rows={rowData} accountsById={accountsById} categories={categoryOptions} today={today} defaultCurrency={listCurrency} knownTags={knownTags} />
           </div>
 
           {total > 0 && <Pager page={page} totalPages={totalPages} start={start} end={end} total={total} hrefFor={pageHref} />}

@@ -39,8 +39,8 @@ export function SettingsNav() {
                   active ? "bg-brand-subtle border-[var(--brand-border)] text-text" : "border-border lg:border-transparent text-text-2 hover:text-text hover:bg-sunken",
                 )}
               >
-                <span className="text-[14px] font-semibold">{s.label}</span>
-                <span className="hidden lg:block text-[12.5px] text-text-3">{s.hint}</span>
+                <span className="text-[13.5px] font-semibold">{s.label}</span>
+                <span className="hidden lg:block text-[12px] text-text-3">{s.hint}</span>
               </Link>
             </li>
           );

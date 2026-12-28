@@ -62,7 +62,7 @@ export function NetWorthRangeCard({ points, netWorth, today }: { points: NetWort
         <div className="h-[26px] mt-4 px-5 flex items-center gap-2.5">
           {delta && (
             <>
-              <span className={cn("h-[26px] inline-flex items-center rounded-full px-2.5 text-[12.5px] font-semibold tabular", up ? "bg-positive-subtle text-positive" : "bg-negative-subtle text-negative")}>
+              <span className={cn("h-[26px] inline-flex items-center rounded-full px-2.5 text-[12px] font-semibold tabular", up ? "bg-positive-subtle text-positive" : "bg-negative-subtle text-negative")}>
                 {up ? "▲" : "▼"}{" "}
                 <span className="money mx-1">
                   {up ? "+" : "−"}
@@ -70,7 +70,7 @@ export function NetWorthRangeCard({ points, netWorth, today }: { points: NetWort
                 </span>
                 · {delta.pct}%
               </span>
-              <span className="text-[12.5px] text-text-3">{caption}</span>
+              <span className="text-[12px] text-text-3">{caption}</span>
             </>
           )}
         </div>

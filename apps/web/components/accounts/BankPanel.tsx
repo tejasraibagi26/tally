@@ -81,7 +81,7 @@ export function BankPanel({
         </div>
 
         <section className="flex flex-col gap-2">
-          <h3 className="m-0 text-[12px] font-semibold uppercase tracking-wide text-text-3">Sync history</h3>
+          <h3 className="ui-label m-0 text-text-3">Sync history</h3>
           {item.runs.length === 0 ? (
             <p className="m-0 text-[13.5px] text-text-3">No syncs recorded yet.</p>
           ) : (

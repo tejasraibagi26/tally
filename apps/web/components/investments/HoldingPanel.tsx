@@ -50,12 +50,12 @@ export function HoldingPanel({
 
         <div className="flex items-end justify-between gap-4">
           <div className="flex flex-col gap-1">
-            <span className="text-xs font-medium uppercase tracking-wide text-text-3">Value</span>
+            <span className="ui-label text-text-3">Value</span>
             <span className="font-display text-[32px] leading-none tabular text-text">{formatCents(p.value)}</span>
           </div>
           {p.gain && (
             <div className="flex flex-col items-end gap-1">
-              <span className="text-xs font-medium uppercase tracking-wide text-text-3">Gain</span>
+              <span className="ui-label text-text-3">Gain</span>
               <span className={cn("tabular text-base font-semibold", p.gain.amount < 0 ? "text-negative" : "text-positive")}>
                 {formatCents(p.gain.amount, { signed: true })} · {p.gain.amount < 0 ? "−" : "+"}
                 {formatPercent(Math.abs(p.gain.pct))}
@@ -80,7 +80,7 @@ export function HoldingPanel({
         )}
 
         <section className="flex flex-col gap-1">
-          <h3 className="m-0 text-[12px] font-semibold uppercase tracking-wide text-text-3">By account</h3>
+          <h3 className="ui-label m-0 text-text-3">By account</h3>
           <ul className="m-0 p-0 list-none">
             {p.lots.map((l, i) => (
               <li key={l.accountId} className={cn("flex items-center justify-between gap-3 py-2.5 text-[13.5px]", i > 0 && "border-t border-border")}>
@@ -103,7 +103,7 @@ export function HoldingPanel({
         </section>
 
         <section className="flex flex-col gap-1 -mx-6">
-          <h3 className="m-0 px-6 text-[12px] font-semibold uppercase tracking-wide text-text-3">Activity</h3>
+          <h3 className="ui-label m-0 px-6 text-text-3">Activity</h3>
           {activity.length === 0 ? (
             <p className="m-0 px-6 py-2 text-[13.5px] text-text-3">No recent activity for this holding.</p>
           ) : (

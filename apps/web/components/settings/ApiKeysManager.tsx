@@ -104,7 +104,7 @@ export function ApiKeysManager({ apiKeys, shortcutsEndpoint }: { apiKeys: ApiKey
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2.5 p-3 rounded-control bg-surface-2 border border-border">
-        <p className="text-[13.5px] text-text-3 uppercase tracking-wide font-medium">Endpoint</p>
+        <p className="ui-label text-text-3">Endpoint</p>
         <CopyRow value={shortcutsEndpoint} />
         <p className="text-[13.5px] text-text-2">
           Send a <code className="text-[13.5px] text-text bg-sunken px-1.5 py-0.5 rounded">POST</code> with header{" "}

@@ -175,11 +175,11 @@ export function ConnectionActionsProvider({
             </p>
             {accounts.length > 0 && (
               <div className="flex flex-col gap-2 rounded-tile border border-border bg-surface-2 p-3">
-                <span className="text-xs font-medium uppercase tracking-wide text-text-2">Stops updating</span>
+                <span className="ui-label text-text-2">Stops updating</span>
                 {accounts.slice(0, REVOKE_LIST_MAX).map((a) => (
                   <div key={a.id} className="flex justify-between gap-3 text-[13.5px] text-text">
                     <span className="truncate">{a.name}</span>
-                    {a.mask && <span className="font-mono text-[12.5px] text-text-3 flex-none">····{a.mask}</span>}
+                    {a.mask && <span className="font-mono text-[12px] text-text-3 flex-none">····{a.mask}</span>}
                   </div>
                 ))}
                 {accounts.length > REVOKE_LIST_MAX && <span className="text-[13.5px] text-text-3">and {accounts.length - REVOKE_LIST_MAX} more</span>}

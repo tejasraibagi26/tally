@@ -4,7 +4,6 @@ import { formatCents } from "@tally/core/money";
 import { NET_WORTH_CURRENCY } from "@tally/core/fx";
 import { isNearDeadline, type GoalStatus } from "@tally/core/goalMath";
 import { Card } from "@/components/ui/Card";
-import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { GOAL_STATUS_LABEL, daysLeftLabel, deadlineLabel } from "@/lib/goalCopy";
 import { GoalReached } from "@/components/goals/GoalReached";
 import type { GoalSummary } from "@/lib/goals";
@@ -29,10 +28,10 @@ const STATUS_ICON: Record<GoalStatus, typeof CheckCircle2> = {
 
 /** The verdict's own line: what it takes from here, or where you land. */
 function VerdictNumber({ summary: { projection: p } }: { summary: GoalSummary }) {
-  if (p.status === "ended") return <><M cents={p.gap} /> <span className="text-[14px] font-medium">short</span></>;
-  if (isNearDeadline(p)) return <><M cents={p.gap} /> <span className="text-[14px] font-medium">to go, {daysLeftLabel(p)}</span></>;
-  if (p.status === "off_track" && p.shortBy != null) return <><M cents={p.shortBy} /> <span className="text-[14px] font-medium">a month short</span></>;
-  if (p.neededPerMonth != null) return <><M cents={p.neededPerMonth} /> <span className="text-[14px] font-medium">a month from here</span></>;
+  if (p.status === "ended") return <><M cents={p.gap} /> <span className="text-[13.5px] font-medium">short</span></>;
+  if (isNearDeadline(p)) return <><M cents={p.gap} /> <span className="text-[13.5px] font-medium">to go, {daysLeftLabel(p)}</span></>;
+  if (p.status === "off_track" && p.shortBy != null) return <><M cents={p.shortBy} /> <span className="text-[13.5px] font-medium">a month short</span></>;
+  if (p.neededPerMonth != null) return <><M cents={p.neededPerMonth} /> <span className="text-[13.5px] font-medium">a month from here</span></>;
   return <>Needs a month of history</>;
 }
 
@@ -89,12 +88,12 @@ export function GoalStand({
     <Card className={cn("ui-hero p-5 lg:p-7 overflow-hidden", className)} style={style}>
       <div className="flex flex-col lg:flex-row lg:items-stretch gap-6 lg:gap-9">
         <div className="flex-1 min-w-0 flex flex-col">
-          <span className="text-xs font-semibold uppercase tracking-[0.07em] text-text-2">Net worth ({NET_WORTH_CURRENCY})</span>
-          <AnimatedNumber cents={netWorth} className="mt-1.5 font-display text-[40px] lg:text-[56px] leading-none text-text tabular money" />
-          {deltaLine && <span className="when-amounts-shown mt-2 text-[13px] text-text-2 tabular">{deltaLine}</span>}
+          <span className="ui-label text-text-2">Net worth ({NET_WORTH_CURRENCY})</span>
+          <span className="mt-1.5 font-display text-[40px] lg:text-[56px] leading-none text-text tabular money">{formatCents(netWorth)}</span>
+          {deltaLine && <span className="when-amounts-shown mt-2 text-[13.5px] text-text-2 tabular">{deltaLine}</span>}
 
           {goal && p?.status === "reached" ? (
-            <span className="mt-4 text-[13px] text-text-2 tabular">Goal set {deadlineLabel(goal.startDate)}, at <M cents={goal.startCents} /></span>
+            <span className="mt-4 text-[13.5px] text-text-2 tabular">Goal set {deadlineLabel(goal.startDate)}, at <M cents={goal.startCents} /></span>
           ) : goal && p ? (
             <div className="mt-6">
               <div
@@ -126,7 +125,7 @@ export function GoalStand({
               </div>
             </div>
           ) : (
-            <p className="mt-6 max-w-[46ch] text-[14px] text-text-2">
+            <p className="mt-6 max-w-[46ch] text-[13.5px] text-text-2">
               Set a net worth to reach by Dec 31 and every band below this one starts answering whether you will get there.
             </p>
           )}
@@ -144,10 +143,10 @@ export function GoalStand({
               <span className="font-display text-[28px] leading-tight text-text tabular">
                 <VerdictNumber summary={summary!} />
               </span>
-              <p className="m-0 text-[13px] text-text-2 tabular">
+              <p className="m-0 text-[13.5px] text-text-2 tabular">
                 <VerdictLine summary={summary!} />
               </p>
-              <Link href="/goals" className="mt-1 text-[13px] font-medium text-text underline underline-offset-2">
+              <Link href="/goals" className="mt-1 text-[13.5px] font-medium text-text underline underline-offset-2">
                 Your goal
               </Link>
             </>

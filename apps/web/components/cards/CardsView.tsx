@@ -72,12 +72,12 @@ function UtilBar({ view, className }: { view: CardView; className?: string }) {
 /** The row's status in words: paid, what's left, the due label, or overdue. */
 function Status({ card }: { card: CardItem }) {
   const v = card.view;
-  if (v.state === "paid") return <span className="text-[12.5px] font-semibold text-positive">✓ Paid in full</span>;
-  if (v.state === "noStatement") return <span className="text-[12.5px] text-text-3">{card.hasLiability ? "No statement yet" : "Statement details not sent yet"}</span>;
+  if (v.state === "paid") return <span className="text-[12px] font-semibold text-positive">✓ Paid in full</span>;
+  if (v.state === "noStatement") return <span className="text-[12px] text-text-3">{card.hasLiability ? "No statement yet" : "Statement details not sent yet"}</span>;
   const chip = v.state === "overdue" ? "bg-negative-subtle text-negative" : v.state === "dueSoon" ? "bg-warning-subtle text-warning" : "";
   if (chip) return <span className={cn("inline-flex h-6 items-center rounded-full px-2.5 text-[12px] font-semibold", chip)}>{v.dueLabel}</span>;
   return (
-    <span className="text-[12.5px] text-text-2 tabular">
+    <span className="text-[12px] text-text-2 tabular">
       {v.paid > 0 && v.left != null ? `${formatCents(v.left)} left · ` : ""}
       {v.dueLabel ?? "—"}
     </span>
@@ -122,12 +122,12 @@ export function CardsView({
     <>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 px-0.5">
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium uppercase tracking-wide text-text-3">You owe</span>
+          <span className="ui-label text-text-3">You owe</span>
           <span className="font-display text-[34px] leading-none text-text tabular money">{formatCents(totalOwed)}</span>
-          <span className="text-[12.5px] text-text-2">across {cards.length} card{cards.length === 1 ? "" : "s"}</span>
+          <span className="text-[12px] text-text-2">across {cards.length} card{cards.length === 1 ? "" : "s"}</span>
         </div>
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium uppercase tracking-wide text-text-3">Next payment</span>
+          <span className="ui-label text-text-3">Next payment</span>
           {next ? (
             <>
               <span
@@ -138,7 +138,7 @@ export function CardsView({
               >
                 {next.view.amountDue != null ? formatCents(next.view.amountDue) : formatCents(next.view.left ?? 0)}
               </span>
-              <span className="text-[12.5px] text-text-2">
+              <span className="text-[12px] text-text-2">
                 {next.displayName}
                 {next.mask ? ` ••${next.mask}` : ""} · {next.view.dueLabel ?? (next.dueDate ? `due ${shortDate(next.dueDate)}` : "")}
                 {next.view.amountDue == null && " · Min. unknown"}
@@ -147,14 +147,14 @@ export function CardsView({
           ) : (
             <>
               <span className="font-display text-[34px] leading-none text-positive">All paid</span>
-              <span className="text-[12.5px] text-text-2">Nothing due until your next statements close</span>
+              <span className="text-[12px] text-text-2">Nothing due until your next statements close</span>
             </>
           )}
         </div>
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium uppercase tracking-wide text-text-3">Credit used</span>
+          <span className="ui-label text-text-3">Credit used</span>
           <span className="font-display text-[34px] leading-none text-text tabular">{utilization.utilization != null ? formatPercent(utilization.utilization) : "—"}</span>
-          <span className="text-[12.5px] text-text-2">
+          <span className="text-[12px] text-text-2">
             {utilization.utilization != null ? (
               <>
                 <span className={healthHigh ? "text-warning" : "text-positive"}>{healthHigh ? "High" : "Healthy"}</span>
@@ -180,7 +180,7 @@ export function CardsView({
                   ••{c.mask ?? "----"}
                   {c.needsFix && c.asOf && ` · as of ${c.asOf}`}
                 </span>
-                {c.needsFix ? <span className="text-[12.5px] font-semibold text-negative">Needs reconnecting</span> : <Status card={c} />}
+                {c.needsFix ? <span className="text-[12px] font-semibold text-negative">Needs reconnecting</span> : <Status card={c} />}
               </span>
               <span className="flex flex-col items-end gap-0.5 flex-none">
                 <span className={cn("tabular money font-semibold", c.balance < 0 ? "text-positive" : "text-text")}>
@@ -201,7 +201,7 @@ export function CardsView({
       <div className="hidden lg:block rounded-card bg-surface border border-border overflow-x-auto">
         <table className="w-full min-w-[720px] border-collapse text-[13.5px]">
           <thead>
-            <tr className="text-left text-[12px] font-semibold uppercase tracking-wide text-text-3 border-b border-border">
+            <tr className="ui-label text-left text-text-3 border-b border-border">
               <th className="px-4 py-2.5 font-semibold">Card</th>
               <th className="px-4 py-2.5 font-semibold">Balance · used</th>
               <th className="px-4 py-2.5 font-semibold text-right">Statement</th>
@@ -250,7 +250,7 @@ export function CardsView({
                   <td className="px-4 py-3 text-right tabular money text-text-2">{c.statementDate ? formatCents(c.view.paid) : "—"}</td>
                   <td className="px-4 py-3">
                     {c.needsFix && c.itemId ? (
-                      <Link href={`/accounts?bank=${c.itemId}`} onClick={(e) => e.stopPropagation()} className="text-[12.5px] font-semibold text-negative">
+                      <Link href={`/accounts?bank=${c.itemId}`} onClick={(e) => e.stopPropagation()} className="text-[12px] font-semibold text-negative">
                         Reconnect
                       </Link>
                     ) : (
@@ -325,7 +325,7 @@ function CardPanel({ card, onClose }: { card: CardItem | null; onClose: () => vo
             <CardTile bankName={card.bankName} color={card.color} logo={card.logo} network={card.network} size="lg" mask={card.mask} />
             <div className="flex flex-col gap-0.5 min-w-0">
               <span className="text-[16px] font-semibold text-text truncate">{card.displayName}</span>
-              <span className="text-[12.5px] text-text-3">{card.bankName}</span>
+              <span className="text-[12px] text-text-3">{card.bankName}</span>
             </div>
           </div>
           <button onClick={onClose} aria-label="Close" title="Close (Esc)" className="text-text-3 hover:text-text text-lg leading-none">
@@ -361,7 +361,7 @@ function CardPanel({ card, onClose }: { card: CardItem | null; onClose: () => vo
         )}
 
         <section className="flex flex-col gap-3">
-          <h3 className="m-0 text-[12px] font-semibold uppercase tracking-wide text-text-3">This statement</h3>
+          <h3 className="ui-label m-0 text-text-3">This statement</h3>
           {card.statementDate ? (
             <>
               <div className="flex items-center px-1" aria-hidden="true">
@@ -387,7 +387,7 @@ function CardPanel({ card, onClose }: { card: CardItem | null; onClose: () => vo
                 <Row label="Minimum" value={card.minimum == null ? "Unknown" : v.minimumMet ? "✓ Covered" : formatCents(card.minimum)} tone={v.minimumMet ? "text-positive" : undefined} />
               </dl>
               {v.left != null && v.left > 0 && card.dueDate && (
-                <p className="m-0 text-[12.5px] text-text-2 leading-snug">
+                <p className="m-0 text-[12px] text-text-2 leading-snug">
                   Paying {formatCents(v.left)} by {shortDate(card.dueDate)} usually means no interest on purchases.
                 </p>
               )}
@@ -399,8 +399,8 @@ function CardPanel({ card, onClose }: { card: CardItem | null; onClose: () => vo
 
         <section className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between">
-            <h3 className="m-0 text-[12px] font-semibold uppercase tracking-wide text-text-3">{card.statementDate ? "Since the statement" : "Recent charges"}</h3>
-            <Link href={`/transactions?${txQuery}`} className="text-[12.5px] font-medium text-brand">
+            <h3 className="ui-label m-0 text-text-3">{card.statementDate ? "Since the statement" : "Recent charges"}</h3>
+            <Link href={`/transactions?${txQuery}`} className="text-[12px] font-medium text-brand">
               {charges ? `All ${charges.total}` : "View all"} →
             </Link>
           </div>
@@ -421,7 +421,7 @@ function CardPanel({ card, onClose }: { card: CardItem | null; onClose: () => vo
                     <CategoryAvatar categoryName={t.categoryName} pfcDetailed={t.pfcDetailed} colorSlot={t.categoryColorSlot} isTransfer={t.isTransfer} uncategorized={!t.categoryId && !t.isTransfer} size={28} />
                     <span className="flex-1 min-w-0 truncate text-[13.5px] text-text">
                       {name}
-                      {t.isPending && <span className="ml-1.5 text-[12px] italic text-text-3">pending</span>}
+                      {t.isPending && <span className="ml-1.5 text-[12px] text-text-3">pending</span>}
                     </span>
                     <span className="text-[12px] text-text-3">{shortDate(t.postedDate)}</span>
                     <span className={cn("w-20 text-right text-[13.5px] tabular money", t.amount > 0 ? "text-positive" : "text-text")}>{formatCents(t.amount, { signed: true })}</span>
@@ -434,7 +434,7 @@ function CardPanel({ card, onClose }: { card: CardItem | null; onClose: () => vo
 
         {card.aprs.length > 0 && (
           <section className="flex flex-col gap-2">
-            <h3 className="m-0 text-[12px] font-semibold uppercase tracking-wide text-text-3">Interest rates</h3>
+            <h3 className="ui-label m-0 text-text-3">Interest rates</h3>
             <dl className="m-0 flex flex-col text-[13.5px]">
               {card.aprs.map((a) => (
                 <Row key={a.apr_type} label={APR_TYPE_LABEL[a.apr_type] ?? a.apr_type} value={`${a.apr_percentage.toFixed(2)}%`} />
@@ -444,7 +444,7 @@ function CardPanel({ card, onClose }: { card: CardItem | null; onClose: () => vo
         )}
 
         <section className="flex flex-col gap-2 pt-3 border-t border-border">
-          <h3 className="m-0 text-[12px] font-semibold uppercase tracking-wide text-text-3">Card</h3>
+          <h3 className="ui-label m-0 text-text-3">Card</h3>
           <div className="flex items-center justify-between gap-3 text-[13.5px]">
             <span className="text-text-2">Name on Tally</span>
             <AccountNicknameEditor accountId={card.accountId} name={card.name} nickname={card.nickname} className="text-text text-right" />

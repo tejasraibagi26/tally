@@ -26,7 +26,7 @@ const toneClass: Record<LabelTone, string> = {
 };
 
 function fmt(c: number) {
-  return formatCents(c).replace(/\.00$/, "");
+  return formatCents(c);
 }
 
 function monthName(month: string, withYear = false) {
@@ -102,7 +102,7 @@ export function BudgetsView({
         <Card className="lg:col-span-2 overflow-hidden">
           {groups.map((g, gi) => (
             <section key={g.name} className={cn(gi > 0 && "border-t border-border")}>
-              <div className="flex items-center justify-between px-5 pt-3.5 pb-1.5 text-[12px] font-semibold uppercase tracking-wide text-text-3">
+              <div className="ui-label flex items-center justify-between px-5 pt-3.5 pb-1.5 text-text-3">
                 <h2 className="m-0 text-[12px] font-semibold">{g.name}</h2>
                 <span className="tabular normal-case tracking-normal font-medium text-xs">
                   {fmt(g.spent)} of {fmt(g.budgeted)}
@@ -130,7 +130,7 @@ export function BudgetsView({
           <Card className="p-5 flex flex-col gap-2">
             {ctx.phase === "past" ? (
               <>
-                <span className="text-xs font-medium uppercase tracking-wide text-text-3">{monthName(month)} · finished</span>
+                <span className="ui-label text-text-3">{monthName(month)} · finished</span>
                 <span className={cn("font-display text-[40px] leading-none tabular", summary.left < 0 ? "text-negative" : "text-positive")}>
                   {fmt(Math.abs(summary.left))} {summary.left < 0 ? "over" : "under"}
                 </span>
@@ -141,18 +141,18 @@ export function BudgetsView({
               </>
             ) : (
               <>
-                <span className="text-xs font-medium uppercase tracking-wide text-text-3">{summary.left < 0 ? "Over budget" : "Left to spend"}</span>
+                <span className="ui-label text-text-3">{summary.left < 0 ? "Over budget" : "Left to spend"}</span>
                 <span className={cn("font-display text-[40px] leading-none tabular", summary.left < 0 ? "text-negative" : "text-text")}>{fmt(Math.abs(summary.left))}</span>
                 <span className="text-[13.5px] text-text-2">
                   {summary.perDay != null ? `About ${fmt(summary.perDay)} a day for ${summary.daysLeft} day${summary.daysLeft === 1 ? "" : "s"}` : ctx.phase === "future" ? "Budget for the month" : "Nothing left this month"}
                 </span>
                 <div className="grid grid-cols-2 gap-2 border-t border-border pt-3 mt-2">
                   <div className="flex flex-col gap-0.5">
-                    <span className="text-xs font-medium uppercase tracking-wide text-text-3">Spent</span>
+                    <span className="ui-label text-text-3">Spent</span>
                     <span className="tabular font-semibold text-text">{fmt(summary.spent)}</span>
                   </div>
                   <div className="flex flex-col gap-0.5">
-                    <span className="text-xs font-medium uppercase tracking-wide text-text-3">Budgeted</span>
+                    <span className="ui-label text-text-3">Budgeted</span>
                     <span className="tabular font-semibold text-text">{fmt(summary.budgeted)}</span>
                   </div>
                 </div>

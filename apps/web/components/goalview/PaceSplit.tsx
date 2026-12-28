@@ -48,7 +48,7 @@ export function PaceSplit({ summary, children }: { summary: GoalSummary; childre
       <CardHeader title="Why net worth is moving" action={<Link href="/goals" className="text-brand text-[13.5px]">Your goal →</Link>} />
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px]">
         <div className="p-5 lg:border-r border-border">
-          <span className="text-xs font-semibold uppercase tracking-[0.07em] text-text-3">
+          <span className="ui-label text-text-3">
             Average month, last {PACE_MONTHS} full months
           </span>
 
@@ -64,7 +64,7 @@ export function PaceSplit({ summary, children }: { summary: GoalSummary; childre
                 {/* Hangs to the left of the mark. Anchored at it, a nowrap
                     label starting 88% along ran straight off the card. */}
                 <span
-                  className="absolute -top-6 whitespace-nowrap pr-1.5 text-[11.5px] font-semibold text-text-3 tabular"
+                  className="absolute -top-6 whitespace-nowrap pr-1.5 text-[12px] font-semibold text-text-3 tabular"
                   style={{ right: `${(1 - MARK_PCT) * 100}%` }}
                 >
                   Goal needs <M cents={needed} />
@@ -77,7 +77,7 @@ export function PaceSplit({ summary, children }: { summary: GoalSummary; childre
             {saving != null && (
               <span className="flex gap-2.5 max-w-[31ch]">
                 <span className="mt-1 w-2.5 h-2.5 flex-none rounded-[2px] bg-brand" aria-hidden="true" />
-                <span className="text-[13px] text-text-3">
+                <span className="text-[13.5px] text-text-3">
                   <span className="block font-medium text-text tabular"><M cents={saving} /> saved</span>
                   Income minus everything you spent. The only half you steer.
                 </span>
@@ -86,7 +86,7 @@ export function PaceSplit({ summary, children }: { summary: GoalSummary; childre
             {other != null && (
               <span className="flex gap-2.5 max-w-[31ch]">
                 <span className="mt-1 w-2.5 h-2.5 flex-none rounded-[2px] bg-brand-subtle border border-brand-border" aria-hidden="true" />
-                <span className="text-[13px] text-text-3">
+                <span className="text-[13.5px] text-text-3">
                   <span className="block font-medium text-text tabular"><M cents={other} /> markets and debt</span>
                   Portfolio moves and principal paid down. Not a decision.
                 </span>
@@ -95,19 +95,19 @@ export function PaceSplit({ summary, children }: { summary: GoalSummary; childre
           </div>
 
           {shortfall != null && saving != null && (
-            <p className="mt-5 pt-4 border-t border-border text-[14px] text-text-2 tabular">
+            <p className="mt-5 pt-4 border-t border-border text-[13.5px] text-text-2 tabular">
               So the gap is not <M cents={shortfall} /> of investing luck. It is{" "}
               <span className="font-medium text-text"><M cents={shortfall} /> a month of spending</span>, which would take your saving
               to <M cents={saving + shortfall} />.
             </p>
           )}
           {near && (
-            <p className="mt-5 pt-4 border-t border-border text-[14px] text-text-2 tabular">
+            <p className="mt-5 pt-4 border-t border-border text-[13.5px] text-text-2 tabular">
               <M cents={p.gap} /> closes it, with {daysLeftLabel(p)}. Anything you don&apos;t spend before then counts.
             </p>
           )}
           {!near && shortfall == null && p.status !== "ended" && (
-            <p className="mt-5 pt-4 border-t border-border text-[14px] text-text-2">
+            <p className="mt-5 pt-4 border-t border-border text-[13.5px] text-text-2">
               {p.status === "reached" ? "You reached the goal. Holding the saving half is what keeps it there." : "Your pace is ahead of what the goal needs. Holding the saving half is what keeps it there."}
             </p>
           )}

@@ -50,7 +50,7 @@ export function SettingsRow({
 }) {
   const Title = htmlFor ? "label" : "span";
   return (
-    <div className={cn("flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-2 px-[18px] py-3.5 min-h-14", className)}>
+    <div className={cn("flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-2 px-5 py-3.5 min-h-14", className)}>
       <div className="flex-1 min-w-[200px] flex flex-col gap-0.5">
         <Title htmlFor={htmlFor} className="text-[15px] font-medium text-text">
           {title}
@@ -64,5 +64,5 @@ export function SettingsRow({
 
 /** A full-width block inside a group (a manager list, a history list) that isn't a single row. */
 export function SettingsBlock({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("px-[18px] py-4", className)}>{children}</div>;
+  return <div className={cn("px-5 py-4", className)}>{children}</div>;
 }

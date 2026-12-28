@@ -22,7 +22,7 @@ export function ConnectionHealth({ banks }: { banks: { name: string; level: Heal
 
   return (
     <div className="bg-surface p-[18px_24px] flex flex-col gap-2 sm:col-span-2 lg:col-span-1">
-      <span className="text-xs font-medium uppercase tracking-wide text-text-3">Connections</span>
+      <span className="ui-label text-text-3">Connections</span>
       <div className="flex items-center gap-3">
         <span className="font-display text-3xl tabular text-text">{banks.length}</span>
         {banks.length <= MAX_STROKES && <TallyStrokes banks={banks} />}

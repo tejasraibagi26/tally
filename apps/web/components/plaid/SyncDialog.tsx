@@ -123,7 +123,7 @@ export function SyncDialog({ state, onClose, onRetry }: { state: SyncDialogState
                 {row.label}
                 <span
                   className={cn(
-                    "ml-auto text-[12.5px] whitespace-nowrap tabular-nums",
+                    "ml-auto text-[12px] whitespace-nowrap tabular-nums",
                     row.status === "failed" ? "text-negative" : row.status === "done" ? "text-positive" : "text-text-3",
                   )}
                 >

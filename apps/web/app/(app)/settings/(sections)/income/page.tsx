@@ -73,7 +73,7 @@ export default async function IncomeSettingsPage() {
           </span>
           {paycheque?.confident ? (
             <div className="flex flex-col gap-0.5 min-w-0">
-              <span className="text-xs font-bold uppercase tracking-[0.08em] text-positive">Next paycheque</span>
+              <span className="ui-label text-positive">Next paycheque</span>
               <span className="text-[16px] font-semibold text-text">
                 {paydayLabel(paycheque.nextDate)} · about <span className="money money-fit"><span>{formatCents(Math.round(paycheque.amount / 100) * 100)}</span></span>
               </span>
@@ -84,13 +84,13 @@ export default async function IncomeSettingsPage() {
             </div>
           ) : paycheque ? (
             <div className="flex flex-col gap-0.5 min-w-0">
-              <span className="text-xs font-bold uppercase tracking-[0.08em] text-text-3">Next paycheque</span>
+              <span className="ui-label text-text-3">Next paycheque</span>
               <span className="text-[13.5px] text-text">Your pay from {paycheque.label} hasn&apos;t landed on a steady schedule lately. The last few came {paycheque.dates.slice(-4).map(paydayLabel).join("; ")}.</span>
               <span className="text-[13.5px] text-text-2">Until it does, payday comes from your income schedule, or the end of the month.</span>
             </div>
           ) : (
             <div className="flex flex-col gap-0.5 min-w-0">
-              <span className="text-xs font-bold uppercase tracking-[0.08em] text-text-3">Next paycheque</span>
+              <span className="ui-label text-text-3">Next paycheque</span>
               <span className="text-[13.5px] text-text">No steady paycheque found yet.</span>
               <span className="text-[13.5px] text-text-2">Set your pay&apos;s category to Income and turn on &quot;Always use&quot;. After three paydays, Tally predicts the next one.</span>
             </div>

@@ -2,39 +2,16 @@ const DAY_COLS = [30, 40, 50, 60, 70, 80, 90];
 const DAY_ROWS = [52, 64];
 const HIGHLIGHTED_DAY = { cx: 60, cy: 64 };
 
-const SPARKLES = [
-  { cx: 12, cy: 22, duration: "3.6s", delay: "0s" },
-  { cx: 109, cy: 32, duration: "4.2s", delay: "0.7s" },
-  { cx: 100, cy: 80, duration: "3.9s", delay: "1.4s" },
-];
-
 /**
  * Replaces the plain Receipt icon for "no transactions in {month}" — a
  * calendar card that's checked a date and come up empty, rather than a
- * generic empty-inbox icon. Self-contained (unlike EmptyState's icon path,
- * it drives its own pop-in + idle animation) so it drops straight into
- * EmptyState's `illustration` prop. Respects prefers-reduced-motion via the
- * global override in globals.css, same as every other empty-state animation.
+ * generic empty-inbox icon. Still, like every empty state. Goes in
+ * EmptyState's `illustration` prop.
  */
 export function EmptyPeriodIllustration() {
   return (
     <svg viewBox="0 0 120 96" width={112} height={90} role="presentation" aria-hidden="true">
-      {SPARKLES.map((s, i) => (
-        <circle
-          key={i}
-          cx={s.cx}
-          cy={s.cy}
-          r={2}
-          fill="var(--brand-border)"
-          style={{ animation: `empty-sparkle-drift ${s.duration} ease-in-out ${s.delay} infinite` }}
-        />
-      ))}
-      <g
-        style={{
-          transformOrigin: "60px 55px",
-          animation: "empty-pop 450ms ease-out both, empty-card-tilt 5s ease-in-out 450ms infinite",
-        }}
-      >
+      <g>
         <rect x={44} y={14} width={6} height={14} rx={3} fill="var(--border-strong)" />
         <rect x={70} y={14} width={6} height={14} rx={3} fill="var(--border-strong)" />
         <rect x={18} y={24} width={84} height={62} rx={12} fill="var(--surface)" stroke="var(--border-strong)" strokeWidth={2} />
@@ -48,11 +25,11 @@ export function EmptyPeriodIllustration() {
         <circle
           cx={HIGHLIGHTED_DAY.cx}
           cy={HIGHLIGHTED_DAY.cy}
-          r={4}
+          r={7}
           fill="none"
           stroke="var(--brand)"
           strokeWidth={1.5}
-          style={{ animation: "empty-ring-pulse 2.2s ease-out infinite", transformOrigin: `${HIGHLIGHTED_DAY.cx}px ${HIGHLIGHTED_DAY.cy}px` }}
+          opacity={0.4}
         />
       </g>
     </svg>

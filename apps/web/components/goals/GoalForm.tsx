@@ -125,7 +125,7 @@ export function GoalForm({
             leaves the figure stranded a card's width from its "$". */}
         <div className="flex flex-wrap items-end gap-4">
           <label className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium uppercase tracking-[0.06em] text-text-2">Net worth to reach</span>
+            <span className="ui-label text-text-2">Net worth to reach</span>
             <span className="flex items-center h-10 w-[220px] rounded-control border border-border-strong bg-surface px-3 gap-1.5 focus-within:outline focus-within:outline-2 focus-within:outline-info">
               <span className="text-text-3 text-[15px]">$</span>
               <input
@@ -141,7 +141,7 @@ export function GoalForm({
           </label>
           {!nextYear && (
           <label className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium uppercase tracking-[0.06em] text-text-2">By</span>
+            <span className="ui-label text-text-2">By</span>
             <input
               type="date"
               value={date}

@@ -223,9 +223,9 @@ export function TransactionsList({
     <>
       {groups.map((g) => (
         <section key={g.date}>
-          <div className="sticky top-0 z-10 flex items-center justify-between px-4 py-1.5 bg-sunken border-b border-border text-[12px] font-semibold uppercase tracking-wide text-text-3">
-            <h3 className="m-0 text-[12px] font-semibold">{g.label}</h3>
-            <span className="tabular normal-case tracking-normal font-medium text-xs">{formatCents(g.net, { signed: true })}</span>
+          <div className="ui-label sticky top-0 z-10 flex items-center justify-between px-4 py-1.5 bg-sunken border-b border-border text-text-3">
+            <h3 className="m-0">{g.label}</h3>
+            <span className="tabular">{formatCents(g.net, { signed: true })}</span>
           </div>
           {g.rows.map((t) => {
             const v = describeTransactionRow(
@@ -267,7 +267,7 @@ export function TransactionsList({
                     {v.recurring && <RefreshCw size={12} className="text-text-3 flex-none" aria-label="Recurring" />}
                     <span className={cn("text-[15px] truncate", v.amountTone === "muted" ? "text-text-2" : "text-text")}>{display}</span>
                     {v.mark && (
-                      <span className={cn("flex-none text-[12px]", v.mark.kind === "pending" ? "italic text-text-3" : "px-1.5 py-px rounded-full bg-sunken text-text-3")}>{v.mark.text}</span>
+                      <span className={cn("flex-none text-[12px]", v.mark.kind === "pending" ? "text-text-3" : "px-1.5 py-px rounded-full bg-sunken text-text-3")}>{v.mark.text}</span>
                     )}
                   </span>
                   <span className="lg:hidden flex items-center gap-1.5 text-xs text-text-3 min-w-0">
@@ -278,7 +278,7 @@ export function TransactionsList({
                 <span className="hidden lg:flex relative min-w-0">
                   <CategoryChip t={t} category={category} splitCats={splitCats} uncategorized={v.uncategorized} transfer={t.isTransfer} onOpen={() => setPickerFor(t.id)} />
                 </span>
-                <span className="hidden lg:block text-[12.5px] text-text-3 truncate">{account?.name ?? "—"}</span>
+                <span className="hidden lg:block text-[12px] text-text-3 truncate">{account?.name ?? "—"}</span>
                 <span className={cn("text-right tabular text-[15px] font-medium", v.amountTone === "positive" ? "text-positive" : v.amountTone === "muted" ? "text-text-3" : "text-text", v.struck && "line-through")}>
                   {formatCents(t.amount, { signed: true })}
                 </span>
@@ -382,7 +382,6 @@ function CategoryChip({
         uncategorized ? "border border-dashed border-warning text-warning" : "bg-surface-2 text-text-2 hover:bg-raised-hover hover:text-text",
       )}
     >
-      {!uncategorized && <span className="w-1.5 h-1.5 rounded-full flex-none" style={{ background: category ? `var(--series-${category.colorSlot})` : "var(--text-3)" }} />}
       <span className="truncate">{uncategorized ? "Choose category" : (category?.name ?? prettifyPfc(t.pfcDetailed))}</span>
     </button>
   );

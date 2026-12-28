@@ -15,15 +15,16 @@ import { showToast } from "@/lib/toast";
 import type { BudgetLine, UnbudgetedSpend } from "@/lib/budgets";
 
 function fmt(c: number) {
-  return formatCents(c).replace(/\.00$/, "");
+  return formatCents(c);
 }
 
 /**
- * One meaning per colour, bar and text alike. A settled bar (paid, or not
- * this month) has no verdict, so it wears the category's own colour.
+ * One meaning per colour, bar and text alike: the verdict. A settled bar
+ * (paid, or not this month) has none, so it is neutral. The dot beside the
+ * name carries the category's colour.
  */
-function toneFill(tone: BudgetTone, colorSlot: number): string {
-  if (tone === "settled") return `var(--series-${colorSlot})`;
+function toneFill(tone: BudgetTone): string {
+  if (tone === "settled") return "color-mix(in srgb, var(--text-3) 55%, var(--sunken))";
   return tone === "ahead" ? "var(--marigold)" : tone === "over" ? "var(--negative)" : "var(--brand)";
 }
 const TONE_TEXT: Record<BudgetTone, string> = {
@@ -113,7 +114,7 @@ export function BudgetsGoalView({
   );
 
   // One column template for every row. Below lg the cells stack.
-  const cols = "lg:grid-cols-[minmax(0,240px)_minmax(0,1fr)_120px] lg:items-center";
+  const cols = "lg:grid-cols-[minmax(0,240px)_minmax(0,1fr)_160px] lg:items-center";
 
   return (
     <>
@@ -121,7 +122,7 @@ export function BudgetsGoalView({
           the page opens on the same trade-off every row below repeats. */}
       <Card className="flex flex-wrap items-end gap-x-9 gap-y-5 p-5">
         <div className="flex flex-col gap-0.5">
-          <span className="text-xs font-semibold uppercase tracking-[0.07em] text-text-3">
+          <span className="ui-label text-text-3">
             {summary.left < 0 ? "Over budget" : ctx.phase === "past" ? "Left unspent" : "Left to spend"}
           </span>
           <span className={cn("font-display text-[30px] leading-tight tabular money", summary.left < 0 ? "text-negative" : "text-text")}>
@@ -129,36 +130,36 @@ export function BudgetsGoalView({
           </span>
         </div>
         <div className="flex flex-col gap-0.5">
-          <span className="text-xs font-semibold uppercase tracking-[0.07em] text-text-3">Spent</span>
+          <span className="ui-label text-text-3">Spent</span>
           <span className="font-display text-[30px] leading-tight tabular money text-text">{fmt(summary.spent)}</span>
         </div>
         <div className="flex flex-col gap-0.5">
-          <span className="text-xs font-semibold uppercase tracking-[0.07em] text-text-3">Budgeted</span>
+          <span className="ui-label text-text-3">Budgeted</span>
           <span className="font-display text-[30px] leading-tight tabular money text-text-3">{fmt(summary.budgeted)}</span>
         </div>
         {costingDays != null && (
           <div className="flex flex-col gap-0.5">
-            <span className="text-xs font-semibold uppercase tracking-[0.07em] text-text-3">Costing the goal</span>
+            <span className="ui-label text-text-3">Costing the goal</span>
             <span className={cn("font-display text-[30px] leading-tight tabular", costingDays > 0 ? "text-negative" : "text-text")}>
               {costingDays > 0 ? daysLabel(costingDays) : "Nothing"}
             </span>
           </div>
         )}
-        {note && <div className="ml-auto max-w-[44ch] text-[13px] text-text-2">{note}</div>}
+        {note && <div className="ml-auto max-w-[44ch] text-[13.5px] text-text-2">{note}</div>}
       </Card>
 
       <Card className="overflow-hidden">
-        <div className="flex items-baseline justify-between gap-4 border-b border-border px-5 py-[14px]">
+        <div className="flex items-baseline justify-between gap-4 border-b border-border px-5 py-4">
           <h2 className="ui-card-title m-0 text-xl font-semibold text-text">
             {budgets.length} {budgets.length === 1 ? "budget" : "budgets"}
           </h2>
           {current ? (
-            <span className="flex items-center gap-2 text-[13px] text-text-3">
+            <span className="flex items-center gap-2 text-[13.5px] text-text-3">
               <span className="h-3.5 w-0.5 rounded-full bg-text" aria-hidden="true" />
               marks today
             </span>
           ) : (
-            <span className="text-[13px] text-text-3">Pick a row to edit it</span>
+            <span className="text-[13.5px] text-text-3">Pick a row to edit it</span>
           )}
         </div>
 
@@ -177,17 +178,17 @@ export function BudgetsGoalView({
                 <span className="h-2 w-2 flex-none rounded-full" style={{ background: `var(--series-${line.colorSlot})` }} aria-hidden="true" />
                 <span className="truncate text-[15px] font-medium text-text">{line.categoryName}</span>
               </span>
-              {whatFor(line) && <span className="pl-4 text-[12.5px] text-text-3">{whatFor(line)}</span>}
+              {whatFor(line) && <span className="pl-4 text-[12px] text-text-3">{whatFor(line)}</span>}
             </span>
 
             <span className="flex flex-col gap-2">
               {/* What's spent, as a share of the budget, with today marked:
                   a fill past the mark is spending ahead of the month. */}
               <span className="relative block h-2 rounded-full bg-sunken" aria-hidden="true">
-                <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${status.spentPct * 100}%`, background: toneFill(status.tone, line.colorSlot) }} />
+                <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${status.spentPct * 100}%`, background: toneFill(status.tone) }} />
                 {current && <span className="absolute -inset-y-1 w-0.5 rounded-full bg-text" style={{ left: `${r.todayPct * 100}%` }} />}
               </span>
-              <span className="text-[13px] tabular">
+              <span className="text-[13.5px] tabular">
                 <span className={TONE_TEXT[status.tone]}>{status.text}</span>
                 {status.cost && <span className="text-negative">{status.cost}</span>}
               </span>
@@ -197,7 +198,7 @@ export function BudgetsGoalView({
               <span className={cn("font-display text-[23px] leading-tight tabular money", r.left < 0 ? "text-negative" : "text-text")}>
                 {status.text === "Paid" ? "Paid" : fmt(Math.abs(r.left))}
               </span>
-              <span className="font-mono text-[11px] leading-snug tabular money text-text-3">
+              <span className="font-mono text-[12px] leading-snug tabular money text-text-3">
                 {status.text === "Paid" ? formatCents(available) : `${r.left < 0 ? "over" : "left of"} ${formatCents(available)}`}
               </span>
             </span>

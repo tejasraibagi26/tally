@@ -20,9 +20,9 @@ function dayLabel(date: string): string {
 function tile(date: string) {
   const d = new Date(`${date}T00:00:00Z`);
   return {
-    weekday: d.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" }).toUpperCase(),
+    weekday: d.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" }),
     day: String(d.getUTCDate()),
-    month: d.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }).toUpperCase(),
+    month: d.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }),
   };
 }
 
@@ -82,9 +82,9 @@ export function ForecastLedger({
                 isToday ? "border-brand bg-brand-subtle text-brand" : "border-border bg-surface-2 text-text",
               )}
             >
-              <span className={cn("text-[10px] font-semibold tracking-wider", !isToday && "text-text-3")}>{isToday ? "TODAY" : t.weekday}</span>
+              <span className={cn("text-[12px] font-medium", !isToday && "text-text-3")}>{isToday ? "Today" : t.weekday}</span>
               <span className="money mt-1 text-[18px] font-semibold tabular">{t.day}</span>
-              <span className={cn("mt-0.5 text-[10px] font-semibold tracking-wider", !isToday && "text-text-3")}>{t.month}</span>
+              <span className={cn("mt-0.5 text-[12px] font-medium", !isToday && "text-text-3")}>{t.month}</span>
             </div>
 
             <div className="flex min-w-0 flex-col">
@@ -120,7 +120,7 @@ export function ForecastLedger({
               ))}
 
               {after != null && (
-                <div className="mt-1 flex items-center justify-end gap-2 text-[12.5px]">
+                <div className="mt-1 flex items-center justify-end gap-2 text-[12px]">
                   {short && (
                     <span className="flex items-center gap-1 font-semibold text-negative">
                       <AlertTriangle className="size-3.5" strokeWidth={2.5} aria-hidden />

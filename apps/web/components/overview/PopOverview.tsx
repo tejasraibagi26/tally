@@ -17,7 +17,7 @@ export function OnPaceCard({ streak, dailyPace, today, href, className }: { stre
   const fresh = isFirstDayOfMonth(today);
   return (
     <Card className={cn("ui-marigold p-5 flex flex-col gap-2", className)}>
-      <span className="text-xs font-semibold uppercase tracking-[0.08em]">On-pace days</span>
+      <span className="ui-label">On-pace days</span>
       <div className="flex items-center gap-3.5 min-h-[40px]">
         {fresh ? (
           <span className="font-display text-[30px] leading-none">New month</span>

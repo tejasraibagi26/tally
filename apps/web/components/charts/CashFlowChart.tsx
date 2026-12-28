@@ -47,7 +47,7 @@ function Row({ color, label, value }: { color: string; label: string; value: Rea
 
 function Legend({ items }: { items: { label: string; swatch: React.CSSProperties }[] }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px]">
       {items.map((i) => (
         <span key={i.label} className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-[3px] box-border" style={i.swatch} />
@@ -88,7 +88,7 @@ export function CashFlowChart({ months }: { months: CashFlowMonth[] }) {
           </span>
           {summary.savingsRate != null && (
             <span
-              className={`inline-flex px-2 py-0.5 rounded-full text-[12.5px] font-medium ${summary.savingsRate >= 0 ? "bg-positive-subtle text-positive" : "bg-negative-subtle text-negative"}`}
+              className={`inline-flex px-2 py-0.5 rounded-full text-[12px] font-medium ${summary.savingsRate >= 0 ? "bg-positive-subtle text-positive" : "bg-negative-subtle text-negative"}`}
             >
               {formatPercent(summary.savingsRate)} savings rate
             </span>
@@ -171,7 +171,7 @@ function NetBars({ months, avgSaved, showAvg }: { months: CashFlowMonth[]; avgSa
               return (
                 <div key={m.month} className="relative" onMouseEnter={() => setHover(i)}>
                   <span
-                    className={`absolute inset-x-0 text-center text-[12.5px] font-bold tabular ${partial ? "text-text-2" : up ? "text-positive" : "text-negative"}`}
+                    className={`absolute inset-x-0 text-center text-[12px] font-bold tabular ${partial ? "text-text-2" : up ? "text-positive" : "text-negative"}`}
                     style={{ top: up ? barTop - 20 : barTop + h + 4 }}
                   >
                     <span className="money">

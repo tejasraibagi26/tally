@@ -39,9 +39,9 @@ export function GoalReached({ summary, today, hero = false }: { summary: GoalSum
           {/* With amounts hidden, words instead of a sentence full of dots. */}
           <span className="when-amounts-hidden font-display text-[28px] leading-tight text-text">Goal reached</span>
           <span className="when-amounts-shown flex flex-col sm:block font-display text-[28px] leading-tight text-text tabular">
-            <span className="max-sm:font-ui max-sm:text-[14px] max-sm:text-text-2">You passed</span> <M cents={p.target} />
+            <span className="max-sm:font-ui max-sm:text-[13.5px] max-sm:text-text-2">You passed</span> <M cents={p.target} />
           </span>
-          <span className="when-amounts-shown text-[14px] text-text-2 tabular">
+          <span className="when-amounts-shown text-[13.5px] text-text-2 tabular">
             {p.current > p.target ? <><M cents={p.current - p.target} /> past your goal</> : <>Right on your goal</>}
           </span>
         </div>
@@ -58,7 +58,7 @@ export function GoalReached({ summary, today, hero = false }: { summary: GoalSum
             style={{ left: `${mark}%` }}
           />
         </div>
-        <div className="mt-2 flex flex-wrap justify-between gap-x-6 gap-y-1 text-[12.5px] text-text-2 tabular">
+        <div className="mt-2 flex flex-wrap justify-between gap-x-6 gap-y-1 text-[12px] text-text-2 tabular">
           <span>
             Up <M cents={p.current - goal.startCents} /> since {deadlineLabel(goal.startDate)}
           </span>
@@ -70,7 +70,7 @@ export function GoalReached({ summary, today, hero = false }: { summary: GoalSum
       </div>
 
       {next && (
-        <p className="m-0 text-[14px] text-text-2 tabular">
+        <p className="m-0 text-[13.5px] text-text-2 tabular">
           Your {next.deadline.slice(0, 4)} goal: <span className="font-medium text-text"><M cents={next.targetCents} /></span>, from {deadlineLabel(next.startDate)}.{" "}
           <Link href="/goals#next" className="font-medium text-text underline underline-offset-2">Change</Link>
         </p>

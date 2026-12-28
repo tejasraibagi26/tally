@@ -25,7 +25,7 @@ TYPE
 - UI: Inter (400/500/600). All tabular numbers use tabular-nums.
 - Mono: JetBrains Mono, for tickers, account masks, IDs, and API-ish strings.
 - Scale: display 56/40/32; h1 24/600; h2 20/600; h3 16/600; body 15/1.55;
-  small 13.5; label 12/500 uppercase with 0.06em tracking; mono 12.5.
+  small 13.5; label 13.5/500 in sentence case; mono 12.5.
 
 COLOR — light
   canvas #F1F0EC · surface #FFFFFF · surface-2 #F8F8F5 · sunken #ECEBE6
@@ -168,12 +168,14 @@ The mockups are in the Tally Rebrand canvas artifact.
 | `body` | Inter | 15 / 1.55 | 400 | Default |
 | `body-strong` | Inter | 15 / 1.55 | 500 | Table primary cell |
 | `small` | Inter | 13.5 / 1.5 | 400 | Secondary metadata |
-| `label` | Inter | 12 / 1.2 | 500 | Uppercase, letter-spacing 0.06em, `text-2` |
+| `label` | Inter | 13.5 / 1.4 | 500 | Sentence case, no tracking, `text-2` or `text-3`. Web: the `ui-label` class |
 | `mono` | JetBrains Mono | 12.5 / 1.45 | 400 | Tickers, masks, IDs |
 
 **Numeral rules**
 - Everything numeric: `font-variant-numeric: tabular-nums;` — no exceptions, including hero numbers.
-- Currency in tables and lists: full precision, right-aligned, cents in the same size as dollars.
+- Currency in tables and lists: full precision, right-aligned, cents in the same size as dollars. Never drop `.00` next to figures that keep their cents.
+- Mark the exception, not the rule: a list where every row shares a currency or a status says so once, above it. A bill gets a badge only when it isn't simply active.
+- Tables that don't fit become stacked rows on narrow screens. An amount or a date is never behind a sideways scroll.
 - Instrument Serif is for *display* numbers only. Never set a table in it.
 - Fonts load from Google Fonts with fallbacks: `Inter, ui-sans-serif, system-ui, sans-serif` · `"Instrument Serif", Georgia, serif` · `"JetBrains Mono", ui-monospace, monospace`.
 
@@ -244,7 +246,7 @@ Status colors **always ship with an icon and a text label**. On the light surfac
 - **App shell:** fixed 240px left nav (collapses to 64px icon rail < 1200px, drawer < 900px), 64px top bar with month picker + global search + sync status.
 - **Spacing scale (px):** 4, 8, 12, 16, 24, 32, 48, 64, 96. Nothing off-scale.
 - **Radii:** 8 (buttons, inputs, chips) · 12 (cards) · 16 (panels, modals) · 999 (pills, avatars), as `rounded-control` / `rounded-card` / `rounded-panel` / `rounded-full`. Two fixed small radii Pop doesn't restyle: `rounded-badge` 6 (status chips, tags) and `rounded-tile` 10 (32–44px icon and logo tiles). Only marks under 6px (swatches, checkboxes, thin bars) take a literal radius.
-- **Type steps in UI text:** 15 (body), 13.5 (small/secondary), 12.5 (mono), 12 (labels, chips, axis). No 11, 13, 14 or 14.5 in arbitrary `text-[…]` values.
+- **Type steps in UI text:** 15 (body), 13.5 (small/secondary), 12.5 (mono), 12 (chips, meta, axis). No 11, 13, 14 or 14.5 in arbitrary `text-[…]` values.
 - **Borders:** 1px `--border` everywhere; `--border-strong` only for focus and inputs.
 - **Elevation** — hairlines first, shadow second:
   - `rest`: border only.
@@ -311,7 +313,7 @@ This exact **order** is the colorblind-safety mechanism, not a preference. It wa
 ### 7.5 Stat tile
 ```
 ┌──────────────────────────────┐
-│ SPENT THIS MONTH        ⌄    │  label 12 uppercase, --text-2
+│ Spent this month        ⌄    │  label 13.5, --text-2
 │ $2,140.55                    │  Instrument Serif 40, tabular
 │ ▲ 12% vs last month          │  chip: arrow + % + label, small
 │ 68% of $3,150 budget         │  small, --text-2
@@ -339,7 +341,7 @@ The delta chip uses `--positive`/`--negative` *and* an arrow glyph *and* a compa
 
 **Card / panel** — `--surface`, radius 12, 1px `--border`, 20px padding, header row: `h3` title left + optional action right + optional "Updated 2h ago" in `small`/`--text-3`.
 
-**Table** — header row `--sunken`, 12px uppercase labels, sticky. Body rows 44px, 1px bottom hairline, hover `--surface-2`, selected `--brand-subtle`. Numeric columns right-aligned and tabular. Merchant cell: 20px logo (fallback: initial on a `--sunken` circle) + name + secondary line. Zebra striping is **not** used — hairlines only.
+**Table** — header row `--sunken`, 13.5px sentence-case labels (`ui-label`), sticky. Body rows 44px, 1px bottom hairline, hover `--surface-2`, selected `--brand-subtle`. Numeric columns right-aligned and tabular. Merchant cell: 20px logo (fallback: initial on a `--sunken` circle) + name + secondary line. Zebra striping is **not** used — hairlines only.
 
 **Meter bar** (budget/utilization) — 8px tall, radius 999, track `--sunken`, fill in the category series color, over-budget portion in `--negative`, dashed 2px `--text-3` projection marker, label above (`Spent $X of $Y`) and remaining right-aligned.
 
@@ -349,7 +351,7 @@ The delta chip uses `--positive`/`--negative` *and* an arrow glyph *and* a compa
 
 **Progress (tally loader)** — the brand mark writing itself (`TallyLoader`, components/Logo.tsx), 2.4s loop, in a dialog's 40px header tile only; warning-toned at 3.2s after 20s. Below ~24px it reads as two bars, so buttons keep the 14px spinner. Used by `SyncDialog` (connect/reconnect: syncing → slow → success | partial | failed).
 
-**Empty states** — one line of what's missing, one primary action, no illustration. e.g. "No transactions in this range." → *Change dates*.
+**Empty states** — one line of what's missing, one primary action, no idle motion. e.g. "No transactions in this range." → *Change dates*.
 
 **Skeletons** — shape-matched blocks in `--sunken` with a 1.2s shimmer. Never a centered spinner on a full page.
 
@@ -370,7 +372,7 @@ The delta chip uses `--positive`/`--negative` *and* an arrow glyph *and* a compa
 | Relative | Under 7 days, then absolute | `2h ago`, `Yesterday` |
 | Account | Name + masked digits in mono | `Chase Sapphire ····4021` |
 | Ticker | Mono, uppercase | `VTSAX` |
-| Pending | Italic amount + a "Pending" chip | |
+| Pending | "pending" in `text-3` beside the merchant | |
 | Unknown | Em dash, never `0` or `N/A` | `—` |
 
 ---
@@ -399,7 +401,7 @@ The delta chip uses `--positive`/`--negative` *and* an arrow glyph *and* a compa
 | Panel / sheet | 220ms | `cubic-bezier(.32,.72,0,1)` |
 | Modal | 180ms fade + 2% scale in, 120ms fade out | `ease-out` / `ease-in` |
 | Chart draw-in | 400ms, once per mount, no stagger on re-filter | `ease-out` |
-| Number change | 300ms count-up, only in stat tiles | `ease-out` |
+| Number change | None: a figure is right from the first frame | |
 
 Respect `prefers-reduced-motion: reduce` — replace movement with an instant state change; charts render final-state.
 

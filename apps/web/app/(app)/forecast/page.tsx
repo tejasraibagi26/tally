@@ -83,7 +83,7 @@ export default async function ForecastPage({ searchParams }: { searchParams: Pro
       <Card className={short ? "ui-card-negative p-5 lg:p-6" : "p-5 lg:p-6"}>
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_1px_repeat(3,minmax(0,0.75fr))] lg:items-center">
           <div>
-            <span className="text-[12px] font-semibold uppercase tracking-wider text-text-2">
+            <span className="ui-label text-text-2">
               {h == null ? "Your balance" : short ? "First short day" : "Lowest point"}
             </span>
             {h == null ? (
@@ -203,7 +203,7 @@ export default async function ForecastPage({ searchParams }: { searchParams: Pro
 function Stat({ label, value, note, tone }: { label: string; value: string; note: string; tone?: "negative" }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <span className="text-[12px] font-semibold uppercase tracking-wider text-text-2">{label}</span>
+      <span className="ui-label text-text-2">{label}</span>
       <span className={`money ui-card-title text-[19px] font-semibold tabular ${tone === "negative" ? "text-negative" : "text-text"}`}>
         <span>{value}</span>
       </span>

@@ -150,7 +150,7 @@ function HeroCard({ history, today, holdings, baseCurrency }: { history: History
     <Card className="lg:col-span-2 p-5 lg:p-6 [--bleed:20px] lg:[--bleed:24px] flex flex-col gap-4">
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div className="flex flex-col gap-2">
-          <span className="text-xs font-medium uppercase tracking-wide text-text-3">Portfolio value ({baseCurrency})</span>
+          <span className="ui-label text-text-3">Portfolio value ({baseCurrency})</span>
           <span className="font-display text-[44px] leading-none text-text tabular money">{formatCents(value)}</span>
           {enough && (
             <span className="text-[13.5px] text-text-2">
@@ -227,11 +227,11 @@ function MoneyInCard({ history, positions, holdings }: { history: HistoryPoint[]
       )}
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1">
-          <span className="text-xs font-medium uppercase tracking-wide text-text-3">Invested</span>
+          <span className="ui-label text-text-3">Invested</span>
           {enough ? <span className="money tabular text-[17px] font-semibold text-text">{formatCents(invested)}</span> : <span className="text-[13.5px] text-text-3">After 2 days</span>}
         </div>
         <div className="flex flex-col gap-1">
-          <span className="text-xs font-medium uppercase tracking-wide text-text-3">{enough ? "Growth" : "Unrealized gain"}</span>
+          <span className="ui-label text-text-3">{enough ? "Growth" : "Unrealized gain"}</span>
           {enough ? (
             <span className={cn("tabular text-[17px] font-semibold", growth < 0 ? "text-negative" : "text-positive")}>
               <span className="money">{formatCents(growth, { signed: true })}</span>
@@ -331,8 +331,8 @@ function HoldingsTable({
   function header(key: SortKey, label: string, align: "left" | "right" = "right", className?: string) {
     const active = sort.key === key;
     return (
-      <th className={cn("px-4 py-2.5 text-[12px] font-medium uppercase tracking-wide whitespace-nowrap", align === "right" ? "text-right" : "text-left", active ? "text-text" : "text-text-3", className)} aria-sort={active ? (sort.desc ? "descending" : "ascending") : "none"}>
-        <button type="button" className="uppercase tracking-wide hover:text-text" onClick={() => setSort({ key, desc: active ? !sort.desc : key !== "name" })}>
+      <th className={cn("ui-label px-4 py-2.5 whitespace-nowrap", align === "right" ? "text-right" : "text-left", active ? "text-text" : "text-text-3", className)} aria-sort={active ? (sort.desc ? "descending" : "ascending") : "none"}>
+        <button type="button" className="hover:text-text" onClick={() => setSort({ key, desc: active ? !sort.desc : key !== "name" })}>
           {label}
           {active && (sort.desc ? " ↓" : " ↑")}
         </button>
@@ -376,9 +376,9 @@ function HoldingsTable({
           <thead className="bg-sunken border-y border-border">
             <tr>
               {header("name", "Holding", "left")}
-              <th className="px-4 py-2.5 text-left text-[12px] font-medium uppercase tracking-wide text-text-3 hidden lg:table-cell">Accounts</th>
-              <th className="px-4 py-2.5 text-right text-[12px] font-medium uppercase tracking-wide text-text-3 hidden lg:table-cell">Quantity</th>
-              <th className="px-4 py-2.5 text-right text-[12px] font-medium uppercase tracking-wide text-text-3 hidden lg:table-cell">Price</th>
+              <th className="ui-label px-4 py-2.5 text-left text-text-3 hidden lg:table-cell">Accounts</th>
+              <th className="ui-label px-4 py-2.5 text-right text-text-3 hidden lg:table-cell">Quantity</th>
+              <th className="ui-label px-4 py-2.5 text-right text-text-3 hidden lg:table-cell">Price</th>
               {header("value", "Value")}
               {/* Phones show the gain under the value and leave the weight to the holding's panel. */}
               {header("gain", "Gain", "right", "hidden sm:table-cell")}

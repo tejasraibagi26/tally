@@ -202,7 +202,7 @@ export function AlertSettings({ initial, history, recapsEnabled: initialRecaps }
       ))}
 
       <SettingsBlock className="flex flex-col gap-2">
-        <span className="text-xs font-medium uppercase tracking-[0.06em] text-text-3">Recent alerts</span>
+        <span className="ui-label text-text-3">Recent alerts</span>
         {history.length === 0 ? (
           <p className="m-0 text-[13.5px] text-text-3">No alerts yet. They&apos;ll show up here as they&apos;re sent.</p>
         ) : (

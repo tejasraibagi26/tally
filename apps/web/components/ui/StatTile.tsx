@@ -25,7 +25,7 @@ export function StatTile({
 }) {
   return (
     <Link href={href} className="block bg-surface border border-border rounded-card p-5 flex flex-col gap-2 hover:border-border-strong transition-colors" style={{ containerType: "inline-size" }}>
-      <span className="text-xs font-medium uppercase tracking-wide text-text-3">{label}</span>
+      <span className="ui-label text-text-3">{label}</span>
       {/* Sized to the tile, not the screen: a six-figure total has to fit a half-width tile on a phone. */}
       <span className="font-display text-[clamp(18px,15.5cqi,32px)] leading-none text-text tabular">{value}</span>
       {delta && (
