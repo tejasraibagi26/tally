@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { View, Text, Pressable } from "react-native";
 import { useLocalSearchParams } from "expo-router";
-import { ScreenGlow } from "@/components/ui/ScreenGlow";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { YearEndGoal } from "@/components/goals/YearEndGoal";
 import { RetirementGoal } from "@/components/goals/RetirementGoal";
@@ -30,7 +29,6 @@ export default function GoalsScreen() {
 
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
-      <ScreenGlow />
       {/* One full-width switch in the ink outline (Pop's segmented control). */}
       <View className="mx-5 mb-4 flex-row rounded-full border-button border-ink bg-surface p-1" accessibilityRole="tablist">
         {TABS.map((t) => {
@@ -43,7 +41,7 @@ export default function GoalsScreen() {
               accessibilityState={{ selected: on }}
               className={`flex-1 h-9 rounded-full items-center justify-center ${on ? "bg-brand" : "active:opacity-70"}`}
             >
-              <Text className="font-ui-semibold" numberOfLines={1} style={{ fontSize: rf(13.5), color: on ? colors["on-brand"] : colors["text-2"] }}>
+              <Text className="font-ui-semibold" numberOfLines={1} style={{ fontSize: rf(14), color: on ? colors["on-brand"] : colors["text-2"] }}>
                 {t.label}
               </Text>
             </Pressable>

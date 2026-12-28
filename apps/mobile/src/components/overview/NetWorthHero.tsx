@@ -247,9 +247,9 @@ export function NetWorthHero({
           ) : !loading && delta && deltaText ? (
             <View className="flex-row items-center gap-2.5">
               <View className="h-[26px] justify-center rounded-full px-2.5" style={{ backgroundColor: up ? colors["positive-subtle"] : colors["negative-subtle"] }}>
-                <Text className="font-num-semibold" style={{ fontSize: rf(12.5), color: up ? colors.positive : colors.negative, fontVariant: ["tabular-nums"] }}>{deltaText}</Text>
+                <Text className="font-num-semibold" style={{ fontSize: rf(13), color: up ? colors.positive : colors.negative, fontVariant: ["tabular-nums"] }}>{deltaText}</Text>
               </View>
-              <Text className="font-ui text-text-3" style={{ fontSize: rf(12.5) }}>{caption}</Text>
+              <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }}>{caption}</Text>
             </View>
           ) : null}
         </View>
@@ -260,7 +260,7 @@ export function NetWorthHero({
         </View>
       ) : (
         <View className="gap-2.5" accessible accessibilityLabel={spoken}>
-          <SplitMoney cents={heroCents} size={50} centsSize={28} lineHeight={56} />
+          <SplitMoney cents={heroCents} size={50} centsSize={26} lineHeight={56} />
           {/* One fixed-height row: the scrub date, the change for the range,
               or (while a new range has no change to show yet) an empty row.
               It never collapses, so switching ranges doesn't jump the chart. */}
@@ -270,9 +270,9 @@ export function NetWorthHero({
             ) : delta && deltaText ? (
               <View className="flex-row items-center gap-2.5">
                 <View className="h-[26px] justify-center rounded-full px-2.5" style={{ backgroundColor: up ? colors["positive-subtle"] : colors["negative-subtle"] }}>
-                  <Text className="font-num-semibold" style={{ fontSize: rf(12.5), color: up ? colors.positive : colors.negative, fontVariant: ["tabular-nums"] }}>{deltaText}</Text>
+                  <Text className="font-num-semibold" style={{ fontSize: rf(13), color: up ? colors.positive : colors.negative, fontVariant: ["tabular-nums"] }}>{deltaText}</Text>
                 </View>
-                <Text className="font-ui text-text-3" style={{ fontSize: rf(12.5) }}>{caption}</Text>
+                <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }}>{caption}</Text>
               </View>
             ) : null}
           </View>

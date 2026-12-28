@@ -6,14 +6,12 @@ import ReanimatedSwipeable, { type SwipeableMethods } from "react-native-gesture
 import { RefreshCw } from "lucide-react-native";
 import { formatCents } from "@tally/core/money";
 import { prettifyPfc } from "@tally/core/pfc";
-import { DEFAULT_CURRENCY } from "@tally/core/fx";
 import { describeTransactionRow } from "@tally/core/transactionView";
 import { MoneyText } from "@/components/ui/MoneyText";
 import type { TransactionRow } from "@/lib/queries/transactions";
-import { chartSeries, hairline } from "@/theme/colors";
+import { hairline } from "@/theme/colors";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
-import { useColorScheme } from "nativewind";
 
 /**
  * One transaction in the day-grouped list: review dot, one status mark
@@ -22,11 +20,14 @@ import { useColorScheme } from "nativewind";
  */
 export function TransactionListRow({
   item,
+  listCurrency,
   showTopBorder,
   onPickCategory,
   onMarkReviewed,
 }: {
   item: TransactionRow;
+  /** The currency most rows share, named once above the list; only a row in another says its own. */
+  listCurrency: string;
   showTopBorder: boolean;
   onPickCategory: () => void;
   onMarkReviewed: () => void;
@@ -34,8 +35,6 @@ export function TransactionListRow({
   const router = useRouter();
   const colors = useThemeColors();
   const rf = useRF();
-  const { colorScheme } = useColorScheme();
-  const series = colorScheme === "dark" ? chartSeries.dark : chartSeries.light;
   const swipe = useRef<SwipeableMethods>(null);
   const v = describeTransactionRow(
     {
@@ -55,11 +54,10 @@ export function TransactionListRow({
       reviewed: item.reviewed,
       currency: item.currency,
     },
-    DEFAULT_CURRENCY,
+    listCurrency,
   );
   const display = item.merchantName ?? item.name;
   const amountColor = v.amountTone === "positive" ? colors.positive : v.amountTone === "muted" ? colors["text-3"] : colors.text;
-  const catColor = item.categoryColorSlot ? series[(item.categoryColorSlot - 1) % series.length] : colors["text-3"];
 
   function action(label: string, bg: string, fg: string, run: () => void) {
     return (
@@ -116,8 +114,8 @@ export function TransactionListRow({
         <View className="flex-1 gap-1">
           <View className="flex-row items-center gap-1.5">
             {v.needsReview && <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.brand }} accessibilityLabel="Needs review" />}
-            {v.recurring && <RefreshCw size={11} color={colors["text-3"]} />}
-            <Text className="font-ui-medium flex-shrink" style={{ fontSize: rf(14.5), color: v.amountTone === "muted" ? colors["text-2"] : colors.text }} numberOfLines={1}>
+            {v.recurring && <RefreshCw size={11} color={colors["text-3"]} strokeWidth={2} />}
+            <Text className="font-ui-medium flex-shrink" style={{ fontSize: rf(15), color: v.amountTone === "muted" ? colors["text-2"] : colors.text }} numberOfLines={1}>
               {display}
             </Text>
             {v.mark?.kind === "pending" ? (
@@ -139,7 +137,6 @@ export function TransactionListRow({
                 style={v.uncategorized ? { borderWidth: 1, borderStyle: "dashed", borderColor: colors.warning } : { backgroundColor: colors["surface-2"] }}
                 accessibilityLabel={v.uncategorized ? "Choose category" : `Category ${item.categoryName ?? ""}, change`}
               >
-                {!v.uncategorized && <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: catColor }} />}
                 <Text className="font-ui" style={{ fontSize: rf(12), color: v.uncategorized ? colors.warning : colors["text-2"] }} numberOfLines={1}>
                   {v.uncategorized ? "Choose category" : (item.categoryName ?? prettifyPfc(item.pfcDetailed))}
                 </Text>
@@ -157,7 +154,7 @@ export function TransactionListRow({
           signed
           mask={false}
           className="font-ui-semibold"
-          style={{ color: amountColor, fontSize: rf(14.5), textDecorationLine: v.struck ? "line-through" : "none" }}
+          style={{ color: amountColor, fontSize: rf(15), textDecorationLine: v.struck ? "line-through" : "none" }}
         />
       </Pressable>
     </ReanimatedSwipeable>

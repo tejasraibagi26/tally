@@ -81,7 +81,7 @@ export function BudgetDetailSheet({
       <View className="px-5 pt-1 pb-3 gap-4">
         <View className="flex-row items-center gap-2.5">
           <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color }} />
-          <Text className="font-ui-semibold text-text flex-1" style={{ fontSize: rf(17) }} numberOfLines={1}>{line.categoryName}</Text>
+          <Text className="font-ui-semibold text-text flex-1" style={{ fontSize: rf(18) }} numberOfLines={1}>{line.categoryName}</Text>
         </View>
         <View className="flex-row justify-between">
           <View className="gap-0.5">
@@ -149,7 +149,7 @@ export function BudgetDetailSheet({
           <BusyIcon busy={del.isPending} color={colors.negative!} size={14}>
             <Trash2 size={13} color={colors.negative} strokeWidth={2} />
           </BusyIcon>
-          <Text className="font-ui-medium text-negative" style={{ fontSize: rf(13.5) }}>Remove budget</Text>
+          <Text className="font-ui-medium text-negative" style={{ fontSize: rf(14) }}>Remove budget</Text>
         </Pressable>
       </View>
     </Sheet>

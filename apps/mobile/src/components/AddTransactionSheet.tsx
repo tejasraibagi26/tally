@@ -224,7 +224,7 @@ export function AddTransactionSheet({ visible, onClose }: { visible: boolean; on
           className="items-center justify-center rounded-full"
           style={{ width: 34, height: 34, backgroundColor: glassFill }}
         >
-          <X size={16} color={colors.text} strokeWidth={2.2} />
+          <X size={16} color={colors.text} strokeWidth={1.75} />
         </Pressable>
       </View>
 
@@ -243,7 +243,7 @@ export function AddTransactionSheet({ visible, onClose }: { visible: boolean; on
                   className="rounded-full items-center justify-center"
                   style={{ height: 32, paddingHorizontal: 16, backgroundColor: on ? colors[k === "expense" ? "negative-subtle" : "positive-subtle"] : "transparent" }}
                 >
-                  <Text className="font-ui-semibold" style={{ fontSize: rf(13.5), color: on ? colors[k === "expense" ? "negative" : "positive"] : colors["text-2"] }}>
+                  <Text className="font-ui-semibold" style={{ fontSize: rf(14), color: on ? colors[k === "expense" ? "negative" : "positive"] : colors["text-2"] }}>
                     {k === "expense" ? "Expense" : "Income"}
                   </Text>
                 </Pressable>
@@ -330,7 +330,7 @@ export function AddTransactionSheet({ visible, onClose }: { visible: boolean; on
                 backgroundColor: customDate ? colors["brand-subtle"] : glassFill,
               }}
             >
-              <Calendar size={15} color={colors["text-2"]} />
+              <Calendar size={15} color={colors["text-2"]} strokeWidth={2} />
               <Text className={customDate ? "font-ui-semibold" : "font-ui-medium"} style={{ fontSize: rf(14), color: colors.text }}>
                 {customDate ? date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: date.getFullYear() === new Date().getFullYear() ? undefined : "numeric" }) : "Pick a date"}
               </Text>
@@ -362,7 +362,7 @@ export function AddTransactionSheet({ visible, onClose }: { visible: boolean; on
               style={{ height: 52, paddingHorizontal: 14, gap: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: glassFill }}
             >
               <View className="items-center justify-center" style={{ width: 30, height: 30, borderRadius: 9, backgroundColor: withAlpha(colors["text-3"]!, 0.16) }}>
-                <Landmark size={16} color={selectedAccount ? colors["text-2"] : colors["text-3"]} strokeWidth={2} />
+                <Landmark size={16} color={selectedAccount ? colors["text-2"] : colors["text-3"]} strokeWidth={1.75} />
               </View>
               <Text
                 numberOfLines={1}
@@ -370,9 +370,9 @@ export function AddTransactionSheet({ visible, onClose }: { visible: boolean; on
                 style={{ fontSize: rf(15) }}
               >
                 {selectedAccount ? selectedAccount.name : "Choose an account"}
-                {selectedAccount?.mask ? <Text style={{ fontFamily: "JetBrainsMono", fontSize: rf(12.5), color: colors["text-3"] }}>{`  ····${selectedAccount.mask}`}</Text> : null}
+                {selectedAccount?.mask ? <Text style={{ fontFamily: "JetBrainsMono", fontSize: rf(13), color: colors["text-3"] }}>{`  ····${selectedAccount.mask}`}</Text> : null}
               </Text>
-              <ChevronRight size={16} color={colors["text-3"]} />
+              <ChevronRight size={16} color={colors["text-3"]} strokeWidth={1.75} />
             </Pressable>
           </View>
         )}

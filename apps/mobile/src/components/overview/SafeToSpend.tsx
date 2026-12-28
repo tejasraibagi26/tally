@@ -58,11 +58,11 @@ function Meter({ s }: { s: SafeToSpendResult }) {
         {parts.map((p) => (
           <View key={p.key} className="flex-row items-center" style={{ gap: 6 }}>
             <View style={{ width: 9, height: 9, borderRadius: 2, backgroundColor: p.color }} />
-            <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5) }}>
+            <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>
               {p.label}
             </Text>
             {/* Safe's amount is the big number above. */}
-            {p.key !== "safe" && <MoneyText cents={p.cents} className="text-text-2" style={{ fontSize: rf(12.5) }} />}
+            {p.key !== "safe" && <MoneyText cents={p.cents} className="text-text-2" style={{ fontSize: rf(13) }} />}
           </View>
         ))}
       </View>
@@ -95,19 +95,19 @@ export function SafeToSpendCard({
       >
         <View className="flex-row items-center justify-between">
           <Text className="font-ui-semibold text-text" style={{ fontSize: rf(14) }}>Safe to spend</Text>
-          <ChevronRight size={17} color={colors["text-3"]} strokeWidth={2.2} />
+          <ChevronRight size={17} color={colors["text-3"]} strokeWidth={1.75} />
         </View>
         <View className="flex-row items-baseline flex-wrap" style={{ columnGap: 10 }}>
           <MoneyText cents={s.amount} className={`font-display ${short ? "text-negative" : "text-text"}`} style={{ fontSize: rf(30), lineHeight: rf(34) }} />
         </View>
-        <Text className="font-ui text-text-2" style={{ fontSize: rf(13.5), lineHeight: rf(19) }}>
+        <Text className="font-ui text-text-2" style={{ fontSize: rf(14), lineHeight: rf(19) }}>
           {line.before}
           <Text className="font-ui-semibold text-text">{line.emphasis}</Text>
           {line.after}
         </Text>
         {s.stale.length > 0 ? (
           <View className="self-start flex-row items-center gap-1.5 rounded-full px-2.5 py-1" style={{ backgroundColor: colors["warning-subtle"] }}>
-            <AlertTriangle size={13} color={colors.warning} strokeWidth={2.4} />
+            <AlertTriangle size={13} color={colors.warning} strokeWidth={2} />
             <Text className="font-ui-semibold" style={{ color: colors.warning, fontSize: rf(12) }}>
               {s.stale[0]!.name} {syncedAgo(s.stale[0]!.syncedAt)}
             </Text>
@@ -152,19 +152,19 @@ export function SpendCard({ budget, s, initiallyOpen = false }: { budget: MonthS
       >
         <View className="flex-row items-center justify-between">
           <Text className="font-ui-semibold text-text" style={{ fontSize: rf(14) }}>{short ? "Short before payday" : "You can spend"}</Text>
-          <ChevronRight size={17} color={colors["text-3"]} strokeWidth={2.2} />
+          <ChevronRight size={17} color={colors["text-3"]} strokeWidth={1.75} />
         </View>
         <View className="flex-row items-baseline flex-wrap" style={{ columnGap: 6 }}>
-          <Text className={`font-display ${short ? "text-negative" : "text-text"}`} style={{ fontSize: rf(34), lineHeight: rf(39), fontVariant: ["tabular-nums"] }}>{amount}</Text>
+          <Text className={`font-display ${short ? "text-negative" : "text-text"}`} style={{ fontSize: rf(36), lineHeight: rf(39), fontVariant: ["tabular-nums"] }}>{amount}</Text>
           {!short && <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(15) }}>a day</Text>}
         </View>
         <View className="gap-0.5">
-          <Text className="font-ui-semibold text-text" style={{ fontSize: rf(13.5), lineHeight: rf(19) }}>{a.reason}</Text>
-          {a.other && <Text className="font-ui text-text-2" style={{ fontSize: rf(13.5), lineHeight: rf(19) }}>{a.other}</Text>}
+          <Text className="font-ui-semibold text-text" style={{ fontSize: rf(14), lineHeight: rf(19) }}>{a.reason}</Text>
+          {a.other && <Text className="font-ui text-text-2" style={{ fontSize: rf(14), lineHeight: rf(19) }}>{a.other}</Text>}
         </View>
         {stale && (
           <View className="self-start flex-row items-center gap-1.5 rounded-full px-2.5 py-1" style={{ backgroundColor: colors["warning-subtle"] }}>
-            <AlertTriangle size={13} color={colors.warning} strokeWidth={2.4} />
+            <AlertTriangle size={13} color={colors.warning} strokeWidth={2} />
             <Text className="font-ui-semibold" style={{ color: colors.warning, fontSize: rf(12) }}>
               {stale.name} {syncedAgo(stale.syncedAt)}
             </Text>
@@ -182,11 +182,11 @@ function SheetRow({ title, sub, cents, onPress, children }: { title: string; sub
   return (
     <Pressable onPress={onPress} disabled={!onPress} className="flex-row items-start gap-3 py-2.5" style={{ borderTopWidth: 1, borderTopColor: hairline(colors) }}>
       <View className="flex-1 gap-0.5 min-w-0">
-        <Text className="font-ui text-text" style={{ fontSize: rf(14.5) }} numberOfLines={1}>{title}</Text>
-        {sub && <Text className="font-ui text-text-3" style={{ fontSize: rf(12.5) }}>{sub}</Text>}
+        <Text className="font-ui text-text" style={{ fontSize: rf(15) }} numberOfLines={1}>{title}</Text>
+        {sub && <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }}>{sub}</Text>}
         {children}
       </View>
-      <MoneyText cents={cents} className="text-text" style={{ fontSize: rf(14.5) }} />
+      <MoneyText cents={cents} className="text-text" style={{ fontSize: rf(15) }} />
     </Pressable>
   );
 }
@@ -222,8 +222,8 @@ function SafeToSpendSheet({ s: next, onClose, forecastLink }: { s: SafeToSpendRe
         <ScrollView className="px-5" contentContainerStyle={{ paddingTop: 4, paddingBottom: 8, gap: 10 }}>
           <View className="gap-1">
             <Text className="font-ui-semibold text-text-3" style={{ fontSize: rf(14) }}>Safe to spend</Text>
-            <MoneyText cents={s.amount} className={`font-display ${s.amount < 0 ? "text-negative" : "text-text"}`} style={{ fontSize: rf(38), lineHeight: rf(42) }} />
-            <Text className="font-ui text-text-2" style={{ fontSize: rf(13.5) }}>
+            <MoneyText cents={s.amount} className={`font-display ${s.amount < 0 ? "text-negative" : "text-text"}`} style={{ fontSize: rf(36), lineHeight: rf(42) }} />
+            <Text className="font-ui text-text-2" style={{ fontSize: rf(14) }}>
               Today – {shortDate(s.window.end)} · {s.window.days} day{s.window.days === 1 ? "" : "s"}
               {s.perDay != null ? ` · ~${fmt(Math.floor(s.perDay / 100) * 100)} a day` : ""}
             </Text>
@@ -245,7 +245,7 @@ function SafeToSpendSheet({ s: next, onClose, forecastLink }: { s: SafeToSpendRe
               <SheetRow key={a.id} title={a.name} cents={a.balance} onPress={() => go("/(tabs)/accounts")} />
             ))}
             {s.notCounted.length > 0 && (
-              <Text className="font-ui text-text-3 pt-1" style={{ fontSize: rf(12.5) }}>
+              <Text className="font-ui text-text-3 pt-1" style={{ fontSize: rf(13) }}>
                 {s.notCounted.map((a) => a.name).join(", ")} {s.notCounted.length === 1 ? "isn't" : "aren't"} counted. Savings stay separate.
               </Text>
             )}
@@ -253,7 +253,7 @@ function SafeToSpendSheet({ s: next, onClose, forecastLink }: { s: SafeToSpendRe
 
           {heading("Bills before payday")}
           {s.bills.length === 0 ? (
-            <Text className="font-ui text-text-3" style={{ fontSize: rf(13.5) }}>None due before payday.</Text>
+            <Text className="font-ui text-text-3" style={{ fontSize: rf(14) }}>None due before payday.</Text>
           ) : (
             <View>
               {s.bills.map((b) => (
@@ -264,7 +264,7 @@ function SafeToSpendSheet({ s: next, onClose, forecastLink }: { s: SafeToSpendRe
 
           {heading("Card payments due")}
           {s.cards.length === 0 ? (
-            <Text className="font-ui text-text-3" style={{ fontSize: rf(13.5) }}>No statement due before payday.</Text>
+            <Text className="font-ui text-text-3" style={{ fontSize: rf(14) }}>No statement due before payday.</Text>
           ) : (
             <View>
               {s.cards.map((c) => (
@@ -273,7 +273,7 @@ function SafeToSpendSheet({ s: next, onClose, forecastLink }: { s: SafeToSpendRe
                     <View className="items-start gap-1 pt-1">
                       <Text className="font-ui-semibold rounded-full overflow-hidden px-2 py-0.5" style={{ fontSize: rf(12), color: colors.warning, backgroundColor: colors["warning-subtle"] }}>Assumed due before payday</Text>
                       <Pressable onPress={() => go("/safe-to-spend" as Href)} hitSlop={8}>
-                        <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(12.5) }}>Add due day</Text>
+                        <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13) }}>Add due day</Text>
                       </Pressable>
                     </View>
                   )}
@@ -286,7 +286,7 @@ function SafeToSpendSheet({ s: next, onClose, forecastLink }: { s: SafeToSpendRe
           <SheetRow title="Money you never want to dip below" cents={s.cushion} onPress={() => go("/safe-to-spend" as Href)} />
 
           <Pressable onPress={() => go("/safe-to-spend" as Href)} className="flex-row items-center justify-between pt-3" style={{ borderTopWidth: 1, borderTopColor: hairline(colors) }}>
-            <Text className="font-ui text-text-3 flex-1" style={{ fontSize: rf(12.5) }}>
+            <Text className="font-ui text-text-3 flex-1" style={{ fontSize: rf(13) }}>
               {s.payday.source === "paycheque" ? `Payday from ${s.payday.label} deposits` : s.payday.source === "schedule" ? "Payday from your income schedule" : "No payday found: counting to month end"}
             </Text>
             <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13) }}>Settings</Text>

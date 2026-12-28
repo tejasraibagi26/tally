@@ -38,8 +38,8 @@ export function SheetDateRow({ value, onChange }: { value: Date | null; onChange
   return (
     <>
       <Pressable onPress={press} accessibilityRole="button" accessibilityLabel={`Date: ${label}`} className="flex-row items-center justify-between rounded-control bg-surface-2 px-[14px]" style={{ height: 46 }}>
-        <Text className={value ? "font-ui text-text" : "font-ui text-text-3"} style={{ fontSize: rf(14.5) }}>{label}</Text>
-        <Calendar size={16} color={colors["text-3"]} />
+        <Text className={value ? "font-ui text-text" : "font-ui text-text-3"} style={{ fontSize: rf(15) }}>{label}</Text>
+        <Calendar size={16} color={colors["text-3"]} strokeWidth={1.75} />
       </Pressable>
       {Platform.OS === "ios" && open && value && (
         <DateTimePicker

@@ -76,7 +76,7 @@ function Chip({ label, selected, onPress, colors }: { label: string; selected: b
       className={`px-4 py-2.5 rounded-full mr-2 mb-2 ${selected ? "bg-brand" : "bg-surface-2"}`}
       style={!selected ? { borderWidth: 1, borderColor: colors.border } : undefined}
     >
-      <Text className={`font-ui-medium ${selected ? "text-on-brand" : "text-text"}`} style={{ fontSize: rf(13.5) }}>{label}</Text>
+      <Text className={`font-ui-medium ${selected ? "text-on-brand" : "text-text"}`} style={{ fontSize: rf(14) }}>{label}</Text>
     </Pressable>
   );
 }
@@ -161,13 +161,13 @@ export function TransactionFiltersSheet({
             className="items-center justify-center rounded-full bg-surface-2"
             style={{ width: 36, height: 36 }}
           >
-            <X size={18} color={colors.text} strokeWidth={2} />
+            <X size={18} color={colors.text} strokeWidth={1.75} />
           </Pressable>
         </View>
 
         <ScrollView className="px-5" showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 24, paddingBottom: 12 }} keyboardShouldPersistTaps="handled">
           <View>
-            <Text className="font-ui-semibold text-text-2 mb-2.5" style={{ fontSize: rf(13.5) }}>
+            <Text className="font-ui-semibold text-text-2 mb-2.5" style={{ fontSize: rf(14) }}>
               Date range
             </Text>
             <View className="flex-row flex-wrap">
@@ -190,16 +190,16 @@ export function TransactionFiltersSheet({
                   <Pressable onPress={() => openDatePicker("from")} className="flex-1 flex-row items-center justify-between rounded-control bg-surface-2 px-[14px]" style={{ height: 46, borderWidth: 1, borderColor: colors.border }}>
                     <View>
                       <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>From</Text>
-                      <Text className="font-ui text-text" style={{ fontSize: rf(13.5) }}>{draft.from ? formatDisplayDate(draft.from) : "—"}</Text>
+                      <Text className="font-ui text-text" style={{ fontSize: rf(14) }}>{draft.from ? formatDisplayDate(draft.from) : "—"}</Text>
                     </View>
-                    <Calendar size={15} color={colors["text-3"]} />
+                    <Calendar size={15} color={colors["text-3"]} strokeWidth={2} />
                   </Pressable>
                   <Pressable onPress={() => openDatePicker("to")} className="flex-1 flex-row items-center justify-between rounded-control bg-surface-2 px-[14px]" style={{ height: 46, borderWidth: 1, borderColor: colors.border }}>
                     <View>
                       <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>To</Text>
-                      <Text className="font-ui text-text" style={{ fontSize: rf(13.5) }}>{draft.to ? formatDisplayDate(draft.to) : "—"}</Text>
+                      <Text className="font-ui text-text" style={{ fontSize: rf(14) }}>{draft.to ? formatDisplayDate(draft.to) : "—"}</Text>
                     </View>
-                    <Calendar size={15} color={colors["text-3"]} />
+                    <Calendar size={15} color={colors["text-3"]} strokeWidth={2} />
                   </Pressable>
                 </View>
 
@@ -220,7 +220,7 @@ export function TransactionFiltersSheet({
           </View>
 
           <View>
-            <Text className="font-ui-semibold text-text-2 mb-2.5" style={{ fontSize: rf(13.5) }}>
+            <Text className="font-ui-semibold text-text-2 mb-2.5" style={{ fontSize: rf(14) }}>
               Account
             </Text>
             {/* Chips don't scale here the way they do for Date range/Status --
@@ -236,15 +236,15 @@ export function TransactionFiltersSheet({
               className="flex-row items-center justify-between h-12 rounded-control bg-surface-2 px-[14px]"
               style={{ borderWidth: 1, borderColor: colors.border }}
             >
-              <Text className="font-ui text-text" style={{ fontSize: rf(14.5) }} numberOfLines={1}>
+              <Text className="font-ui text-text" style={{ fontSize: rf(15) }} numberOfLines={1}>
                 {accountSummary}
               </Text>
-              <ChevronRight size={16} color={colors["text-3"]} />
+              <ChevronRight size={16} color={colors["text-3"]} strokeWidth={1.75} />
             </Pressable>
           </View>
 
           <View>
-            <Text className="font-ui-semibold text-text-2 mb-2.5" style={{ fontSize: rf(13.5) }}>
+            <Text className="font-ui-semibold text-text-2 mb-2.5" style={{ fontSize: rf(14) }}>
               Category
             </Text>
             <Pressable
@@ -254,15 +254,15 @@ export function TransactionFiltersSheet({
               className="flex-row items-center justify-between h-12 rounded-control bg-surface-2 px-[14px]"
               style={{ borderWidth: 1, borderColor: colors.border }}
             >
-              <Text className="font-ui text-text" style={{ fontSize: rf(14.5) }} numberOfLines={1}>
+              <Text className="font-ui text-text" style={{ fontSize: rf(15) }} numberOfLines={1}>
                 {categoryName}
               </Text>
-              <ChevronRight size={16} color={colors["text-3"]} />
+              <ChevronRight size={16} color={colors["text-3"]} strokeWidth={1.75} />
             </Pressable>
           </View>
 
           <View>
-            <Text className="font-ui-semibold text-text-2 mb-2.5" style={{ fontSize: rf(13.5) }}>
+            <Text className="font-ui-semibold text-text-2 mb-2.5" style={{ fontSize: rf(14) }}>
               Status
             </Text>
             <View className="flex-row flex-wrap">

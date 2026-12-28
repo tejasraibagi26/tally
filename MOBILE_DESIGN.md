@@ -21,6 +21,11 @@ of tables, tab bars instead of a left nav).
 > the canvas with a 140pt edge-to-edge chart. Marigold is an accent (tally
 > marks, small chips), never a card fill. Sheets keep their floating glass
 > unchanged (surface-2/raised and `--radius-panel` are not part of Pop Calm).
+> Type is one scale: 12 13 14 15 16 18 20 22 26 30 36 40 44, never a half
+> size. Icons are lucide at 1.75 from 16px and 2 below. No glow behind
+> headers; the tabs fade content under the clock (StatusBarFade). A budget
+> bar's colour is its verdict only (components/budgets/budgetFill.ts).
+> Money shows cents, except daily allowances. Account numbers are "····1234".
 > Tokens: theme/pop.ts. Older sections below that describe the editorial
 > ledger or sticker outlines are history.
 

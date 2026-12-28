@@ -127,7 +127,7 @@ export function InstitutionCard({
             "⋯" is the established "more actions" affordance and matches
             components/plaid/ItemActionsMenu.tsx's web equivalent. */}
         <Pressable onPress={onOpenMenu} hitSlop={8} accessibilityLabel="Connection actions" className="w-7 h-7 rounded-full items-center justify-center bg-sunken">
-          <MoreHorizontal size={16} color={colors["text-2"]} strokeWidth={2} />
+          <MoreHorizontal size={16} color={colors["text-2"]} strokeWidth={1.75} />
         </Pressable>
       </View>
 
@@ -219,8 +219,8 @@ function Notice({
       style={{ backgroundColor: toneSubtle(colors, tone), borderWidth: 1, borderColor: withAlpha(accent, 0.25) }}
     >
       <View className="gap-0.5">
-        <Text className="font-ui-semibold" style={{ color: accent, fontSize: rf(13.5) }}>{title}</Text>
-        <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5), lineHeight: rf(17) }}>{body}</Text>
+        <Text className="font-ui-semibold" style={{ color: accent, fontSize: rf(14) }}>{title}</Text>
+        <Text className="font-ui text-text-2" style={{ fontSize: rf(13), lineHeight: rf(17) }}>{body}</Text>
       </View>
       {inlineAction && (
         <View className="flex-row">
@@ -263,7 +263,7 @@ export function AccountLine({
       style={[{ minHeight: 56 }, showTopBorder ? { borderTopWidth: 1, borderTopColor: hairline(colors) } : undefined]}
     >
       <View className="flex-1 pr-3 gap-0.5">
-        <Text className={`font-ui-medium ${dim ? "text-text-2" : "text-text"}`} style={{ fontSize: rf(14.5) }} numberOfLines={1}>{account.name}</Text>
+        <Text className={`font-ui-medium ${dim ? "text-text-2" : "text-text"}`} style={{ fontSize: rf(15) }} numberOfLines={1}>{account.name}</Text>
         <Text className="text-text-3" style={{ fontFamily: "JetBrainsMono", fontSize: rf(12) }} numberOfLines={1}>{sub}</Text>
       </View>
       <View style={{ flexShrink: 0, alignItems: "flex-end" }}>
@@ -281,7 +281,7 @@ export function AccountLine({
         )}
         {foreign && account.currentBalance != null && <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(12) }}>{account.currency}</Text>}
       </View>
-      <ChevronRight size={15} color={colors["text-3"]} strokeWidth={2.2} style={{ marginLeft: 6 }} />
+      <ChevronRight size={15} color={colors["text-3"]} strokeWidth={2} style={{ marginLeft: 6 }} />
     </Pressable>
   );
 }

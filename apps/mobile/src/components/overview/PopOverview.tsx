@@ -49,21 +49,21 @@ export function OnPaceCard({ streak, dailyPace }: { streak: number; dailyPace: n
       accessibilityHint="Opens this month's transactions"
     >
       {fresh ? (
-        <Text className="font-ui-semibold flex-1" style={{ color: ink, fontSize: rf(13.5) }}>
-          <Text className="font-display" style={{ fontSize: rf(17) }}>New month</Text> · stay under {formatCents(dailyPace)} today
+        <Text className="font-ui-semibold flex-1" style={{ color: ink, fontSize: rf(13) }}>
+          <Text className="font-display" style={{ fontSize: rf(18) }}>New month</Text> · stay under {formatCents(dailyPace)} today
         </Text>
       ) : (
         <>
           {/* One group at most: the number beside it carries the count, and more
               groups squeeze the line onto two rows as the month goes on. */}
           {streak > 0 && <TallyMarks count={streak} max={5} height={24} color={ink} accent={colors.brand!} />}
-          <Text className="font-display" style={{ color: ink, fontSize: rf(28), lineHeight: rf(32), fontVariant: ["tabular-nums"] }}>{streak}</Text>
-          <Text className="font-ui-semibold flex-1" style={{ color: ink, fontSize: rf(13.5) }}>
+          <Text className="font-display" style={{ color: ink, fontSize: rf(26), lineHeight: rf(32), fontVariant: ["tabular-nums"] }}>{streak}</Text>
+          <Text className="font-ui-semibold flex-1" style={{ color: ink, fontSize: rf(13) }}>
             of {finishedDays(today)} {finishedDays(today) === 1 ? "day" : "days"} under your {formatCents(dailyPace)} pace
           </Text>
         </>
       )}
-      <ChevronRight size={16} color={colors["text-3"]} strokeWidth={2.2} />
+      <ChevronRight size={16} color={colors["text-3"]} strokeWidth={1.75} />
     </Pressable>
   );
 }

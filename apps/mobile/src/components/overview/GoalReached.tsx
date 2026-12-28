@@ -68,7 +68,7 @@ export function GoalReached({ summary, tones, showNow = true }: { summary: GoalS
         {/* The amount has a line to itself, so it never wraps on a narrow phone. */}
         <View className="flex-1">
           {!hidden && <Text className="font-ui-medium" style={{ fontSize: rf(14), lineHeight: rf(19), color: c.dim }}>You passed</Text>}
-          <Text className="font-display" style={{ fontSize: rf(28), lineHeight: rf(33), color: c.text }} numberOfLines={1} adjustsFontSizeToFit>{figure}</Text>
+          <Text className="font-display" style={{ fontSize: rf(26), lineHeight: rf(33), color: c.text }} numberOfLines={1} adjustsFontSizeToFit>{figure}</Text>
           {line && <Text className="font-ui" style={{ fontSize: rf(14), lineHeight: rf(20), color: c.dim, fontVariant: ["tabular-nums"] }}>{line}</Text>}
         </View>
       </View>
@@ -100,11 +100,11 @@ export function GoalReached({ summary, tones, showNow = true }: { summary: GoalS
             className="rounded-full items-center justify-center px-4 active:opacity-80"
             style={{ minHeight: 44, flexGrow: 6, backgroundColor: c.button }}
           >
-            <Text className="font-ui-semibold" style={{ fontSize: rf(14.5), color: c.onButton }}>{action.label}</Text>
+            <Text className="font-ui-semibold" style={{ fontSize: rf(15), color: c.onButton }}>{action.label}</Text>
           </Pressable>
           {open && (
             <Pressable onPress={() => skip.mutate()} accessibilityRole="button" className="rounded-full items-center justify-center px-4 active:opacity-70" style={{ minHeight: 44, flexGrow: 1 }}>
-              <Text className="font-ui-semibold" style={{ fontSize: rf(14.5), color: c.dim }}>Not now</Text>
+              <Text className="font-ui-semibold" style={{ fontSize: rf(15), color: c.dim }}>Not now</Text>
             </Pressable>
           )}
         </View>

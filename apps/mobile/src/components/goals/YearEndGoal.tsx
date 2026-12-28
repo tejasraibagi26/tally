@@ -72,7 +72,7 @@ function HowLink({ onPress }: { onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" hitSlop={8} className="self-center flex-row items-center gap-1.5 py-2 active:opacity-70">
       <Info size={15} color={colors.brand} strokeWidth={2} />
-      <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13.5) }}>How year-end goals work</Text>
+      <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(14) }}>How year-end goals work</Text>
     </Pressable>
   );
 }
@@ -86,7 +86,7 @@ function SuggestedTarget({ cents, onUse }: { cents: number; onUse: (amount: stri
   const label = formatCents(cents).replace(/\.00$/, "");
   return (
     <Pressable onPress={() => onUse((cents / 100).toLocaleString("en-US"))} accessibilityRole="button" accessibilityLabel={`Use ${label}, a little past where your pace lands`} hitSlop={8} className="active:opacity-70">
-      <Text className="font-ui text-text-2" style={{ fontSize: rf(13.5), lineHeight: rf(19) }}>
+      <Text className="font-ui text-text-2" style={{ fontSize: rf(14), lineHeight: rf(19) }}>
         <Text className="font-ui-semibold text-brand">Use {label}</Text>, a little past where your pace lands
       </Text>
     </Pressable>
@@ -113,7 +113,7 @@ function SetGoal({ onHow }: { onHow: () => void }) {
     <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 12, paddingBottom: 40 }}>
       <Card className="p-5 gap-4">
         <View className="w-12 h-12 rounded-control bg-brand-subtle items-center justify-center border-button border-ink">
-          <Target size={24} color={colors.brand} strokeWidth={2} />
+          <Target size={24} color={colors.brand} strokeWidth={1.75} />
         </View>
         <View className="gap-1.5">
           <Text className="font-display text-text" style={{ fontSize: rf(26), lineHeight: rf(30) }}>Set a goal for the year</Text>
@@ -251,7 +251,7 @@ function WithGoal({ onHow }: { onHow: () => void }) {
                   <View className="rounded-full bg-positive-subtle px-2.5 py-1">
                     <Text className="font-ui-semibold text-positive" style={{ fontSize: rf(13), fontVariant: ["tabular-nums"] }}>save {formatCents(c.save)}/mo</Text>
                   </View>
-                  <ChevronRight size={16} color={colors["text-3"]} strokeWidth={2} />
+                  <ChevronRight size={16} color={colors["text-3"]} strokeWidth={1.75} />
                 </Pressable>
               ))}
             </Card>

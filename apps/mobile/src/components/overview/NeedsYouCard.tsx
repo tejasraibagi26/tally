@@ -54,8 +54,8 @@ export function NeedsYouCard({ items }: { items: NeedsYouItem[] }) {
     // border-card/border-ink + the sticker shadow: Tally Pop's outline (none in the classic look).
     <View className="rounded-card border-card border-ink px-[18px] pt-4 pb-3.5" style={[{ backgroundColor: colors[`${tone}-subtle`] }, sticker]}>
       <Pressable onPress={openFix} className="flex-row items-center gap-2" accessibilityRole="button" accessibilityLabel={title}>
-        <TriangleAlert size={16} color={colors[tone]} strokeWidth={2} />
-        <Text className="font-ui-semibold flex-1" style={{ fontSize: rf(14.5), color: colors[tone] }} numberOfLines={1}>{title}</Text>
+        <TriangleAlert size={16} color={colors[tone]} strokeWidth={1.75} />
+        <Text className="font-ui-semibold flex-1" style={{ fontSize: rf(15), color: colors[tone] }} numberOfLines={1}>{title}</Text>
         {affected > 0 && (
           <Text className="font-ui text-text-2" style={{ fontSize: rf(12) }}>
             <MoneyText cents={affected} className="font-ui text-text-2" style={{ fontSize: rf(12) }} /> affected

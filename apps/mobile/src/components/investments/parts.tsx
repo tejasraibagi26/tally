@@ -102,7 +102,7 @@ export function ActivityItem({ tx, showTopBorder, showAccount = true }: { tx: In
   return (
     <View className="flex-row items-center gap-3 px-4 py-3" style={showTopBorder ? { borderTopWidth: 1, borderTopColor: hairline(colors) } : undefined}>
       <View className="w-[30px] h-[30px] rounded-[9px] items-center justify-center" style={{ backgroundColor: bg }}>
-        <Icon size={15} color={d.tone === "neutral" ? colors["text-2"] : tone} strokeWidth={1.9} />
+        <Icon size={15} color={d.tone === "neutral" ? colors["text-2"] : tone} strokeWidth={2} />
       </View>
       <View className="flex-1 gap-0.5">
         <Text className="font-ui-medium text-text" style={{ fontSize: rf(14) }} numberOfLines={1}>{d.title}</Text>

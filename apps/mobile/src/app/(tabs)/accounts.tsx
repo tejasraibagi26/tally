@@ -12,7 +12,6 @@ import { AccountsSummary, AttentionStrip, SyncBanner } from "@/components/accoun
 import { AccountsSkeleton, ConnectFirstBank, AccountsLoadError } from "@/components/accounts/AccountsPlaceholders";
 import { FixSheet } from "@/components/accounts/FixSheet";
 import { DisconnectedBanks } from "@/components/accounts/DisconnectedBanks";
-import { ScreenGlow } from "@/components/ui/ScreenGlow";
 import { StatusBarFade } from "@/components/ui/StatusBarFade";
 import { Toast } from "@/components/ui/Toast";
 import { BusyIcon } from "@/components/ui/BusyIcon";
@@ -136,7 +135,6 @@ export default function AccountsScreen() {
 
   return (
     <View className="flex-1 bg-canvas">
-      <ScreenGlow />
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} className="flex-1">
         <ScrollView
           ref={scrollRef}
@@ -236,7 +234,7 @@ export default function AccountsScreen() {
                         <AccountLine key={a.id} account={a} showTopBorder={i > 0} baseCurrency={data.totals.currency} caption="Not linked to a bank" />
                       ))}
                       <View className="px-5 py-3" style={{ borderTopWidth: 1, borderTopColor: hairline(colors) }}>
-                        <Text className="font-ui text-text-3" style={{ fontSize: rf(12.5) }}>Still counted in your net worth</Text>
+                        <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }}>Still counted in your net worth</Text>
                       </View>
                     </Card>
                   </View>

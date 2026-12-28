@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ChevronLeft, ChevronRight, ListFilter, Plus, RefreshCw, Search, X } from "lucide-react-native";
 import { monthLastDay, shiftMonth } from "@tally/core/budgetMath";
 import { groupByDay } from "@tally/core/transactionView";
+import { DEFAULT_CURRENCY } from "@tally/core/fx";
 import { formatCents } from "@tally/core/money";
 import { MoneyText } from "@/components/ui/MoneyText";
 import { useTransactions, useBulkTransactions, type TransactionRow } from "@/lib/queries/transactions";
@@ -23,7 +24,6 @@ import { AddTransactionSheet } from "@/components/AddTransactionSheet";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { hairline } from "@/theme/colors";
 import { useRF } from "@/theme/responsiveFont";
-import { ScreenGlow } from "@/components/ui/ScreenGlow";
 import { StatusBarFade } from "@/components/ui/StatusBarFade";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { SyncBanner } from "@/components/accounts/AccountsSummary";
@@ -55,7 +55,7 @@ function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }
       accessibilityLabel={`Remove filter: ${label}`}
     >
       <Text className="font-ui-medium text-brand flex-shrink" style={{ fontSize: rf(13) }} numberOfLines={1}>{label}</Text>
-      <X size={14} color={colors.brand} strokeWidth={2.4} />
+      <X size={14} color={colors.brand} strokeWidth={2} />
     </Pressable>
   );
 }
@@ -235,11 +235,13 @@ export default function TransactionsScreen() {
       ? "in this range"
       : `in ${new Date(firstPage.dateRange.from + "T00:00:00Z").toLocaleDateString("en-US", { month: "long", timeZone: "UTC" })}`
     : "";
+  // One currency on every row is said once, under the title.
+  const currencies = new Set(groups.flatMap((g) => g.rows.map((t) => t.currency)));
+  const listCurrency = currencies.size === 1 ? [...currencies][0]! : DEFAULT_CURRENCY;
   const syncTimes = accountsData?.institutions.map((i) => i.lastSyncedAt) ?? [];
 
   return (
     <View className="flex-1 bg-canvas">
-      <ScreenGlow />
 
       {/* No wrapping View for card chrome, and no className on the FlatList itself -- NativeWind's
           FlatList binding uses remapProps (not cssInterop), which silently drops className-driven
@@ -270,6 +272,7 @@ export default function TransactionsScreen() {
               <TransactionListRow
                 key={t.id}
                 item={t}
+                listCurrency={listCurrency}
                 showTopBorder={i > 0}
                 onPickCategory={() => setPickerFor(t)}
                 onMarkReviewed={() => bulk.mutate({ ids: [t.id], action: { type: "markReviewed" } })}
@@ -288,11 +291,11 @@ export default function TransactionsScreen() {
               title="Transactions"
               figure={summary ? <MoneyText cents={summary.spend} mask={false} className="font-display text-text" style={{ fontSize: rf(36), lineHeight: rf(40) }} /> : undefined}
               figureContext={summary ? `spent across ${total} transaction${total === 1 ? "" : "s"} ${periodLabel}` : undefined}
-              meta={[hasSynced(syncTimes) && <SyncFreshness key="sync" syncedAt={syncTimes} />]}
+              meta={[hasSynced(syncTimes) && <SyncFreshness key="sync" syncedAt={syncTimes} />, listCurrency !== DEFAULT_CURRENCY && `Transactions in ${listCurrency}`]}
               actions={
                 <>
                 <Pressable onPress={() => setAddOpen(true)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Add transaction" className="items-center justify-center rounded-full bg-brand" style={{ width: 34, height: 34 }}>
-                  <Plus size={18} color={colors["on-brand"]} strokeWidth={2.3} />
+                  <Plus size={18} color={colors["on-brand"]} strokeWidth={1.75} />
                 </Pressable>
                 <Pressable
                   onPress={handleSync}
@@ -317,7 +320,7 @@ export default function TransactionsScreen() {
                   className="items-center justify-center rounded-full bg-brand-subtle"
                   style={{ width: 34, height: 34 }}
                 >
-                  <ListFilter size={16} color={colors.brand} strokeWidth={2} />
+                  <ListFilter size={16} color={colors.brand} strokeWidth={1.75} />
                   {activeCount > 0 && (
                     <View
                       className="absolute rounded-full items-center justify-center bg-brand"
@@ -333,7 +336,7 @@ export default function TransactionsScreen() {
 
             <View className="flex-row items-center justify-between mt-3">
               <Pressable onPress={() => goToMonth(prevMonth)} hitSlop={8} className="w-9 h-9 items-start justify-center" accessibilityRole="button" accessibilityLabel={`Go to ${monthLabel(prevMonth)}`}>
-                <ChevronLeft size={20} color={colors["text-2"]} />
+                <ChevronLeft size={20} color={colors["text-2"]} strokeWidth={1.75} />
               </Pressable>
               <Text className="font-ui-semibold text-text" style={{ fontSize: rf(15) }}>{rangeLabel}</Text>
               <Pressable
@@ -346,7 +349,7 @@ export default function TransactionsScreen() {
                 accessibilityState={{ disabled: nextMonth > thisMonth }}
                 accessibilityLabel={`Go to ${monthLabel(nextMonth)}`}
               >
-                <ChevronRight size={20} color={colors["text-2"]} />
+                <ChevronRight size={20} color={colors["text-2"]} strokeWidth={1.75} />
               </Pressable>
             </View>
 
@@ -359,7 +362,7 @@ export default function TransactionsScreen() {
             {summary && summary.unreviewed > 0 && !reviewOnly && (
               <View className="flex-row items-center gap-3 rounded-card bg-brand-subtle pl-4 pr-3 py-3 mt-3" style={{ borderWidth: 1, borderColor: colors["brand-border"] }}>
                 <View className="flex-1 gap-0.5">
-                  <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13.5) }}>{summary.unreviewed} to review</Text>
+                  <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(14) }}>{summary.unreviewed} to review</Text>
                   <Text className="font-ui text-text-2" style={{ fontSize: rf(12) }}>Confirm categories one by one. Swipe to go fast.</Text>
                 </View>
                 <PillButton label="Review" onPress={() => router.push("/(tabs)/transactions/review")} size="sm" inline />
@@ -367,7 +370,7 @@ export default function TransactionsScreen() {
             )}
 
             <View className="flex-row items-center gap-2 rounded-control bg-surface px-3.5 mt-3 border border-border" style={{ height: 42 }}>
-              <Search size={16} color={colors["text-3"]} strokeWidth={2} />
+              <Search size={16} color={colors["text-3"]} strokeWidth={1.75} />
               <TextInput
                 value={searchInput}
                 onChangeText={handleSearchChange}
@@ -377,7 +380,7 @@ export default function TransactionsScreen() {
                 autoCorrect={false}
                 returnKeyType="search"
                 className="flex-1 font-ui text-text"
-                style={{ fontSize: rf(14.5), paddingVertical: 0 }}
+                style={{ fontSize: rf(15), paddingVertical: 0 }}
               />
               {searchInput.length > 0 && (
                 <Pressable

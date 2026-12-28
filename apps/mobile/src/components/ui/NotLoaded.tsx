@@ -16,11 +16,11 @@ export function NotLoaded({ onRetry }: { onRetry: () => unknown }) {
   return (
     <Card className="px-5 py-6 gap-3 items-start">
       <Text className="font-ui-semibold text-text" style={{ fontSize: rf(16) }}>{offline ? "Not saved on this phone yet" : "Couldn't load this"}</Text>
-      <Text className="font-ui text-text-2" style={{ fontSize: rf(13.5), lineHeight: rf(19) }}>
+      <Text className="font-ui text-text-2" style={{ fontSize: rf(14), lineHeight: rf(19) }}>
         {offline ? "You're offline. Once this has loaded with a connection, it's here offline too." : "Check your connection and try again."}
       </Text>
       <Pressable onPress={() => void onRetry()} accessibilityRole="button" className="h-10 rounded-full items-center justify-center px-5 bg-brand-subtle active:opacity-80 mt-1">
-        <Text className="font-ui-semibold" style={{ fontSize: rf(13.5), color: colors.brand }}>Try again</Text>
+        <Text className="font-ui-semibold" style={{ fontSize: rf(14), color: colors.brand }}>Try again</Text>
       </Pressable>
     </Card>
   );

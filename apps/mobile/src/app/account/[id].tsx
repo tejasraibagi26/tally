@@ -6,7 +6,6 @@ import { Card } from "@/components/ui/Card";
 import { FormSheet, SheetField, SheetInput } from "@/components/ui/FormSheet";
 import { MoneyText } from "@/components/ui/MoneyText";
 import { NotLoaded } from "@/components/ui/NotLoaded";
-import { ScreenGlow } from "@/components/ui/ScreenGlow";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { Skeleton, SkeletonList } from "@/components/ui/Skeleton";
 import { GoalRow } from "@/components/goals/parts";
@@ -68,7 +67,6 @@ export default function AccountScreen() {
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
       <Stack.Screen options={{ headerTitle: account?.name ?? "Account" }} />
-      <ScreenGlow />
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 28, paddingBottom: 40 }}>
         {isError && !data ? (
           <NotLoaded onRetry={refetch} />
@@ -82,21 +80,21 @@ export default function AccountScreen() {
         ) : (
           <>
             <View className="gap-1">
-              <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(13.5) }}>{isDebt(account) ? "You owe" : "Balance"}</Text>
+              <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(14) }}>{isDebt(account) ? "You owe" : "Balance"}</Text>
               {account.currentBalance == null ? (
                 <Text className="font-ui text-text-2" style={{ fontSize: rf(16) }}>The bank hasn&apos;t sent a balance.</Text>
               ) : (
                 <View className="flex-row items-baseline gap-2">
-                  <MoneyText cents={account.currentBalance} className="font-display text-text" style={{ fontSize: rf(38), lineHeight: rf(43) }} />
+                  <MoneyText cents={account.currentBalance} className="font-display text-text" style={{ fontSize: rf(36), lineHeight: rf(43) }} />
                   {account.currency !== data!.totals.currency && <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(14) }}>{account.currency}</Text>}
                 </View>
               )}
-              <Text className="font-ui text-text-2" style={{ fontSize: rf(13.5), lineHeight: rf(19) }}>
+              <Text className="font-ui text-text-2" style={{ fontSize: rf(14), lineHeight: rf(19) }}>
                 {[bank ? (bank.institutionName ?? "Bank") : "Not linked to a bank", account.mask && `····${account.mask}`, bank?.lastSyncedAt && `synced ${ago(bank.lastSyncedAt)}`].filter(Boolean).join(" · ")}
               </Text>
               {!isDebt(account) && account.availableBalance != null && account.availableBalance !== account.currentBalance && (
-                <Text className="font-ui text-text-2" style={{ fontSize: rf(13.5) }}>
-                  <MoneyText cents={account.availableBalance} className="font-ui-semibold text-text" style={{ fontSize: rf(13.5) }} /> available
+                <Text className="font-ui text-text-2" style={{ fontSize: rf(14) }}>
+                  <MoneyText cents={account.availableBalance} className="font-ui-semibold text-text" style={{ fontSize: rf(14) }} /> available
                 </Text>
               )}
             </View>

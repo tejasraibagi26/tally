@@ -112,7 +112,7 @@ export function SavingLedger({
       </View>
 
       {neededPerMonth != null && (
-        <Text className="font-ui" style={{ fontSize: rf(12.5), color: colors["text-2"], marginTop: 12 }}>
+        <Text className="font-ui" style={{ fontSize: rf(13), color: colors["text-2"], marginTop: 12 }}>
           <Text className="font-ui-semibold" style={{ color: colors.text }}>
             Solid bars are the {PACE_MONTHS} months your pace is measured over.
           </Text>{" "}

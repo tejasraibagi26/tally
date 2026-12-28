@@ -41,7 +41,7 @@ export function RecentList({
       <View className="flex-row items-center justify-between">
         <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }} accessibilityRole="header">{title}</Text>
         <Pressable onPress={onViewAll ?? (() => router.push("/(tabs)/transactions"))} hitSlop={12} accessibilityRole="button" accessibilityLabel="View all transactions">
-          <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13.5) }}>View all</Text>
+          <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(14) }}>View all</Text>
         </Pressable>
       </View>
       <Card className="px-5">
@@ -84,7 +84,7 @@ export function RecentList({
                 <View className="flex-1 gap-0.5">
                   <View className="flex-row items-center gap-1.5">
                     {v.needsReview && <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.brand }} accessibilityLabel="Needs review" />}
-                    <Text className="font-ui-medium flex-shrink" style={{ fontSize: rf(14.5), color: v.amountTone === "muted" ? colors["text-2"] : colors.text }} numberOfLines={1}>
+                    <Text className="font-ui-medium flex-shrink" style={{ fontSize: rf(15), color: v.amountTone === "muted" ? colors["text-2"] : colors.text }} numberOfLines={1}>
                       {display}
                     </Text>
                     {v.mark?.kind === "pending" && (
@@ -102,7 +102,7 @@ export function RecentList({
                   signed
                   mask={false}
                   className="font-ui-semibold"
-                  style={{ color: amountColor, fontSize: rf(14.5), textDecorationLine: v.struck ? "line-through" : "none" }}
+                  style={{ color: amountColor, fontSize: rf(15), textDecorationLine: v.struck ? "line-through" : "none" }}
                 />
               </Pressable>
             );

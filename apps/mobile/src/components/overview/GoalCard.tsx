@@ -31,10 +31,10 @@ export function GoalCard({ summary, showCurrent = false, linked = true }: { summ
       <Card className="p-5 gap-4">
         <View className="flex-row items-center gap-3.5">
           <View className="w-10 h-10 rounded-control bg-brand-subtle items-center justify-center">
-            <Target size={20} color={colors.brand} strokeWidth={2} />
+            <Target size={20} color={colors.brand} strokeWidth={1.75} />
           </View>
           <View className="flex-1">
-            <Text className="font-ui-semibold text-text" style={{ fontSize: rf(15.5) }}>Set a goal for the year</Text>
+            <Text className="font-ui-semibold text-text" style={{ fontSize: rf(16) }}>Set a goal for the year</Text>
             <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>Pick a net worth to reach. Tally checks your pace every month.</Text>
           </View>
         </View>
@@ -57,11 +57,11 @@ export function GoalCard({ summary, showCurrent = false, linked = true }: { summ
     <Pressable onPress={() => router.push("/goals" as Href)} disabled={!linked} accessibilityRole={linked ? "button" : undefined} accessibilityLabel={`Year-end goal, ${status.label}. ${goalLine(summary, money)}`}>
       <Card className="p-5 gap-3">
         <Text className="font-ui-semibold text-text-2" style={{ fontSize: rf(14) }}>Year-end goal</Text>
-        <Text className="font-display text-text" style={{ fontSize: rf(28), fontVariant: ["tabular-nums"] }}>
+        <Text className="font-display text-text" style={{ fontSize: rf(26), fontVariant: ["tabular-nums"] }}>
           {money(p.gap)}
         </Text>
         {/* Leads with what's left, not net worth again (Overview's card above has it). One size per line. */}
-        <Text className="font-ui text-text-2" style={{ fontSize: rf(13.5), fontVariant: ["tabular-nums"] }}>
+        <Text className="font-ui text-text-2" style={{ fontSize: rf(14), fontVariant: ["tabular-nums"] }}>
           {`${p.status === "ended" ? "short of" : "left to reach"} ${money(p.target)} by ${deadlineLabel(summary.goal.deadline)}`}
           {showCurrent ? ` · now ${money(p.current)}` : ""}
         </Text>
@@ -70,10 +70,10 @@ export function GoalCard({ summary, showCurrent = false, linked = true }: { summ
         </View>
         <View className="flex-row flex-wrap items-center gap-2">
           <View className="flex-row items-center gap-1.5 rounded-full px-2.5 py-1" style={{ backgroundColor: toneBg }}>
-            <status.icon size={13} color={tone} strokeWidth={2.25} />
-            <Text className="font-ui-semibold" style={{ fontSize: rf(12.5), color: tone }}>{status.label}</Text>
+            <status.icon size={13} color={tone} strokeWidth={2} />
+            <Text className="font-ui-semibold" style={{ fontSize: rf(13), color: tone }}>{status.label}</Text>
           </View>
-          <Text className="font-ui text-text flex-shrink" style={{ fontSize: rf(13.5), fontVariant: ["tabular-nums"] }}>{goalLine(summary, money)}</Text>
+          <Text className="font-ui text-text flex-shrink" style={{ fontSize: rf(14), fontVariant: ["tabular-nums"] }}>{goalLine(summary, money)}</Text>
         </View>
       </Card>
     </Pressable>
@@ -112,13 +112,13 @@ export function GoalBudgetLine({ summary }: { summary: GoalSummary | undefined }
       accessibilityRole="link"
       accessibilityLabel={`Year-end goal, ${status.label}${detail ? `, ${detail}` : ""}`}
     >
-      <status.icon size={18} color={tone} strokeWidth={2.25} />
+      <status.icon size={18} color={tone} strokeWidth={2} />
       {/* Plain word wrap: fills the line, the words that don't fit go to the next. */}
-      <Text className="font-ui text-text-2 flex-1" style={{ fontSize: rf(14.5), lineHeight: rf(20), fontVariant: ["tabular-nums"] }}>
+      <Text className="font-ui text-text-2 flex-1" style={{ fontSize: rf(15), lineHeight: rf(20), fontVariant: ["tabular-nums"] }}>
         <Text className="font-ui-semibold text-text">Year-end goal</Text> · <Text className="font-ui-semibold" style={{ color: tone }}>{status.label}</Text>
         {detail ? ` · ${detail}` : ""}
       </Text>
-      <ChevronRight size={16} color={colors["text-3"]} strokeWidth={2.25} />
+      <ChevronRight size={16} color={colors["text-3"]} strokeWidth={1.75} />
     </Pressable>
   );
 }

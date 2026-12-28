@@ -25,7 +25,7 @@ export function useScreenContentTop(extra = 12): number {
 // Android's pushed-screen header (the `header` option in _layout.tsx's
 // pushedScreenOptions, with headerTransparent so it floats): a plain view
 // with no background -- back arrow, title, and the screen's headerRight
-// (Investments' Sync, FIRE's Save) -- so the page and its ScreenGlow show
+// (Investments' Sync, FIRE's Save) -- so the page shows
 // straight through to the top of the screen, like iOS's transparent header.
 export function TransparentHeader({ options, back }: NativeStackHeaderProps) {
   const insets = useSafeAreaInsets();
@@ -63,7 +63,7 @@ export function NativeBackButton() {
       className="w-8 h-8 items-center justify-center ml-1"
       style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1 })}
     >
-      <ChevronLeft size={20} color={colors.text} strokeWidth={2} />
+      <ChevronLeft size={20} color={colors.text} strokeWidth={1.75} />
     </Pressable>
   );
 }

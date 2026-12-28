@@ -1,4 +1,5 @@
 import { View, Text, ScrollView, Pressable } from "react-native";
+import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -9,7 +10,6 @@ import { useLocalSearchParams } from "expo-router";
 import { apiGet } from "@/lib/api";
 import { Card } from "@/components/ui/Card";
 import { MoneyText } from "@/components/ui/MoneyText";
-import { ScreenGlow } from "@/components/ui/ScreenGlow";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -31,7 +31,7 @@ function Tile({ label, children, sub }: { label: string; children: React.ReactNo
     <Card className="p-4 gap-1.5 flex-1">
       <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(12) }}>{label}</Text>
       {children}
-      {sub && <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5) }}>{sub}</Text>}
+      {sub && <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>{sub}</Text>}
     </Card>
   );
 }
@@ -70,17 +70,18 @@ export default function YearInReviewScreen() {
 
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
-      <ScreenGlow />
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 16, paddingBottom: 40 }}>
         <View className="flex-row items-center justify-between px-1">
           <Text className="font-display text-text" style={{ fontSize: rf(26) }}>{r ? `Your ${yearTitle(r)}` : `Your ${year}`}</Text>
           <View className="flex-row gap-4">
-            <Pressable onPress={() => setYear(year - 1)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Show ${year - 1}`}>
-              <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(14) }}>← {year - 1}</Text>
+            <Pressable onPress={() => setYear(year - 1)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Show ${year - 1}`} className="flex-row items-center gap-0.5">
+              <ChevronLeft size={16} color={colors.brand} strokeWidth={1.75} />
+              <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(14) }}>{year - 1}</Text>
             </Pressable>
             {year < lastYear && (
-              <Pressable onPress={() => setYear(year + 1)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Show ${year + 1}`}>
-                <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(14) }}>{year + 1} →</Text>
+              <Pressable onPress={() => setYear(year + 1)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Show ${year + 1}`} className="flex-row items-center gap-0.5">
+                <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(14) }}>{year + 1}</Text>
+                <ChevronRight size={16} color={colors.brand} strokeWidth={1.75} />
               </Pressable>
             )}
           </View>
@@ -110,7 +111,7 @@ export default function YearInReviewScreen() {
             </Tile>
 
             <Card className="overflow-hidden">
-              <Text className="font-display text-text px-5 pt-4" style={{ fontSize: rf(17) }}>Month by month</Text>
+              <Text className="font-display text-text px-5 pt-4" style={{ fontSize: rf(18) }}>Month by month</Text>
               {/* Bars run edge to edge; labels stay padded under them. */}
               <View className="flex-row items-end mt-3" style={{ height: 150, gap: 3 }}>
                 {Array.from({ length: 12 }, (_, i) => {
@@ -133,7 +134,7 @@ export default function YearInReviewScreen() {
             </Card>
 
             <Card className="p-5 gap-3.5">
-              <Text className="font-display text-text" style={{ fontSize: rf(17) }}>Where it went</Text>
+              <Text className="font-display text-text" style={{ fontSize: rf(18) }}>Where it went</Text>
               {r.topCategories.map((c, i) => (
                 <View key={c.key} className="gap-1.5">
                   <View className="flex-row justify-between">
@@ -150,10 +151,10 @@ export default function YearInReviewScreen() {
             </Card>
 
             <Card className="p-5 gap-3">
-              <Text className="font-display text-text" style={{ fontSize: rf(17) }}>Top places</Text>
+              <Text className="font-display text-text" style={{ fontSize: rf(18) }}>Top places</Text>
               {r.topMerchants.map((m, i) => (
                 <View key={m.key} className="flex-row items-center gap-3">
-                  <View className="items-center justify-center rounded-control" style={{ width: 32, height: 32, backgroundColor: colors.sunken, borderWidth: 2, borderColor: colors.ink ?? colors.border }}>
+                  <View className="items-center justify-center rounded-control" style={{ width: 32, height: 32, backgroundColor: colors.sunken }}>
                     <Text className="font-display text-text" style={{ fontSize: rf(14) }}>{i + 1}</Text>
                   </View>
                   <View className="flex-1 min-w-0">

@@ -86,7 +86,7 @@ export function SheetInput(props: TextInputProps) {
       placeholderTextColor={colors["text-3"]}
       {...props}
       className="rounded-control bg-surface-2 px-[14px] font-ui text-text border-field border-field-line"
-      style={[{ height: 46, fontSize: rf(14.5) }, props.style]}
+      style={[{ height: 46, fontSize: rf(15) }, props.style]}
     />
   );
 }
@@ -97,7 +97,7 @@ export function SheetAmountInput({ value, onChangeText }: { value: string; onCha
   const rf = useRF();
   return (
     <View className="flex-row items-center rounded-control bg-surface-2 px-[14px] border-field border-field-line" style={{ height: 46 }}>
-      <Text className="font-ui text-text-3" style={{ fontSize: rf(14.5) }}>$</Text>
+      <Text className="font-ui text-text-3" style={{ fontSize: rf(15) }}>$</Text>
       <TextInput
         value={value}
         onChangeText={onChangeText}
@@ -105,7 +105,7 @@ export function SheetAmountInput({ value, onChangeText }: { value: string; onCha
         placeholderTextColor={colors["text-3"]}
         keyboardType="decimal-pad"
         className="flex-1 font-ui text-text px-1.5"
-        style={{ fontSize: rf(14.5), fontVariant: ["tabular-nums"] }}
+        style={{ fontSize: rf(15), fontVariant: ["tabular-nums"] }}
       />
     </View>
   );
@@ -117,10 +117,10 @@ export function SheetPickerRow({ value, placeholder, onPress }: { value: string 
   const rf = useRF();
   return (
     <Pressable onPress={onPress} className="flex-row items-center justify-between rounded-control bg-surface-2 px-[14px]" style={{ height: 46 }}>
-      <Text className={value ? "font-ui text-text" : "font-ui text-text-3"} style={{ fontSize: rf(14.5) }} numberOfLines={1}>
+      <Text className={value ? "font-ui text-text" : "font-ui text-text-3"} style={{ fontSize: rf(15) }} numberOfLines={1}>
         {value ?? placeholder}
       </Text>
-      <ChevronRight size={16} color={colors["text-3"]} />
+      <ChevronRight size={16} color={colors["text-3"]} strokeWidth={1.75} />
     </Pressable>
   );
 }
@@ -134,7 +134,7 @@ export function SheetError({ children }: { children: string }) {
   const rf = useRF();
   return (
     <View className="flex-row items-start gap-1.5" accessibilityLiveRegion="assertive" accessibilityRole="alert">
-      <AlertTriangle size={14} color={colors.negative} strokeWidth={1.9} style={{ marginTop: 2 }} />
+      <AlertTriangle size={14} color={colors.negative} strokeWidth={2} style={{ marginTop: 2 }} />
       <Text className="font-ui text-negative flex-1" style={{ fontSize: rf(13) }}>{children}</Text>
     </View>
   );

@@ -5,7 +5,6 @@ import { Tag } from "lucide-react-native";
 import { formatCents } from "@tally/core/money";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { ScreenGlow } from "@/components/ui/ScreenGlow";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -30,7 +29,6 @@ export default function TagsScreen() {
 
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
-      <ScreenGlow />
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 12, paddingBottom: 40 }}>
         {isLoading ? (
           <SkeletonList rows={4} avatar={false} />
@@ -50,7 +48,7 @@ export default function TagsScreen() {
             <Pressable key={t.tag} onPress={() => router.push(`/tag/${encodeURIComponent(t.tag)}` as Href)} accessibilityRole="button" accessibilityLabel={`${t.tag}: ${formatCents(t.spend)}`}>
               <Card className="p-4 gap-1.5">
                 <View className="self-start flex-row items-center gap-1.5 rounded-full px-2.5 py-0.5" style={{ backgroundColor: colors["brand-subtle"] }}>
-                  <Tag size={12} color={colors.brand} strokeWidth={2.2} />
+                  <Tag size={12} color={colors.brand} strokeWidth={2} />
                   <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13) }}>{t.tag}</Text>
                 </View>
                 <Text className="font-display text-text" style={{ fontSize: rf(26), lineHeight: rf(30), fontVariant: ["tabular-nums"] }}>{formatCents(t.spend)}</Text>

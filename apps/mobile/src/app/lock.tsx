@@ -7,7 +7,6 @@ import { confirmSignOut } from "@/lib/confirmSignOut";
 import { useAuth } from "@/lib/AuthContext";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
-import { ScreenGlow } from "@/components/ui/ScreenGlow";
 
 // Rendered in place of (tabs) whenever AuthContext.isLocked is true (see
 // _layout.tsx's Stack.Protected guard) -- not a modal overlaid on top of the
@@ -37,12 +36,11 @@ export default function LockScreen() {
 
   return (
     <View className="flex-1 bg-canvas items-center justify-center" style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
-      <ScreenGlow />
       <View className="items-center gap-4 px-8">
         <View className="w-16 h-16 rounded-full items-center justify-center bg-brand-subtle">
           <LockIcon size={28} color={colors.brand} strokeWidth={1.75} />
         </View>
-        <Text className="font-display text-text text-center" style={{ fontSize: rf(24) }}>
+        <Text className="font-display text-text text-center" style={{ fontSize: rf(22) }}>
           Tally is locked
         </Text>
         {failed && (

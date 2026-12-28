@@ -103,7 +103,7 @@ function EmptyFire({ contentTop, hasAccounts, onStartFromZero }: { contentTop: n
       {progressSheet}
       <Card className="px-5 pt-6 pb-5 gap-3">
         <Text className="font-display text-text" style={{ fontSize: rf(22) }}>When could you stop working?</Text>
-        <Text className="font-ui text-text-2" style={{ fontSize: rf(13.5), lineHeight: rf(19) }}>
+        <Text className="font-ui text-text-2" style={{ fontSize: rf(14), lineHeight: rf(19) }}>
           {hasAccounts
             ? "Tally can work it out from your spending. Connect a brokerage so it also knows what you've invested, or start from $0."
             : "Connect your bank and brokerage, and Tally works it out from your spending and investments. Or start from $0."}
@@ -195,7 +195,7 @@ function Planner({
               {v.res.alreadyThere ? (
                 <>
                   <Text className="font-ui-medium text-text-3" style={label}>{"You've reached your number"}</Text>
-                  <MoneyText cents={invested} className="font-display" style={{ fontSize: rf(38), color: colors.positive }} />
+                  <MoneyText cents={invested} className="font-display" style={{ fontSize: rf(36), color: colors.positive }} />
                   <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>
                     {formatPercent(v.progress)} of {compact(v.target)}. At {pct1(plan.swr)} it supports {money(invested * plan.swr)} a year.
                   </Text>
@@ -203,7 +203,7 @@ function Planner({
               ) : v.years == null ? (
                 <>
                   <Text className="font-ui-medium text-text-3" style={label}>At this pace</Text>
-                  <Text className="font-display text-text" style={{ fontSize: rf(32) }}>Not reachable</Text>
+                  <Text className="font-display text-text" style={{ fontSize: rf(30) }}>Not reachable</Text>
                   <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>
                     With {money(plan.saving)} a month and {pct1(r)} after inflation, {compact(invested)} never grows to {compact(v.target)}.
                   </Text>
@@ -256,7 +256,7 @@ function Planner({
           {needed != null && (
             <View className="flex-row items-center gap-3 rounded-card bg-info-subtle border-card border-ink pl-4 pr-3 py-3.5">
               <View className="flex-1 gap-0.5">
-                <Text className="font-ui-semibold text-info" style={{ fontSize: rf(13.5) }}>To retire {age != null ? `at ${TARGET_AGE}` : `in ${yearsToTarget} years`}</Text>
+                <Text className="font-ui-semibold text-info" style={{ fontSize: rf(14) }}>To retire {age != null ? `at ${TARGET_AGE}` : `in ${yearsToTarget} years`}</Text>
                 <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>Save {money(needed)} a month at these returns.</Text>
               </View>
               <PillButton label={`Use ${money(needed)}`} onPress={() => set({ saving: needed })} variant="subtle" size="sm" inline className="self-center" />
@@ -348,7 +348,7 @@ function Planner({
                 {accountsOpen &&
                   accounts.map((a) => (
                     <View key={a.id} className="flex-row items-center justify-between gap-3">
-                      <Text className="font-ui text-text flex-1" style={{ fontSize: rf(13.5) }} numberOfLines={1}>{a.name}</Text>
+                      <Text className="font-ui text-text flex-1" style={{ fontSize: rf(14) }} numberOfLines={1}>{a.name}</Text>
                       <MoneyText cents={a.value} className="font-ui text-text-3" style={{ fontSize: rf(13) }} />
                       <Switch style={{ alignSelf: "center" }}
                         value={!excluded.has(a.id)}
@@ -368,7 +368,7 @@ function Planner({
               <View key={m.key} className="flex-row items-center gap-3 py-3" style={i > 0 ? { borderTopWidth: 1, borderTopColor: hairline(colors) } : undefined}>
                 <View style={{ width: 10, height: 10, borderRadius: 5, borderWidth: 2, borderColor: m.reached ? colors.positive : colors["text-3"], backgroundColor: m.reached ? colors.positive : "transparent" }} />
                 <View className="flex-1">
-                  <Text className="font-ui text-text" style={{ fontSize: rf(13.5) }}>
+                  <Text className="font-ui text-text" style={{ fontSize: rf(14) }}>
                     {m.label} <Text className="text-text-3">· {compact(m.value)}</Text>
                   </Text>
                   {m.detail && <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>{m.detail}</Text>}

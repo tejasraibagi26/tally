@@ -18,7 +18,6 @@ import {
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
 import { hairline } from "@/theme/colors";
-import { ScreenGlow } from "@/components/ui/ScreenGlow";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { FormSheet, SheetAmountInput, SheetField, SheetInput, SheetPickerRow } from "@/components/ui/FormSheet";
 import { HeaderTextAction } from "@/components/ui/HeaderTextAction";
@@ -52,7 +51,7 @@ function ScheduleRow({ schedule, isLast }: { schedule: IncomeSchedule; isLast: b
   const del = useDeleteIncomeSchedule();
 
   function confirmDelete() {
-    Alert.alert(`Delete "${schedule.label}"?`, "Paychecks it already added stay in your transactions.", [
+    Alert.alert(`Delete "${schedule.label}"?`, "Paycheques it already added stay in your transactions.", [
       { text: "Cancel", style: "cancel" },
       { text: "Delete", style: "destructive", onPress: () => del.mutate(schedule.id) },
     ]);
@@ -71,7 +70,7 @@ function ScheduleRow({ schedule, isLast }: { schedule: IncomeSchedule; isLast: b
           {schedule.categoryName ? ` · ${schedule.categoryName}` : ""}
         </Text>
       </View>
-      <MoneyText cents={schedule.amount} className="text-positive font-ui-medium" style={{ fontSize: rf(14.5) }} />
+      <MoneyText cents={schedule.amount} className="text-positive font-ui-medium" style={{ fontSize: rf(15) }} />
       <Pressable onPress={() => update.mutate({ active: !schedule.active })} disabled={update.isPending} hitSlop={8}>
         <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(13) }}>{schedule.active ? "Pause" : "Resume"}</Text>
       </Pressable>
@@ -105,7 +104,7 @@ export default function IncomeSchedulesScreen() {
   const incomeCategories = useMemo(() => (categoriesData?.categories ?? []).filter((c) => c.kind === "income"), [categoriesData]);
 
   const [open, setOpen] = useState(false);
-  const [label, setLabel] = useState("Paycheck");
+  const [label, setLabel] = useState("Paycheque");
   const [accountId, setAccountId] = useState<string | null>(null);
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [amountInput, setAmountInput] = useState("");
@@ -117,7 +116,7 @@ export default function IncomeSchedulesScreen() {
   const [pickingAnchor, setPickingAnchor] = useState<1 | 2 | null>(null);
 
   function resetForm() {
-    setLabel("Paycheck");
+    setLabel("Paycheque");
     setAccountId(null); // never preselected: the user picks it
     setCategoryId(null);
     setAmountInput("");
@@ -135,7 +134,7 @@ export default function IncomeSchedulesScreen() {
     const dayAnchors = anchor2 === NONE ? [Number(anchor1)] : [Number(anchor1), Number(anchor2)];
     setError(null);
     try {
-      await createSchedule.mutateAsync({ accountId, categoryId, label: label.trim() || "Paycheck", amount, dayAnchors });
+      await createSchedule.mutateAsync({ accountId, categoryId, label: label.trim() || "Paycheque", amount, dayAnchors });
       setOpen(false);
       resetForm();
     } catch {
@@ -154,7 +153,6 @@ export default function IncomeSchedulesScreen() {
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
       <Stack.Screen options={{ headerRight: () => <HeaderTextAction label="Add" onPress={openSheet} />, unstable_headerRightItems: () => [{ type: "custom", element: <HeaderTextAction label="Add" onPress={openSheet} />, hidesSharedBackground: true }] }} />
-      <ScreenGlow />
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false} bounces={false} overScrollMode="never" contentContainerStyle={{ paddingHorizontal: 20, gap: 20, paddingBottom: 40 }}>
         {/* Web's Settings → Income: the paycheque Tally found, then the schedules. */}
         <NextPaychequeCard />
@@ -173,8 +171,8 @@ export default function IncomeSchedulesScreen() {
             ))}
           </Card>
         ) : (
-          <Text className="font-ui text-text-3" style={{ fontSize: rf(13.5) }}>
-            No income schedules yet. Tap Add to set one up for a paycheck Plaid doesn&apos;t reliably catch.
+          <Text className="font-ui text-text-3" style={{ fontSize: rf(14) }}>
+            No income schedules yet. Tap Add to set one up for a paycheque Plaid doesn&apos;t reliably catch.
           </Text>
         )}
       </ScrollView>
@@ -183,7 +181,7 @@ export default function IncomeSchedulesScreen() {
         visible={open}
         onClose={() => setOpen(false)}
         title="Add income schedule"
-        description="Adds your paycheck automatically on payday, for income Tally can't see arrive."
+        description="Adds your paycheque automatically on payday, for income Tally can't see arrive."
         onSubmit={submit}
         submitLabel="Add schedule"
         submitting={createSchedule.isPending}
@@ -218,9 +216,9 @@ export default function IncomeSchedulesScreen() {
         }
       >
         <SheetField label="Name">
-          <SheetInput value={label} onChangeText={setLabel} placeholder="Paycheck" />
+          <SheetInput value={label} onChangeText={setLabel} placeholder="Paycheque" />
         </SheetField>
-        <SheetField label="Amount per paycheck">
+        <SheetField label="Amount per paycheque">
           <SheetAmountInput value={amountInput} onChangeText={setAmountInput} />
         </SheetField>
         <SheetField label="Deposited to">
@@ -246,7 +244,7 @@ export default function IncomeSchedulesScreen() {
             </View>
           ) : (
             <Pressable onPress={() => setAnchor2(LAST_DAY)} hitSlop={8} className="self-start">
-              <Text className="font-ui-medium text-brand" style={{ fontSize: rf(13.5) }}>+ Add a second payday</Text>
+              <Text className="font-ui-medium text-brand" style={{ fontSize: rf(14) }}>+ Add a second payday</Text>
             </Pressable>
           )}
         </SheetField>

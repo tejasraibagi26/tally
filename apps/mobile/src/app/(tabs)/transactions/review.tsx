@@ -198,7 +198,7 @@ export default function ReviewScreen() {
         ) : !current ? (
           <View className="items-center gap-3">
             {done > 0 && <TallyMarks count={Math.max(done, 5)} height={44} color={colors.brand!} accent={colors.marigold!} />}
-            <Text className="font-display text-text text-center" style={{ fontSize: rf(28) }}>All tallied.</Text>
+            <Text className="font-display text-text text-center" style={{ fontSize: rf(26) }}>All tallied.</Text>
             <Text className="font-ui text-text-2 text-center" style={{ fontSize: rf(14) }}>
               {done > 0 ? `${done} reviewed. New transactions show up here as they sync.` : "Nothing left to review."}
             </Text>
@@ -209,7 +209,7 @@ export default function ReviewScreen() {
             <View className="flex-row justify-between items-start gap-4">
               <View className="flex-1 gap-1">
                 <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }} numberOfLines={2}>{current.merchantName ?? current.name}</Text>
-                <Text className="font-ui text-text-3" style={{ fontSize: rf(12.5) }}>
+                <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }}>
                   {new Date(`${current.postedDate}T00:00:00`).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} · {current.accountName}
                   {current.isPending ? " · pending" : ""}
                 </Text>
@@ -221,7 +221,7 @@ export default function ReviewScreen() {
             {guess && (
               <View className="flex-row items-center gap-2">
                 <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: series[(guess.colorSlot - 1) % series.length] }} />
-                <Text className="font-ui text-text-2 flex-1" style={{ fontSize: rf(14.5) }}>
+                <Text className="font-ui text-text-2 flex-1" style={{ fontSize: rf(15) }}>
                   {guess.reason === "current" ? "Tally's guess: " : "You've used "}
                   <Text className="font-ui-semibold text-text">{guess.name}</Text>
                 </Text>
@@ -248,7 +248,7 @@ export default function ReviewScreen() {
               )}
               {guess?.reason !== "current" && (
                 <Pressable onPress={() => resolve(null)} accessibilityRole="button" className="h-11 rounded-full items-center justify-center active:opacity-70">
-                  <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(13.5) }}>Leave as is, mark reviewed</Text>
+                  <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(14) }}>Leave as is, mark reviewed</Text>
                 </Pressable>
               )}
             </View>
@@ -272,7 +272,7 @@ export default function ReviewScreen() {
       )}
       {pending && (
         <View className="flex-row items-center justify-between gap-3 mx-5 mb-3 rounded-full bg-surface pl-4 pr-2" style={{ minHeight: 48 }} accessibilityLiveRegion="polite">
-          <Text className="font-ui text-text flex-1" style={{ fontSize: rf(13.5) }} numberOfLines={1}>
+          <Text className="font-ui text-text flex-1" style={{ fontSize: rf(14) }} numberOfLines={1}>
             {pending.item.merchantName ?? pending.item.name}
             {pending.categoryName ? `: ${pending.categoryName}` : " reviewed"}
           </Text>
@@ -283,8 +283,8 @@ export default function ReviewScreen() {
       )}
       {current && (
         <View className="flex-row justify-between px-6">
-          <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>← swipe: other category</Text>
-          <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>swipe: confirm →</Text>
+          <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>Swipe left: other category</Text>
+          <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>Swipe right: confirm</Text>
         </View>
       )}
 

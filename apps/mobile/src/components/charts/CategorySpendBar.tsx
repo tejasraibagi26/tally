@@ -22,7 +22,7 @@ export function CategorySpendBar({ rows, limit = 6, onPressRow }: { rows: Breakd
 
   if (top.length === 0) {
     return (
-      <Text className="font-ui text-text-2 text-center py-8" style={{ fontSize: rf(14.5) }}>
+      <Text className="font-ui text-text-2 text-center py-8" style={{ fontSize: rf(15) }}>
         No spend in this period yet.
       </Text>
     );
@@ -55,7 +55,7 @@ export function CategorySpendBar({ rows, limit = 6, onPressRow }: { rows: Breakd
               {row.label}
             </Text>
             <MoneyText cents={row.total} mask={false} className="font-ui-medium text-text-2" style={{ fontSize: rf(14) }} />
-            {onPressRow && <ChevronRight size={14} color={colors["text-3"]} strokeWidth={2.2} />}
+            {onPressRow && <ChevronRight size={14} color={colors["text-3"]} strokeWidth={2} />}
           </Pressable>
         ))}
       </View>

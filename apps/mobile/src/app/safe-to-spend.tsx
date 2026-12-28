@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { View, Text, ScrollView, TextInput, Switch, KeyboardAvoidingView, Platform } from "react-native";
 import { Card } from "@/components/ui/Card";
-import { ScreenGlow } from "@/components/ui/ScreenGlow";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -61,8 +60,8 @@ function DueDayRow({ card, isLast }: { card: { id: string; label: string; dueDay
     <View className="py-4 gap-2" style={!isLast ? { borderBottomWidth: 1, borderBottomColor: hairline(colors) } : undefined}>
       <View className="flex-row items-center gap-3">
         <View className="flex-1 gap-0.5">
-          <Text className="font-ui-medium text-text" style={{ fontSize: rf(14.5) }}>{card.label} payment due</Text>
-          <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5) }}>The day of the month it&apos;s due. Your bank doesn&apos;t report it, so until you set it, safe to spend assumes it&apos;s due before payday.</Text>
+          <Text className="font-ui-medium text-text" style={{ fontSize: rf(15) }}>{card.label} payment due</Text>
+          <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>The day of the month it&apos;s due. Your bank doesn&apos;t report it, so until you set it, safe to spend assumes it&apos;s due before payday.</Text>
         </View>
         <DayOfMonthPicker value={value} onChange={pick} disabled={save.isPending} label={`${card.label} payment due day`} />
       </View>
@@ -101,9 +100,8 @@ export default function SafeToSpendScreen() {
 
   return (
     <KeyboardAvoidingView className="flex-1 bg-canvas" behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ paddingTop: contentTop }}>
-      <ScreenGlow />
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, gap: 20, paddingBottom: 40 }}>
-        <Text className="font-ui text-text-2 px-1" style={{ fontSize: rf(13.5) }}>
+        <Text className="font-ui text-text-2 px-1" style={{ fontSize: rf(14) }}>
           Which accounts count as spending money, and how much to always keep back.
         </Text>
 
@@ -119,8 +117,8 @@ export default function SafeToSpendScreen() {
               {settings.data.accounts.map((a) => (
                 <View key={a.id} className="flex-row items-center gap-3 py-4" style={{ borderBottomWidth: 1, borderBottomColor: hairline(colors) }}>
                   <View className="flex-1 gap-0.5">
-                    <Text className="font-ui-medium text-text" style={{ fontSize: rf(14.5) }}>{a.label}</Text>
-                    <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5) }}>{a.kind}</Text>
+                    <Text className="font-ui-medium text-text" style={{ fontSize: rf(15) }}>{a.label}</Text>
+                    <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>{a.kind}</Text>
                   </View>
                   <Switch
                     style={{ alignSelf: "center" }}
@@ -135,8 +133,8 @@ export default function SafeToSpendScreen() {
               <View className="py-4 gap-2" style={settings.data.cards.length > 0 ? { borderBottomWidth: 1, borderBottomColor: hairline(colors) } : undefined}>
                 <View className="flex-row items-center gap-3">
                   <View className="flex-1 gap-0.5">
-                    <Text className="font-ui-medium text-text" style={{ fontSize: rf(14.5) }}>Cushion</Text>
-                    <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5) }}>Safe to spend never dips into this.</Text>
+                    <Text className="font-ui-medium text-text" style={{ fontSize: rf(15) }}>Cushion</Text>
+                    <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>Safe to spend never dips into this.</Text>
                   </View>
                   <AmountInput value={cushion} onChange={(v) => { setCushion(v); setCushionMsg(null); }} onSave={saveCushion} label="Cushion in dollars" />
                 </View>

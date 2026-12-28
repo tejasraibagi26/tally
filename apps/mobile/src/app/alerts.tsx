@@ -3,7 +3,6 @@ import { SkeletonList } from "@/components/ui/Skeleton";
 import { View, Text, ScrollView, TextInput, Switch, KeyboardAvoidingView, Platform } from "react-native";
 import { PieChart, Receipt, Repeat, Landmark, Target, PiggyBank, TrendingDown, type LucideIcon } from "lucide-react-native";
 import { Card } from "@/components/ui/Card";
-import { ScreenGlow } from "@/components/ui/ScreenGlow";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -45,7 +44,7 @@ function HistoryRow({ alert, isLast }: { alert: AlertHistoryItem; isLast: boolea
     <View className="flex-row items-start gap-3 py-3.5" style={!isLast ? { borderBottomWidth: 1, borderBottomColor: hairline(colors) } : undefined}>
       <Icon size={17} color={colors["text-3"]} strokeWidth={1.75} style={{ marginTop: 2 }} />
       <View className="flex-1 gap-0.5 min-w-0">
-        <Text className="font-ui-medium text-text" style={{ fontSize: rf(14.5) }}>{alert.title}</Text>
+        <Text className="font-ui-medium text-text" style={{ fontSize: rf(15) }}>{alert.title}</Text>
         <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>{alert.body}</Text>
         {failed && (
           <Text className="font-ui text-negative" style={{ fontSize: rf(12) }}>
@@ -120,14 +119,13 @@ export default function AlertsScreen() {
 
   return (
     <KeyboardAvoidingView className="flex-1 bg-canvas" behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ paddingTop: contentTop }}>
-      <ScreenGlow />
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingHorizontal: 20, gap: 20, paddingBottom: 40 }}
       >
-        <Text className="font-ui text-text-2 px-1" style={{ fontSize: rf(13.5) }}>
+        <Text className="font-ui text-text-2 px-1" style={{ fontSize: rf(14) }}>
           Tally emails you when something needs a look. Each alert is sent once.
         </Text>
 
@@ -146,8 +144,8 @@ export default function AlertsScreen() {
                 >
                   <Icon size={18} color={colors["text-2"]} strokeWidth={1.75} />
                   <View className="flex-1 gap-0.5">
-                    <Text className="font-ui-medium text-text" style={{ fontSize: rf(14.5) }}>{label}</Text>
-                    <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5) }}>{description}</Text>
+                    <Text className="font-ui-medium text-text" style={{ fontSize: rf(15) }}>{label}</Text>
+                    <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>{description}</Text>
                   </View>
                   <Switch style={{ alignSelf: "center" }}
                     accessibilityLabel={`Email ${label.toLowerCase()} alerts`}
@@ -163,8 +161,8 @@ export default function AlertsScreen() {
             <Card className="p-5 gap-2">
               <View className="flex-row items-center justify-between gap-4">
                 <View className="flex-1 gap-0.5">
-                  <Text className="font-ui-medium text-text" style={{ fontSize: rf(14.5) }}>Large purchase threshold</Text>
-                  <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5) }}>Any single charge at or above this alerts.</Text>
+                  <Text className="font-ui-medium text-text" style={{ fontSize: rf(15) }}>Large purchase threshold</Text>
+                  <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>Any single charge at or above this alerts.</Text>
                 </View>
                 <View className="flex-row items-center h-11 rounded-control bg-surface-2 px-3" style={{ borderWidth: 1, borderColor: colors["border-strong"] }}>
                   <Text className="font-ui text-text-3" style={{ fontSize: rf(15) }}>$</Text>
@@ -195,8 +193,8 @@ export default function AlertsScreen() {
               <Card className="p-5 gap-2">
                 <View className="flex-row items-center justify-between gap-4">
                   <View className="flex-1 gap-0.5">
-                    <Text className="font-ui-medium text-text" style={{ fontSize: rf(14.5) }}>Safe to spend alert amount</Text>
-                    <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5) }}>Alerts when safe to spend drops below this. $0 means only when you&apos;re short.</Text>
+                    <Text className="font-ui-medium text-text" style={{ fontSize: rf(15) }}>Safe to spend alert amount</Text>
+                    <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>Alerts when safe to spend drops below this. $0 means only when you&apos;re short.</Text>
                   </View>
                   <View className="flex-row items-center h-11 rounded-control bg-surface-2 px-3" style={{ borderWidth: 1, borderColor: colors["border-strong"] }}>
                     <Text className="font-ui text-text-3" style={{ fontSize: rf(15) }}>$</Text>

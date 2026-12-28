@@ -59,7 +59,7 @@ export default function LoginScreen() {
       >
         <View className="items-center gap-3 mb-16">
           <TallyMark color={colors.brand} />
-          <Text className="font-display text-text" style={{ fontSize: rf(32) }}>Tally</Text>
+          <Text className="font-display text-text" style={{ fontSize: rf(30) }}>Tally</Text>
         </View>
 
         <View className="gap-3.5">
@@ -78,7 +78,7 @@ export default function LoginScreen() {
             submitBehavior="submit"
             onSubmitEditing={() => passwordRef.current?.focus()}
             className="h-14 rounded-control bg-surface-2 px-[18px] font-ui text-text border-field border-field-line"
-            style={{ fontSize: rf(15.5) }}
+            style={{ fontSize: rf(16) }}
           />
           <View className="justify-center">
           <TextInput
@@ -96,7 +96,7 @@ export default function LoginScreen() {
             returnKeyType="go"
             onSubmitEditing={handleLogin}
             className="h-14 rounded-control bg-surface-2 px-[18px] font-ui text-text border-field border-field-line"
-            style={{ fontSize: rf(15.5), paddingRight: 72 }}
+            style={{ fontSize: rf(16), paddingRight: 72 }}
           />
           <Pressable
             onPress={() => setShow((v) => !v)}

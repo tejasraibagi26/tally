@@ -43,8 +43,8 @@ function Row({
         </Text>
       </View>
       <View className="flex-row items-center gap-1.5 flex-shrink">
-        {value && <Text className="font-ui text-text-2" style={{ fontSize: rf(13.5), fontVariant: ["tabular-nums"] }} numberOfLines={1}>{value}</Text>}
-        {!destructive && <ChevronRight size={16} color={colors["text-3"]} />}
+        {value && <Text className="font-ui text-text-2" style={{ fontSize: rf(14), fontVariant: ["tabular-nums"] }} numberOfLines={1}>{value}</Text>}
+        {!destructive && <ChevronRight size={16} color={colors["text-3"]} strokeWidth={1.75} />}
       </View>
     </Pressable>
   );

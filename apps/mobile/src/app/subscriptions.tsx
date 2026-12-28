@@ -16,7 +16,6 @@ import { useSubscriptions, useDeleteSubscription, useSetAmortizeMonthly, useDism
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
 import { hairline } from "@/theme/colors";
-import { ScreenGlow } from "@/components/ui/ScreenGlow";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { Check, SplitSquareVertical, ChevronDown, ChevronRight } from "lucide-react-native";
@@ -48,7 +47,7 @@ function AmortizeChip({ stream }: { stream: RecurringStream }) {
         }}
       >
         {stream.amortizeMonthly ? (
-          <Check size={13} color={colors.positive} strokeWidth={2.5} />
+          <Check size={13} color={colors.positive} strokeWidth={2} />
         ) : (
           <SplitSquareVertical size={13} color={colors.brand} strokeWidth={2} />
         )}
@@ -121,7 +120,7 @@ function StreamRow({ s, first, today, onPress }: { s: RecurringStream; first: bo
         </Text>
       </View>
       <MoneyText cents={Math.abs(s.averageAmount)} className="font-ui-semibold text-text" mask={false} style={{ fontSize: rf(15) }} />
-      <ChevronRight size={15} color={colors["text-3"]} strokeWidth={2.2} />
+      <ChevronRight size={15} color={colors["text-3"]} strokeWidth={2} />
     </Pressable>
   );
 }
@@ -189,7 +188,7 @@ function BillForm({ s, visible, onClose, onRemove }: { s: RecurringStream; visib
       </SheetField>
       {(s.amortizeMonthly || s.frequency === "annual" || s.frequency === "quarterly") && expense && <AmortizeChip stream={s} />}
       <Pressable onPress={() => onRemove(s)} accessibilityRole="button" className="self-start justify-center active:opacity-70" style={{ minHeight: 44 }}>
-        <Text className="font-ui-semibold text-negative" style={{ fontSize: rf(14.5) }}>{expense ? "Remove bill" : "Remove"}</Text>
+        <Text className="font-ui-semibold text-negative" style={{ fontSize: rf(15) }}>{expense ? "Remove bill" : "Remove"}</Text>
       </Pressable>
     </FormSheet>
   );
@@ -226,16 +225,15 @@ export default function SubscriptionsScreen() {
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
     <Stack.Screen options={{ headerRight: () => <HeaderTextAction label="Add" onPress={() => setAddOpen(true)} />, unstable_headerRightItems: () => [{ type: "custom", element: <HeaderTextAction label="Add" onPress={() => setAddOpen(true)} />, hidesSharedBackground: true }] }} />
-    <ScreenGlow />
     <ScrollView className="flex-1" showsVerticalScrollIndicator={false} bounces={false} overScrollMode="never" contentContainerStyle={{ paddingHorizontal: 20, gap: 20, paddingBottom: 40 }}>
       {data && bills.length > 0 && (
         <Card className="p-5 gap-1">
-          <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(13.5) }}>Your bills</Text>
+          <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(14) }}>Your bills</Text>
           <View className="flex-row items-baseline flex-wrap" style={{ columnGap: 6 }}>
-            <MoneyText cents={Math.round(monthlyTotal)} className="font-display text-text" mask={false} style={{ fontSize: rf(32), lineHeight: rf(37) }} />
+            <MoneyText cents={Math.round(monthlyTotal)} className="font-display text-text" mask={false} style={{ fontSize: rf(30), lineHeight: rf(37) }} />
             <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(15) }}>a month</Text>
           </View>
-          <Text className="font-ui text-text-2" style={{ fontSize: rf(13.5), lineHeight: rf(19), fontVariant: ["tabular-nums"] }}>
+          <Text className="font-ui text-text-2" style={{ fontSize: rf(14), lineHeight: rf(19), fontVariant: ["tabular-nums"] }}>
             {formatCents(Math.round(monthlyTotal * 12))} a year
             {subscriptions > 0 && added > 0 ? `. ${formatCents(Math.round(subscriptions))} found by Tally, ${formatCents(Math.round(added))} you added.` : ""}
           </Text>
@@ -308,7 +306,7 @@ function DismissedGroup() {
           {dismissed.map((s, i) => (
             <View key={s.id} className="flex-row items-center gap-3 py-3.5" style={i > 0 ? { borderTopWidth: 1, borderTopColor: hairline(colors) } : undefined}>
               <View className="flex-1 gap-0.5">
-                <Text className="font-ui-medium text-text" style={{ fontSize: rf(14.5) }} numberOfLines={1}>{s.description ?? s.merchantKey}</Text>
+                <Text className="font-ui-medium text-text" style={{ fontSize: rf(15) }} numberOfLines={1}>{s.description ?? s.merchantKey}</Text>
                 <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }} numberOfLines={1}>
                   Usually <MoneyText cents={s.averageAmount} signed mask={false} className="font-ui text-text-3" style={{ fontSize: rf(12) }} />
                 </Text>
@@ -320,7 +318,7 @@ function DismissedGroup() {
                 accessibilityRole="button"
                 accessibilityLabel={`Restore ${s.description ?? s.merchantKey}`}
               >
-                <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13.5) }}>Restore</Text>
+                <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(14) }}>Restore</Text>
               </Pressable>
             </View>
           ))}

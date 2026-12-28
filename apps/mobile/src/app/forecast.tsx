@@ -6,7 +6,6 @@ import { AlertTriangle, Info } from "lucide-react-native";
 import { formatCents } from "@tally/core/money";
 import { FORECAST_RANGES, type ForecastDay, type ForecastEvent, type ForecastRange } from "@tally/core/forecast";
 import { Card } from "@/components/ui/Card";
-import { ScreenGlow } from "@/components/ui/ScreenGlow";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { ForecastChart } from "@/components/charts/ForecastChart";
@@ -60,8 +59,7 @@ export default function ForecastScreen() {
   if (forecast.isError && !f) {
     return (
       <View className="flex-1 bg-canvas px-5" style={{ paddingTop: contentTop }}>
-        <ScreenGlow />
-        <NotLoaded onRetry={forecast.refetch} />
+          <NotLoaded onRetry={forecast.refetch} />
       </View>
     );
   }
@@ -69,10 +67,9 @@ export default function ForecastScreen() {
   if (!f || (f.openingCash === 0 && f.assumptions.paycheques === 0)) {
     return (
       <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
-        <ScreenGlow />
-        <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}>
+          <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}>
           <Card className="p-5">
-            <Text className="font-display text-text" style={{ fontSize: rf(17) }}>Nothing to forecast yet</Text>
+            <Text className="font-display text-text" style={{ fontSize: rf(18) }}>Nothing to forecast yet</Text>
             <Text className="font-ui text-text-2 mt-2" style={{ fontSize: rf(14), lineHeight: rf(20) }}>
               Tally needs a chequing account to start from. Connect one and your bills, pay dates and card statements fill in the rest.
             </Text>
@@ -90,7 +87,6 @@ export default function ForecastScreen() {
     // header is transparent, so content padded inside the scroll slid up
     // behind the title and back button.
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
-      <ScreenGlow />
       <ScrollView
         className="flex-1"
         scrollEnabled={!scrubbing}
@@ -111,7 +107,7 @@ export default function ForecastScreen() {
                   accessibilityLabel={`${days} days`}
                   className={`rounded-full border-button px-3 py-1 ${on ? "bg-brand border-ink" : "bg-surface border-ink"}`}
                 >
-                  <Text className="font-ui-semibold" style={{ fontSize: rf(12.5), color: on ? colors["on-brand"] : colors.text, fontVariant: ["tabular-nums"] }}>
+                  <Text className="font-ui-semibold" style={{ fontSize: rf(13), color: on ? colors["on-brand"] : colors.text, fontVariant: ["tabular-nums"] }}>
                     {days}
                   </Text>
                 </Pressable>
@@ -132,7 +128,7 @@ export default function ForecastScreen() {
           {h == null ? (
             <>
               <Text className="font-display text-text" style={{ fontSize: rf(16) }}>Set your pay schedule</Text>
-              <Text className="font-ui text-text-2 mt-1.5" style={{ fontSize: rf(13.5), lineHeight: rf(19) }}>
+              <Text className="font-ui text-text-2 mt-1.5" style={{ fontSize: rf(14), lineHeight: rf(19) }}>
                 Tally can plot your bills, but not where you land without knowing when you get paid.
               </Text>
             </>
@@ -143,15 +139,15 @@ export default function ForecastScreen() {
               </Text>
               <Text
                 className="font-display mt-1"
-                style={{ fontSize: rf(31), color: h.amount < 0 ? colors.negative : colors.text, fontVariant: ["tabular-nums"] }}
+                style={{ fontSize: rf(30), color: h.amount < 0 ? colors.negative : colors.text, fontVariant: ["tabular-nums"] }}
               >
                 {money(h.amount)}
               </Text>
               <View className="flex-row items-center gap-2 mt-1">
-                <Text className="font-ui-semibold text-text" style={{ fontSize: rf(13.5) }}>{dayLabel(h.date)}</Text>
+                <Text className="font-ui-semibold text-text" style={{ fontSize: rf(14) }}>{dayLabel(h.date)}</Text>
                 {short && (
-                  <View className="flex-row items-center gap-1 rounded-full bg-negative-subtle px-2 py-0.5" style={{ borderWidth: 1.5, borderColor: colors.negative }}>
-                    <AlertTriangle size={11} color={colors.negative} strokeWidth={2.5} />
+                  <View className="flex-row items-center gap-1 rounded-full bg-negative-subtle px-2 py-0.5">
+                    <AlertTriangle size={11} color={colors.negative} strokeWidth={2} />
                     <Text className="font-ui-semibold" style={{ fontSize: rf(12), color: colors.negative }}>
                       {Math.round((Date.parse(`${h.date}T00:00:00Z`) - Date.parse(`${f.today}T00:00:00Z`)) / 86_400_000)} days
                     </Text>
@@ -159,12 +155,12 @@ export default function ForecastScreen() {
                 )}
               </View>
               {h.causes.length > 0 && (
-                <Text className="font-ui text-text-2 mt-2" style={{ fontSize: rf(12.5), lineHeight: rf(18) }}>
+                <Text className="font-ui text-text-2 mt-2" style={{ fontSize: rf(13), lineHeight: rf(18) }}>
                   {h.causes.map((c) => `${c.label} (${money(c.amount)})`).join(" and ")} {h.causes.length === 1 ? "comes" : "come"} out first.
                 </Text>
               )}
               {!short && f.bandBreach && (
-                <Text className="font-ui text-text-2 mt-2" style={{ fontSize: rf(12.5), lineHeight: rf(18) }}>
+                <Text className="font-ui text-text-2 mt-2" style={{ fontSize: rf(13), lineHeight: rf(18) }}>
                   A heavier fortnight than usual could still put you under {money(f.cushion)} around {dayLabel(f.bandBreach.date)}.
                 </Text>
               )}
@@ -191,7 +187,7 @@ export default function ForecastScreen() {
           <Ledger events={visible} days={f.days} today={f.today} cushion={f.cushion} money={money} />
           {f.events.length > visible.length && (
             <Pressable onPress={() => setShowAll(true)} hitSlop={6} accessibilityRole="button" className="py-3 active:opacity-70">
-              <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(12.5) }}>
+              <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13) }}>
                 Show {f.events.length - visible.length} more through {dayLabel(f.days.at(-1)!.date)}
               </Text>
             </Pressable>
@@ -206,7 +202,7 @@ export default function ForecastScreen() {
         {/* Assumptions, read-only here: the override lives on web. */}
         <Card className="px-4 py-3">
           <Text className="font-display text-text mb-1" style={{ fontSize: rf(15) }}>Assumptions</Text>
-          <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5), lineHeight: rf(18) }}>
+          <Text className="font-ui text-text-2" style={{ fontSize: rf(13), lineHeight: rf(18) }}>
             {f.assumptions.source === "none"
               ? `A spending estimate needs about 30 days of history; Tally has ${f.assumptions.historyDays}.`
               : `Spending about ${money(f.assumptions.dailySpendCents)} a day${f.assumptions.source === "override" ? " (your figure)" : ", the middle of the last " + f.assumptions.historyDays + " days"}.`}
@@ -216,12 +212,12 @@ export default function ForecastScreen() {
             {f.cushion > 0 ? ` Buffer ${money(f.cushion)}.` : ""}
           </Text>
           {f.assumptions.stale.length > 0 && (
-            <Text className="font-ui mt-1.5" style={{ fontSize: rf(12.5), color: colors.warning }}>
+            <Text className="font-ui mt-1.5" style={{ fontSize: rf(13), color: colors.warning }}>
               {f.assumptions.stale.map((s) => s.name).join(", ")} hasn&apos;t synced today, so the curve starts from an old balance.
             </Text>
           )}
           <Pressable onPress={() => router.push("/subscriptions" as Href)} hitSlop={8} className="mt-2 active:opacity-70">
-            <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(12.5) }}>Manage bills →</Text>
+            <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13) }}>Manage bills</Text>
           </Pressable>
         </Card>
       </ScrollView>
@@ -241,9 +237,9 @@ function hrefFor(e: ForecastEvent): Href {
 function tile(iso: string) {
   const d = new Date(`${iso}T00:00:00Z`);
   return {
-    weekday: d.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" }).toUpperCase(),
+    weekday: d.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" }),
     day: String(d.getUTCDate()),
-    month: d.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }).toUpperCase(),
+    month: d.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }),
   };
 }
 
@@ -306,13 +302,13 @@ function Ledger({
                 backgroundColor: isToday ? colors["brand-subtle"] : colors["surface-2"],
               }}
             >
-              <Text className="font-ui-semibold" style={{ fontSize: rf(12), letterSpacing: 0.6, color: tileText }}>
-                {isToday ? "TODAY" : t.weekday}
+              <Text className="font-ui-semibold" style={{ fontSize: rf(12), color: tileText }}>
+                {isToday ? "Today" : t.weekday}
               </Text>
-              <Text className="font-num-bold" style={{ fontSize: rf(17), marginTop: 1, color: isToday ? colors.brand : colors.text, fontVariant: ["tabular-nums"] }}>
+              <Text className="font-num-bold" style={{ fontSize: rf(18), marginTop: 1, color: isToday ? colors.brand : colors.text, fontVariant: ["tabular-nums"] }}>
                 {t.day}
               </Text>
-              <Text className="font-ui-semibold" style={{ fontSize: rf(12), letterSpacing: 0.6, color: tileText }}>
+              <Text className="font-ui-semibold" style={{ fontSize: rf(12), color: tileText }}>
                 {t.month}
               </Text>
             </View>
@@ -363,7 +359,7 @@ function Ledger({
                 <View className="flex-row items-center justify-end flex-wrap gap-x-2 mt-1">
                   {short && (
                     <View className="flex-row items-center gap-1">
-                      <AlertTriangle size={12} color={colors.negative} strokeWidth={2.5} />
+                      <AlertTriangle size={12} color={colors.negative} strokeWidth={2} />
                       <Text className="font-ui-semibold" style={{ fontSize: rf(12), color: colors.negative }}>Under your {money(cushion)} buffer</Text>
                     </View>
                   )}

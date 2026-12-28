@@ -76,7 +76,7 @@ export function InstitutionActionsSheet({
       )}
       <Pressable onPress={handleRefresh} disabled={refreshBalances.isPending} className="flex-row items-center gap-3 px-5 py-3.5">
         <BusyIcon busy={refreshBalances.isPending} color={colors["text-2"]!} size={17}>
-          <RefreshCw size={17} color={colors["text-2"]} strokeWidth={1.9} />
+          <RefreshCw size={17} color={colors["text-2"]} strokeWidth={1.75} />
         </BusyIcon>
         <View className="gap-0.5">
           <Text className="font-ui text-text" style={{ fontSize: rf(15) }}>Refresh balances</Text>
@@ -84,14 +84,14 @@ export function InstitutionActionsSheet({
         </View>
       </Pressable>
       <Pressable onPress={handleManageAccess} className="flex-row items-center gap-3 px-5 py-3.5">
-        <KeyRound size={17} color={colors["text-2"]} strokeWidth={1.9} />
+        <KeyRound size={17} color={colors["text-2"]} strokeWidth={1.75} />
         <View className="gap-0.5">
           <Text className="font-ui text-text" style={{ fontSize: rf(15) }}>Manage access</Text>
           <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>Sign in again or change which accounts Tally sees</Text>
         </View>
       </Pressable>
       <Pressable onPress={confirmRevoke} className="flex-row items-center gap-3 px-5 py-3.5">
-        <Unplug size={17} color={colors.negative} strokeWidth={1.9} />
+        <Unplug size={17} color={colors.negative} strokeWidth={1.75} />
         <View className="gap-0.5">
           <Text className="font-ui text-negative" style={{ fontSize: rf(15) }}>Disconnect</Text>
           <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>Stop syncing. Its history stays</Text>
@@ -112,10 +112,10 @@ function MetaRow({ label, value, valueColor }: { label: string; value: string; v
   const rf = useRF();
   return (
     <View className="flex-row justify-between gap-3">
-      <Text className="font-ui text-text-3" style={{ fontSize: rf(12.5) }}>{label}</Text>
+      <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }}>{label}</Text>
       <Text className="font-ui-medium text-text" // Only set color when given: an explicit `color: undefined` in style
       // overrides the text-text class and renders black.
-      style={[{ fontSize: rf(12.5), flexShrink: 1, textAlign: "right" }, valueColor ? { color: valueColor } : null]} numberOfLines={1}>{value}</Text>
+      style={[{ fontSize: rf(13), flexShrink: 1, textAlign: "right" }, valueColor ? { color: valueColor } : null]} numberOfLines={1}>{value}</Text>
     </View>
   );
 }

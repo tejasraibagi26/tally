@@ -27,8 +27,8 @@ export function NextPaychequeCard() {
   const p = safe.data?.paycheque ?? null;
   return (
     <Card className="p-5 flex-row items-start gap-3.5">
-      <View className="items-center justify-center rounded-control" style={{ width: 40, height: 40, backgroundColor: colors["positive-subtle"], borderWidth: 2, borderColor: colors.ink ?? colors.border }}>
-        <CalendarCheck size={20} color={colors.positive} strokeWidth={2} />
+      <View className="items-center justify-center rounded-control" style={{ width: 40, height: 40, backgroundColor: colors["positive-subtle"] }}>
+        <CalendarCheck size={20} color={colors.positive} strokeWidth={1.75} />
       </View>
       <View className="flex-1 gap-0.5">
         <Text className="font-ui-semibold" style={{ fontSize: rf(12), color: p?.confident ? colors.positive : colors["text-3"] }}>Next paycheque</Text>
@@ -42,9 +42,9 @@ export function NextPaychequeCard() {
             <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>From {p.label} · {CADENCE_LABEL[p.cadence]} · the last 3 landed on time</Text>
           </>
         ) : p ? (
-          <Text className="font-ui text-text-2" style={{ fontSize: rf(13.5) }}>Your pay from {p.label} hasn&apos;t landed on a steady schedule lately. Until it does, payday comes from your income schedule, or the end of the month.</Text>
+          <Text className="font-ui text-text-2" style={{ fontSize: rf(14) }}>Your pay from {p.label} hasn&apos;t landed on a steady schedule lately. Until it does, payday comes from your income schedule, or the end of the month.</Text>
         ) : (
-          <Text className="font-ui text-text-2" style={{ fontSize: rf(13.5) }}>No steady paycheque found yet. Set your pay&apos;s category to Income and turn on &quot;Always use&quot;. After three paydays, Tally predicts the next one.</Text>
+          <Text className="font-ui text-text-2" style={{ fontSize: rf(14) }}>No steady paycheque found yet. Set your pay&apos;s category to Income and turn on &quot;Always use&quot;. After three paydays, Tally predicts the next one.</Text>
         )}
       </View>
     </Card>

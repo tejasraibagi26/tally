@@ -10,7 +10,6 @@ import type { ConnectionAction } from "@tally/core/connectionState";
 import { Card } from "@/components/ui/Card";
 import { MoneyText } from "@/components/ui/MoneyText";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { ScreenGlow } from "@/components/ui/ScreenGlow";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { PortfolioChart } from "@/components/charts/PortfolioChart";
 import { Bleed } from "@/components/ui/Bleed";
@@ -77,7 +76,7 @@ export default function InvestmentsScreen() {
     >
       {/* The label stays and the spinner takes a fixed slot, so the header button never resizes. */}
       <BusyIcon busy={sync.isPending} color={colors.brand!} size={14}>
-        <RefreshCw size={13} color={colors.brand} strokeWidth={2.2} />
+        <RefreshCw size={13} color={colors.brand} strokeWidth={2} />
       </BusyIcon>
       <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(15) }}>Sync</Text>
     </Pressable>
@@ -110,8 +109,7 @@ export default function InvestmentsScreen() {
     return (
       <View className="flex-1 bg-canvas px-5 gap-5" style={{ paddingTop: contentTop }}>
         {screenChrome}
-        <ScreenGlow />
-        <Card className="p-5 gap-3">
+          <Card className="p-5 gap-3">
           <Skeleton style={{ height: 10, width: 100 }} />
           <Skeleton style={{ height: 32, width: 170 }} />
           <Skeleton style={{ height: 130 }} />
@@ -128,12 +126,11 @@ export default function InvestmentsScreen() {
     return (
       <View className="flex-1 bg-canvas px-5" style={{ paddingTop: contentTop }}>
         {screenChrome}
-        <ScreenGlow />
-        <Card className="px-5 py-6 gap-3 items-start">
+          <Card className="px-5 py-6 gap-3 items-start">
           <Text className="font-ui-semibold text-text" style={{ fontSize: rf(16) }}>{"Couldn't load your investments"}</Text>
-          <Text className="font-ui text-text-2" style={{ fontSize: rf(13.5) }}>Check your connection and try again.</Text>
+          <Text className="font-ui text-text-2" style={{ fontSize: rf(14) }}>Check your connection and try again.</Text>
           <Pressable onPress={() => data.refetch()} className="h-10 rounded-full items-center justify-center px-5 bg-brand-subtle mt-1">
-            <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13.5) }}>Try again</Text>
+            <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(14) }}>Try again</Text>
           </Pressable>
         </Card>
       </View>
@@ -144,14 +141,13 @@ export default function InvestmentsScreen() {
     return (
       <View className="flex-1 bg-canvas px-5" style={{ paddingTop: contentTop }}>
         {screenChrome}
-        <ScreenGlow />
-        <Card className="px-5 pt-6 pb-5 gap-4">
+          <Card className="px-5 pt-6 pb-5 gap-4">
           <View className="w-12 h-12 rounded-full items-center justify-center bg-brand-subtle">
-            <TrendingUp size={22} color={colors.brand} strokeWidth={1.8} />
+            <TrendingUp size={22} color={colors.brand} strokeWidth={1.75} />
           </View>
           <View className="gap-1.5">
             <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }} accessibilityRole="header">Track your investments</Text>
-            <Text className="font-ui text-text-2" style={{ fontSize: rf(13.5), lineHeight: rf(19) }}>
+            <Text className="font-ui text-text-2" style={{ fontSize: rf(14), lineHeight: rf(19) }}>
               Connect a brokerage like Wealthsimple or Questrade to see your TFSA, RRSP and FHSA in one place, with growth over time.
             </Text>
           </View>
@@ -185,7 +181,6 @@ export default function InvestmentsScreen() {
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
       {screenChrome}
-      <ScreenGlow />
       <ScrollView
         className="flex-1"
         scrollEnabled={!scrubbing}
@@ -200,11 +195,11 @@ export default function InvestmentsScreen() {
             style={{ backgroundColor: toneSubtle(colors, c.state.tone), borderWidth: 1, borderColor: withAlpha(toneColor(colors, c.state.tone), 0.25) }}
           >
             <View className="flex-1 gap-0.5">
-              <Text className="font-ui-semibold" style={{ color: toneColor(colors, c.state.tone), fontSize: rf(13.5) }}>
+              <Text className="font-ui-semibold" style={{ color: toneColor(colors, c.state.tone), fontSize: rf(14) }}>
                 {c.institution.institutionName ?? "A bank"} · {c.state.notice?.title ?? c.state.statusLine}
               </Text>
-              <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5) }}>
-                {c.accountNames.join(" and ")} (<MoneyText cents={c.value} style={{ fontSize: rf(12.5) }} />) {c.accountNames.length === 1 ? "is" : "are"} as of {ago(c.institution.lastSyncedAt)}.
+              <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>
+                {c.accountNames.join(" and ")} (<MoneyText cents={c.value} style={{ fontSize: rf(13) }} />) {c.accountNames.length === 1 ? "is" : "are"} as of {ago(c.institution.lastSyncedAt)}.
               </Text>
             </View>
             {c.state.action && <StateButton action={c.state.action} tone={c.state.tone} pending={c.state.actionPending} onPress={() => runAction(c, c.state.action!)} />}
@@ -219,12 +214,12 @@ export default function InvestmentsScreen() {
             <MoneyText cents={scrubbed ? scrubbed.value : data.value} className="font-display text-text" style={{ fontSize: rf(36) }} />
             {enough &&
               (scrubbed ? (
-                <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5) }}>
+                <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>
                   Invested <MoneyText cents={scrubbed.invested} /> · growth{" "}
                   <MoneyText cents={scrubbed.value - scrubbed.invested} signed style={{ color: scrubbed.value < scrubbed.invested ? colors.negative : colors.positive }} />
                 </Text>
               ) : (
-                <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5) }}>
+                <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>
                   <MoneyText cents={summary.growth} signed style={{ color: summary.growth < 0 ? colors.negative : colors.positive }} /> growth · <MoneyText cents={summary.added} signed /> added · {summary.covered ? RANGE_PHRASE[activeRange] : RANGE_PHRASE.ALL}
                 </Text>
               ))}
@@ -237,7 +232,7 @@ export default function InvestmentsScreen() {
               </>
             ) : (
               <View className="h-[110px] rounded-[12px] bg-sunken items-center justify-center px-6">
-                <Text className="font-ui text-text-2 text-center" style={{ fontSize: rf(12.5), lineHeight: rf(18) }}>
+                <Text className="font-ui text-text-2 text-center" style={{ fontSize: rf(13), lineHeight: rf(18) }}>
                   Your chart starts filling in tomorrow. Tally records your portfolio once a day.
                 </Text>
               </View>
@@ -297,7 +292,7 @@ export default function InvestmentsScreen() {
           {data.positions.length > TOP_HOLDINGS && (
             <Pressable onPress={() => router.push("/investment-holdings")} hitSlop={8} className="flex-row items-center">
               <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13) }}>All {data.positions.length}</Text>
-              <ChevronRight size={15} color={colors.brand} />
+              <ChevronRight size={15} color={colors.brand} strokeWidth={2} />
             </Pressable>
           )}
         </View>

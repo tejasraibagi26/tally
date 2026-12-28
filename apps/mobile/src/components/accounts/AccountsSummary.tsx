@@ -57,14 +57,14 @@ export function AttentionStrip({ count, blockedNames, onPress }: { count: number
       style={{ backgroundColor: blocked ? colors["negative-subtle"] : colors["warning-subtle"], borderWidth: 1, borderColor: withAlpha(accent, 0.25) }}
     >
       <View className="flex-1 gap-0.5">
-        <Text className="font-ui-semibold" style={{ color: accent, fontSize: rf(13.5) }}>
+        <Text className="font-ui-semibold" style={{ color: accent, fontSize: rf(14) }}>
           {count} bank{count === 1 ? " needs" : "s need"} you
         </Text>
         <Text className="font-ui text-text-2" style={{ fontSize: rf(12) }} numberOfLines={1}>{detail}</Text>
       </View>
       <View className="flex-row items-center">
         <Text className="font-ui-semibold text-text" style={{ fontSize: rf(13) }}>Fix</Text>
-        <ChevronRight size={15} color={colors.text} strokeWidth={2.2} />
+        <ChevronRight size={15} color={colors.text} strokeWidth={2} />
       </View>
     </Pressable>
   );
@@ -84,12 +84,12 @@ export function SyncBanner({ tone, title, body, onDismiss }: { tone: "warning" |
       style={{ backgroundColor: colors[`${tone}-subtle`], borderWidth: 1, borderColor: withAlpha(accent, 0.25) }}
     >
       <View className="flex-1 gap-0.5">
-        <Text className="font-ui-semibold" style={{ color: accent, fontSize: rf(13.5) }}>{title}</Text>
+        <Text className="font-ui-semibold" style={{ color: accent, fontSize: rf(14) }}>{title}</Text>
         {body && <Text className="font-ui text-text-2" style={{ fontSize: rf(12), lineHeight: rf(16.5) }}>{body}</Text>}
       </View>
       {onDismiss && (
         <Pressable onPress={onDismiss} hitSlop={10} accessibilityLabel="Dismiss">
-          <X size={16} color={colors["text-3"]} strokeWidth={2.2} />
+          <X size={16} color={colors["text-3"]} strokeWidth={1.75} />
         </Pressable>
       )}
     </View>

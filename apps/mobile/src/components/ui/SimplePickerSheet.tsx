@@ -40,7 +40,7 @@ export function SimplePickerSheet({
       <View className="flex-row items-center justify-between px-5 pt-1 pb-3">
         <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }} accessibilityRole="header">{title}</Text>
         <Pressable onPress={onClose} hitSlop={12}>
-          <X size={22} color={colors["text-2"]} />
+          <X size={22} color={colors["text-2"]} strokeWidth={1.75} />
         </Pressable>
       </View>
       <FlatList
@@ -59,9 +59,9 @@ export function SimplePickerSheet({
           >
             <View className="gap-0.5">
               <Text className="font-ui text-text" style={{ fontSize: rf(15) }}>{item.label}</Text>
-              {item.sublabel && <Text className="font-ui text-text-3" style={{ fontSize: rf(12.5) }}>{item.sublabel}</Text>}
+              {item.sublabel && <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }}>{item.sublabel}</Text>}
             </View>
-            {item.id === selectedId && <Check size={18} color={colors.brand} />}
+            {item.id === selectedId && <Check size={18} color={colors.brand} strokeWidth={1.75} />}
           </Pressable>
         )}
       />

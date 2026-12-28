@@ -6,6 +6,7 @@ import { useColorScheme } from "nativewind";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react-native";
 import { monthLastDay } from "@tally/core/budgetMath";
+import { formatWholeDollars } from "@tally/core/money";
 import { Card } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { byBudgetSize, groupBudgets, monthSummary, type MonthContext } from "@tally/core/budgetView";
@@ -14,7 +15,6 @@ import { BudgetRowItem, fmtBudget } from "@/components/budgets/BudgetRowItem";
 import { BudgetDetailSheet } from "@/components/budgets/BudgetDetailSheet";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { chartSeries } from "@/theme/colors";
-import { ScreenGlow } from "@/components/ui/ScreenGlow";
 import { StatusBarFade } from "@/components/ui/StatusBarFade";
 import { useTabBarBottomClearance } from "@/lib/useTabBarBottomClearance";
 import { useRF } from "@/theme/responsiveFont";
@@ -103,7 +103,6 @@ export default function BudgetsScreen() {
 
   return (
     <View className="flex-1 bg-canvas">
-      <ScreenGlow />
       <ScrollView
         ref={scrollRef}
         {...tabBarScroll}
@@ -123,18 +122,18 @@ export default function BudgetsScreen() {
               ]}
               actions={
                 <Pressable onPress={() => setAddOpen(true)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Add budget" className="items-center justify-center rounded-full bg-brand" style={{ width: 34, height: 34 }}>
-                  <Plus size={18} color={colors["on-brand"]} strokeWidth={2.3} />
+                  <Plus size={18} color={colors["on-brand"]} strokeWidth={1.75} />
                 </Pressable>
               }
             />
           </View>
           <View className="flex-row items-center justify-between">
             <Pressable onPress={() => setMonth((m) => shiftMonth(m, -1))} hitSlop={12} accessibilityRole="button" accessibilityLabel="Previous month">
-              <ChevronLeft size={20} color={colors["text-2"]} />
+              <ChevronLeft size={20} color={colors["text-2"]} strokeWidth={1.75} />
             </Pressable>
             <Text className="font-ui-semibold text-text" style={{ fontSize: rf(15) }}>{monthLabel(month)}</Text>
             <Pressable onPress={() => setMonth((m) => shiftMonth(m, 1))} hitSlop={12} accessibilityRole="button" accessibilityLabel="Next month">
-              <ChevronRight size={20} color={colors["text-2"]} />
+              <ChevronRight size={20} color={colors["text-2"]} strokeWidth={1.75} />
             </Pressable>
           </View>
           {/* Tally Pop: the year-end goal's verdict, this month only */}
@@ -161,7 +160,7 @@ export default function BudgetsScreen() {
               {ctx.phase === "past" ? (
                 <>
                   <Text className="font-ui-medium text-text-3" style={label}>{monthLabel(month).split(" ")[0]} · finished</Text>
-                  <Text className="font-display" style={{ fontSize: rf(34), color: summary.left < 0 ? colors.negative : colors.positive }}>
+                  <Text className="font-display" style={{ fontSize: rf(36), color: summary.left < 0 ? colors.negative : colors.positive }}>
                     {fmtBudget(Math.abs(summary.left))} {summary.left < 0 ? "over" : "under"}
                   </Text>
                   <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>
@@ -172,10 +171,10 @@ export default function BudgetsScreen() {
               ) : (
                 <>
                   <Text className="font-ui-medium text-text-3" style={label}>{summary.left < 0 ? "Over budget" : "Left to spend"}</Text>
-                  <Text className="font-display" style={{ fontSize: rf(38), color: summary.left < 0 ? colors.negative : colors.text }}>{fmtBudget(Math.abs(summary.left))}</Text>
+                  <Text className="font-display" style={{ fontSize: rf(36), color: summary.left < 0 ? colors.negative : colors.text }}>{fmtBudget(Math.abs(summary.left))}</Text>
                   <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>
-                    {summary.perDay != null ? `About ${fmtBudget(summary.perDay)} a day for ${summary.daysLeft} days · ` : ""}
-                    {fmtBudget(summary.spent)} of {fmtBudget(summary.budgeted)} spent
+                    {summary.perDay != null ? `About ${formatWholeDollars(Math.floor(summary.perDay / 100) * 100)} a day for ${summary.daysLeft} days · ` : ""}
+                    {fmtBudget(summary.spent)} of {fmtBudget(summary.budgeted)}
                   </Text>
                 </>
               )}
@@ -236,7 +235,7 @@ export default function BudgetsScreen() {
           <View className="px-5">
             <Card className="px-5 pt-6 pb-5 gap-3">
               <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }} accessibilityRole="header">Set up {monthLabel(month).split(" ")[0]}</Text>
-              <Text className="font-ui text-text-2" style={{ fontSize: rf(13.5), lineHeight: rf(19) }}>
+              <Text className="font-ui text-text-2" style={{ fontSize: rf(14), lineHeight: rf(19) }}>
                 {data?.setup?.copy || data?.setup?.average ? "Start from what you did before. You can adjust any amount after." : "Add a budget for a category to start tracking spending against a limit."}
                 {unbudgetedTotal > 0 && ctx.phase !== "future" ? ` You've spent ${fmtBudget(unbudgetedTotal)} so far.` : ""}
               </Text>
@@ -255,7 +254,7 @@ export default function BudgetsScreen() {
                 </Pressable>
               )}
               <Pressable onPress={() => setAddOpen(true)} className="items-center py-2">
-                <Text className="font-ui-medium text-brand" style={{ fontSize: rf(13.5) }}>{data?.setup?.copy || data?.setup?.average ? "Start from scratch" : "Add a budget"}</Text>
+                <Text className="font-ui-medium text-brand" style={{ fontSize: rf(14) }}>{data?.setup?.copy || data?.setup?.average ? "Start from scratch" : "Add a budget"}</Text>
               </Pressable>
             </Card>
           </View>

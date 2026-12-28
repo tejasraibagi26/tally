@@ -28,7 +28,7 @@ export function FixSheet({
   return (
     <Sheet visible={visible} onClose={onClose} maxHeight="70%">
       <View className="px-5 pt-1 pb-3">
-        <Text className="font-ui-semibold text-text" style={{ fontSize: rf(17) }}>
+        <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }}>
           {items.length} bank{items.length === 1 ? " needs" : "s need"} you
         </Text>
       </View>
@@ -40,7 +40,7 @@ export function FixSheet({
               <Text className="font-ui-semibold" style={{ color: toneColor(colors, state.tone), fontSize: rf(13) }}>{name.charAt(0).toUpperCase()}</Text>
             </View>
             <View className="flex-1 gap-0.5">
-              <Text className="font-ui-medium text-text" style={{ fontSize: rf(14.5) }} numberOfLines={1}>{name}</Text>
+              <Text className="font-ui-medium text-text" style={{ fontSize: rf(15) }} numberOfLines={1}>{name}</Text>
               <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }} numberOfLines={1}>{state.notice?.title ?? state.statusLine}</Text>
             </View>
             {state.action && (

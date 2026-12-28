@@ -110,7 +110,7 @@ export function GoalChart({
     <View className="gap-2">
       {/* The readout: the scrubbed point, else the latest one. */}
       <View className="px-5 flex-row items-baseline justify-between">
-        <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5) }}>
+        <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>
           {shown ? `${shortDate(shown.date)} · ${shown.projected ? "projected" : "net worth"}` : ""}
         </Text>
         <Text className="font-num-bold text-text" style={{ fontSize: rf(15), fontVariant: ["tabular-nums"] }}>{shown ? money(shown.value) : ""}</Text>

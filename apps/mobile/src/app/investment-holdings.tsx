@@ -4,7 +4,6 @@ import { Stack } from "expo-router";
 import { rollUpPositions, type Position } from "@tally/core/investments";
 import { Card } from "@/components/ui/Card";
 import { MoneyText } from "@/components/ui/MoneyText";
-import { ScreenGlow } from "@/components/ui/ScreenGlow";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { SimplePickerSheet } from "@/components/ui/SimplePickerSheet";
@@ -54,8 +53,7 @@ export default function InvestmentHoldingsScreen() {
   if (data.isError) {
     return (
       <View className="flex-1 bg-canvas px-5" style={{ paddingTop: contentTop }}>
-        <ScreenGlow />
-        <NotLoaded onRetry={data.refetch} />
+          <NotLoaded onRetry={data.refetch} />
       </View>
     );
   }
@@ -63,7 +61,6 @@ export default function InvestmentHoldingsScreen() {
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
       <Stack.Screen options={{ headerRight: () => sortAction, unstable_headerRightItems: () => [{ type: "custom", element: sortAction, hidesSharedBackground: true }] }} />
-      <ScreenGlow />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 14, paddingBottom: 40 }}>
         {accounts.length > 1 && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -71,10 +68,10 @@ export default function InvestmentHoldingsScreen() {
           </ScrollView>
         )}
         <View className="flex-row justify-between px-1">
-          <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5) }}>
+          <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>
             {positions.length} holdings · by {SORTS.find((s) => s.key === sort)!.label.toLowerCase()}
           </Text>
-          <MoneyText cents={total} className="font-ui text-text-2" style={{ fontSize: rf(12.5) }} />
+          <MoneyText cents={total} className="font-ui text-text-2" style={{ fontSize: rf(13) }} />
         </View>
         <Card className="overflow-hidden">
           {positions.map((p, i) => {

@@ -669,8 +669,13 @@ import Constants from "expo-constants";
  * 2.34.4: StatusBarFade on the tabs; budget bars coloured by verdict only
  * (components/budgets/budgetFill.ts); formatWholeDollars rounds where cents
  * were cut off a string; the forecast chart bleeds to its card's edges.
+ *
+ * 2.35.0: the unslop pass. One type scale (12 13 14 15 16 18 20 22 26 30 36
+ * 40 44) and two icon weights (1.75 from 16px, 2 below); ScreenGlow is gone;
+ * the list's shared currency is said once (listCurrency); budgets show cents;
+ * account numbers are always "····1234"; EmptyPeriodIllustration is still.
  */
-export const APP_VERSION = "2.34.4";
+export const APP_VERSION = "2.35.0";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

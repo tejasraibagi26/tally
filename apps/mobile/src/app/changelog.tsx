@@ -5,7 +5,6 @@ import { APP_VERSION } from "@/lib/version";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
 import { hairline } from "@/theme/colors";
-import { ScreenGlow } from "@/components/ui/ScreenGlow";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 
 // Mobile port of web's /settings/changelog: reached only from the build
@@ -28,20 +27,19 @@ export default function ChangelogScreen() {
 
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
-      <ScreenGlow />
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 32 }}
       >
-        <Text className="font-ui text-text-2 mb-2" style={{ fontSize: rf(13.5) }}>
+        <Text className="font-ui text-text-2 mb-2" style={{ fontSize: rf(14) }}>
           You&apos;re on v{APP_VERSION}.
         </Text>
         {CHANGELOG.map((entry, i) => (
           <View key={entry.version} className="gap-3.5" style={[{ paddingVertical: 22 }, i > 0 ? { borderTopWidth: 1, borderTopColor: hairline(colors) } : null]}>
             <View className="flex-row items-center gap-2.5 flex-wrap">
               <Text className="text-text" style={{ fontFamily: "JetBrainsMono_Medium", fontSize: rf(15) }}>v{entry.version}</Text>
-              <Text className="font-ui text-text-3" style={{ fontSize: rf(12.5) }}>{formatDate(entry.date)}</Text>
+              <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }}>{formatDate(entry.date)}</Text>
               {entry.version === APP_VERSION && (
                 <View className="px-2 rounded-full bg-positive-subtle" style={{ paddingVertical: 2 }}>
                   <Text className="font-ui-medium text-positive" style={{ fontSize: rf(12) }}>Current</Text>
@@ -59,7 +57,7 @@ export default function ChangelogScreen() {
                 {entry.changes
                   .filter((c) => c.kind === kind)
                   .map((c) => (
-                    <Text key={c.text} className="font-ui text-text" style={{ fontSize: rf(14.5), lineHeight: rf(22) }}>
+                    <Text key={c.text} className="font-ui text-text" style={{ fontSize: rf(15), lineHeight: rf(22) }}>
                       {c.text}
                     </Text>
                   ))}

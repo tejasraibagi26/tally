@@ -87,7 +87,7 @@ export function useRevokeDialog(onRevoked?: (institutionName: string) => void) {
               </View>
             ))}
             {target.accounts.length > LIST_MAX && (
-              <Text className="font-ui text-text-3" style={{ fontSize: rf(12.5) }}>and {target.accounts.length - LIST_MAX} more</Text>
+              <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }}>and {target.accounts.length - LIST_MAX} more</Text>
             )}
           </View>
         )

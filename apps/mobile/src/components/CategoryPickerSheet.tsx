@@ -90,11 +90,11 @@ export function CategoryPickerSheet({
         <View className="flex-row items-center justify-between px-5 pt-1 pb-3">
           <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }} accessibilityRole="header">Category</Text>
           <Pressable onPress={handleClose} hitSlop={12}>
-            <X size={22} color={colors["text-2"]} />
+            <X size={22} color={colors["text-2"]} strokeWidth={1.75} />
           </Pressable>
         </View>
         <View className="mx-5 mb-2 flex-row items-center gap-2 rounded-control bg-surface-2 px-3.5 border-field border-field-line" style={{ height: 42 }}>
-          <Search size={16} color={colors["text-3"]} strokeWidth={2} />
+          <Search size={16} color={colors["text-3"]} strokeWidth={1.75} />
           <TextInput
             value={query}
             onChangeText={setQuery}
@@ -103,11 +103,11 @@ export function CategoryPickerSheet({
             autoCapitalize="none"
             autoCorrect={false}
             className="flex-1 font-ui text-text"
-            style={{ fontSize: rf(14.5) }}
+            style={{ fontSize: rf(15) }}
           />
           {query.length > 0 && (
             <Pressable onPress={() => setQuery("")} hitSlop={8}>
-              <X size={15} color={colors["text-3"]} />
+              <X size={15} color={colors["text-3"]} strokeWidth={2} />
             </Pressable>
           )}
         </View>
@@ -123,7 +123,7 @@ export function CategoryPickerSheet({
                 onSubmitEditing={submitNewCategory}
                 returnKeyType="done"
                 className="flex-1 rounded-control bg-surface-2 px-3.5 font-ui text-text border-field border-field-line"
-                style={{ height: 42, fontSize: rf(14.5) }}
+                style={{ height: 42, fontSize: rf(15) }}
               />
               <Pressable
                 onPress={submitNewCategory}
@@ -136,12 +136,12 @@ export function CategoryPickerSheet({
                 </BusyLabel>
               </Pressable>
               <Pressable onPress={() => { setCreating(false); setNewName(""); }} hitSlop={8}>
-                <X size={18} color={colors["text-3"]} />
+                <X size={18} color={colors["text-3"]} strokeWidth={1.75} />
               </Pressable>
             </View>
           ) : (
             <Pressable onPress={() => setCreating(true)} className="flex-row items-center gap-2.5 px-5 py-3">
-              <Plus size={16} color={colors.brand} />
+              <Plus size={16} color={colors.brand} strokeWidth={1.75} />
               <Text className="font-ui text-brand" style={{ fontSize: rf(15) }}>New category</Text>
             </Pressable>
           )
@@ -174,7 +174,7 @@ export function CategoryPickerSheet({
                   />
                   <Text className="font-ui text-text" style={{ fontSize: rf(15) }}>{item.name}</Text>
                 </View>
-                {selected && <Check size={18} color={colors.brand} />}
+                {selected && <Check size={18} color={colors.brand} strokeWidth={1.75} />}
               </Pressable>
             );
           }}

@@ -68,9 +68,9 @@ export function MonthCard({
         <View className="flex-row items-end justify-between gap-3">
           <View className="gap-1.5 flex-shrink">
             <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(12) }}>Spent</Text>
-            <SplitMoney cents={spend} mask={false} size={32} centsSize={18} lineHeight={34} />
+            <SplitMoney cents={spend} mask={false} size={30} centsSize={18} lineHeight={34} />
           </View>
-          {unbudgeted > 0 && <Text className="font-ui text-text-3 pb-1" style={{ fontSize: rf(12.5) }}>{fmtBudget(unbudgeted)} not budgeted</Text>}
+          {unbudgeted > 0 && <Text className="font-ui text-text-3 pb-1" style={{ fontSize: rf(13) }}>{fmtBudget(unbudgeted)} not budgeted</Text>}
         </View>
 
         {budget ? (
@@ -88,14 +88,14 @@ export function MonthCard({
           </View>
         ) : (
           <Pressable onPress={() => router.push("/(tabs)/budgets")} hitSlop={8} className="mt-3 self-start" accessibilityRole="link">
-            <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13.5) }}>Set a budget</Text>
+            <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(14) }}>Set a budget</Text>
           </Pressable>
         )}
 
         <View className="mt-4 pt-4 flex-row gap-3" style={{ borderTopWidth: 1, borderTopColor: hairline(colors) }}>
           <View className="flex-1 gap-1.5">
             <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(12) }}>Income</Text>
-            <MoneyText cents={income} className="font-ui-semibold text-text" style={{ fontSize: rf(19) }} numberOfLines={1} adjustsFontSizeToFit />
+            <MoneyText cents={income} className="font-ui-semibold text-text" style={{ fontSize: rf(18) }} numberOfLines={1} adjustsFontSizeToFit />
             {deltaLabel(income, priorIncome) && <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }} numberOfLines={1}>{deltaLabel(income, priorIncome)}</Text>}
           </View>
           <View className="flex-1 gap-1.5">
@@ -105,7 +105,7 @@ export function MonthCard({
               signed
               className="font-ui-semibold"
               // Mid-month, spending before payday is normal, so a negative figure stays plain text rather than red.
-              style={{ fontSize: rf(19), color: saved >= 0 ? colors.positive : colors.text }}
+              style={{ fontSize: rf(18), color: saved >= 0 ? colors.positive : colors.text }}
               numberOfLines={1}
               adjustsFontSizeToFit
             />

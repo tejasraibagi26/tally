@@ -16,6 +16,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.35.0",
+    date: "2026-12-28",
+    changes: [
+      { kind: "improved", text: "A calmer look: fewer text sizes, icons in matching line weights, plain backgrounds, and no heavy black outlines." },
+      { kind: "improved", text: "Transactions says a shared currency once at the top instead of on every row, and shows each category's colour once." },
+      { kind: "improved", text: "Budgets show cents, like the rest of the app." },
+      { kind: "improved", text: "Forecast dates read Thu 31 Dec, and account numbers look the same on every screen." },
+    ],
+  },
+  {
     version: "2.34.4",
     date: "2026-12-28",
     changes: [

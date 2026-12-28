@@ -79,7 +79,7 @@ export function RunwayRow({
     >
       <View className="flex-row items-baseline justify-between" style={{ gap: 12 }}>
         <View className="flex-1">
-          <Text className="font-ui-medium text-text" style={{ fontSize: rf(14.5) }} numberOfLines={1}>
+          <Text className="font-ui-medium text-text" style={{ fontSize: rf(15) }} numberOfLines={1}>
             {line.categoryName}
           </Text>
           {sub && (
@@ -91,7 +91,7 @@ export function RunwayRow({
         <View className="items-end">
           <Text
             className="font-display"
-            style={{ fontSize: rf(19), color: r.left < 0 ? colors.negative : colors.text, fontVariant: ["tabular-nums"] }}
+            style={{ fontSize: rf(18), color: r.left < 0 ? colors.negative : colors.text, fontVariant: ["tabular-nums"] }}
           >
             {paid ? "Paid" : fmtBudget(Math.abs(r.left))}
           </Text>
@@ -112,7 +112,7 @@ export function RunwayRow({
         )}
       </View>
 
-      <Text className="font-ui" style={{ fontSize: rf(12.5), color: TEXT[status.tone], fontVariant: ["tabular-nums"] }}>
+      <Text className="font-ui" style={{ fontSize: rf(13), color: TEXT[status.tone], fontVariant: ["tabular-nums"] }}>
         {status.text}
         {status.cost ? <Text style={{ color: colors.negative }}>{status.cost}</Text> : null}
       </Text>

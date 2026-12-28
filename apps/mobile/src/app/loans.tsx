@@ -6,7 +6,6 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { PillButton } from "@/components/ui/PillButton";
 import { formatCents } from "@tally/core/money";
 import { Card } from "@/components/ui/Card";
-import { ScreenGlow } from "@/components/ui/ScreenGlow";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { useLoans, type LoanSummary } from "@/lib/queries/loans";
@@ -61,7 +60,6 @@ export default function LoansScreen() {
 
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
-      <ScreenGlow />
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
@@ -85,7 +83,7 @@ export default function LoansScreen() {
             <Card className="p-5 gap-1">
               <Text className="font-ui-semibold text-text-2" style={{ fontSize: rf(14) }}>You owe</Text>
               {[...totals].map(([currency, cents]) => (
-                <Text key={currency} className="font-display text-text" style={{ fontSize: rf(32), fontVariant: ["tabular-nums"] }}>
+                <Text key={currency} className="font-display text-text" style={{ fontSize: rf(30), fontVariant: ["tabular-nums"] }}>
                   {money(cents, currency)}
                 </Text>
               ))}
@@ -100,7 +98,7 @@ export default function LoansScreen() {
                     <View className="flex-row items-start justify-between gap-3">
                       <View className="flex-1">
                         <Text className="font-ui-semibold text-text" style={{ fontSize: rf(15) }} numberOfLines={1}>{l.label}</Text>
-                        <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5) }} numberOfLines={1}>
+                        <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }} numberOfLines={1}>
                           {kindLabel(l)}
                           {l.institutionName ? ` · ${l.institutionName}` : ""}
                         </Text>
@@ -111,17 +109,17 @@ export default function LoansScreen() {
                       <View className="flex-row flex-wrap" style={{ columnGap: 14, rowGap: 2 }}>
                         {d.nextPaymentAmount != null && (
                           <View className="flex-row items-center gap-1">
-                            {d.isOverdue && <AlertTriangle size={12} color={colors.negative} strokeWidth={2.5} />}
-                            <Text className="font-ui" style={{ fontSize: rf(12.5), color: d.isOverdue ? colors.negative : colors["text-2"] }}>
+                            {d.isOverdue && <AlertTriangle size={12} color={colors.negative} strokeWidth={2} />}
+                            <Text className="font-ui" style={{ fontSize: rf(13), color: d.isOverdue ? colors.negative : colors["text-2"] }}>
                               {money(d.nextPaymentAmount, l.currency)} {d.isOverdue ? "past due" : d.nextPaymentDueDate ? `due ${dateLabel(d.nextPaymentDueDate)}` : "next"}
                             </Text>
                           </View>
                         )}
-                        {d.interestRate != null && <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5) }}>{Number(d.interestRate).toFixed(2)}%</Text>}
-                        {d.payoffDate && <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5) }}>paid off {dateLabel(d.payoffDate, true)}</Text>}
+                        {d.interestRate != null && <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>{Number(d.interestRate).toFixed(2)}%</Text>}
+                        {d.payoffDate && <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>paid off {dateLabel(d.payoffDate, true)}</Text>}
                       </View>
                     ) : (
-                      <Text className="font-ui text-text-3" style={{ fontSize: rf(12.5) }}>The bank only shares this loan&apos;s balance.</Text>
+                      <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }}>The bank only shares this loan&apos;s balance.</Text>
                     )}
                   </View>
                 );

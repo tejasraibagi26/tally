@@ -110,7 +110,7 @@ export function ProgressSheet({ state, onClose, onRetry }: { state: ProgressStat
             )}
           </View>
           <View className="flex-1 gap-0.5">
-            <Text className="font-ui-semibold text-text" style={{ fontSize: rf(17) }} accessibilityRole="header">
+            <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }} accessibilityRole="header">
               {copy.title}
             </Text>
             <Text className="font-ui text-text-2" style={{ fontSize: rf(13), fontVariant: ["tabular-nums"] }}>
@@ -133,13 +133,13 @@ export function ProgressSheet({ state, onClose, onRetry }: { state: ProgressStat
                     {row.status === "pending" ? (
                       <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c }} />
                     ) : row.status === "done" ? (
-                      <Check size={16} color={c} strokeWidth={2} />
+                      <Check size={16} color={c} strokeWidth={1.75} />
                     ) : (
-                      <X size={16} color={c} strokeWidth={2} />
+                      <X size={16} color={c} strokeWidth={1.75} />
                     )}
                   </View>
-                  <Text className="font-ui text-text flex-1" style={{ fontSize: rf(13.5) }}>{row.label}</Text>
-                  <Text className="font-ui" style={{ fontSize: rf(12.5), color: c, fontVariant: ["tabular-nums"] }}>
+                  <Text className="font-ui text-text flex-1" style={{ fontSize: rf(14) }}>{row.label}</Text>
+                  <Text className="font-ui" style={{ fontSize: rf(13), color: c, fontVariant: ["tabular-nums"] }}>
                     {row.status === "failed" ? "Didn't come through" : row.detail ?? (row.status === "done" ? "Done" : "")}
                   </Text>
                 </View>

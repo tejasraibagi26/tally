@@ -20,7 +20,7 @@ export function ForecastHowItWorksDialog({ open, onClose }: { open: boolean; onC
       visible={open}
       onClose={onClose}
       tone="brand"
-      icon={<Info size={20} color={colors.brand} strokeWidth={2} />}
+      icon={<Info size={20} color={colors.brand} strokeWidth={1.75} />}
       title="How the forecast works"
       subtitle="What Tally knows, what it estimates, and how to read the difference."
       actions={[{ label: "Got it", variant: "primary", onPress: onClose }]}

@@ -7,7 +7,6 @@ import { ChevronRight, RefreshCw } from "lucide-react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { formatCents, formatPercent } from "@tally/core/money";
 import { creditHealth } from "@tally/core/overviewView";
-import { ScreenGlow } from "@/components/ui/ScreenGlow";
 import { BusyIcon } from "@/components/ui/BusyIcon";
 import { Toast } from "@/components/ui/Toast";
 import { SyncBanner } from "@/components/accounts/AccountsSummary";
@@ -78,7 +77,7 @@ export default function CardsScreen() {
       className="flex-row items-center gap-1.5 px-2 py-1"
     >
       <BusyIcon busy={sync.isPending} color={colors.brand!} size={14}>
-        <RefreshCw size={13} color={colors.brand} strokeWidth={2.2} />
+        <RefreshCw size={13} color={colors.brand} strokeWidth={2} />
       </BusyIcon>
       <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(15) }}>Sync</Text>
     </Pressable>
@@ -97,7 +96,6 @@ export default function CardsScreen() {
           unstable_headerRightItems: () => [{ type: "custom", element: syncAction, hidesSharedBackground: true }],
         }}
       />
-      <ScreenGlow />
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
@@ -130,8 +128,8 @@ export default function CardsScreen() {
           </View>
         ) : rows.length === 0 ? (
           <View className="rounded-card bg-surface border-card border-ink px-5 py-7 items-center gap-2">
-            <Text className="font-ui-semibold text-text" style={{ fontSize: rf(15.5) }}>No credit cards yet</Text>
-            <Text className="font-ui text-text-2 text-center" style={{ fontSize: rf(13.5), lineHeight: rf(19) }}>
+            <Text className="font-ui-semibold text-text" style={{ fontSize: rf(16) }}>No credit cards yet</Text>
+            <Text className="font-ui text-text-2 text-center" style={{ fontSize: rf(14), lineHeight: rf(19) }}>
               Connect a card and its balance, statement and due date show up here.
             </Text>
             <PillButton label="Connect a card" onPress={() => router.push("/(tabs)/accounts")} size="sm" inline className="mt-2 self-center" />
@@ -195,7 +193,7 @@ function NextLine({ next, hidden }: { next: CardRowData | null; hidden: boolean 
         Next: {hidden || !amount ? "a payment" : amount} {when}.
       </Text>{" "}
       {next.displayName}
-      {next.card.mask ? ` ••${next.card.mask}` : ""}
+      {next.card.mask ? ` ····${next.card.mask}` : ""}
       {v.amountDue == null ? ". Your bank doesn't report a minimum." : "."}
     </Text>
   );
@@ -208,7 +206,7 @@ function CardRow({ row, first, hidden, onPress }: { row: CardRowData; first: boo
   const c = row.card;
   const paid = v.state === "paid";
   const status =
-    paid ? { text: c.currentBalance < 0 ? "✓ You have a credit" : "✓ Paid in full", color: colors.positive }
+    paid ? { text: c.currentBalance < 0 ? "You have a credit" : "Paid in full", color: colors.positive }
     : v.state === "overdue" ? { text: v.dueLabel ?? "Overdue", color: colors.negative }
     : v.state === "dueSoon" ? { text: v.dueLabel ?? "Due soon", color: colors.warning }
     : v.state === "noStatement" ? { text: "No statement yet", color: colors["text-3"] }
@@ -227,9 +225,9 @@ function CardRow({ row, first, hidden, onPress }: { row: CardRowData; first: boo
       <View className="flex-row items-center gap-3">
         <CardTile bankName={row.bankName} color={row.color} logo={row.logo} network={c.network} />
         <View className="flex-1 min-w-0">
-          <Text className={paid ? "font-ui-medium text-text-2" : "font-ui-semibold text-text"} style={{ fontSize: rf(14.5) }} numberOfLines={1}>{row.displayName}</Text>
+          <Text className={paid ? "font-ui-medium text-text-2" : "font-ui-semibold text-text"} style={{ fontSize: rf(15) }} numberOfLines={1}>{row.displayName}</Text>
           <Text className="font-ui" style={{ fontSize: rf(12), color: row.needsFix ? colors.negative : status.color, marginTop: 2 }} numberOfLines={1}>
-            {c.mask ? `••${c.mask} · ` : ""}
+            {c.mask ? `····${c.mask} · ` : ""}
             {row.needsFix ? "Reconnect on Accounts" : status.text}
           </Text>
         </View>
@@ -239,7 +237,7 @@ function CardRow({ row, first, hidden, onPress }: { row: CardRowData; first: boo
           </Text>
           <Text className="font-ui" style={{ fontSize: rf(12), marginTop: 2, color: v.utilizationTone === "high" ? colors.warning : v.utilizationTone === "over" ? colors.negative : colors["text-3"] }}>{right}</Text>
         </View>
-        <ChevronRight size={15} color={colors["text-3"]} />
+        <ChevronRight size={15} color={colors["text-3"]} strokeWidth={2} />
       </View>
       {v.utilization != null && (
         <View style={{ marginLeft: 56, marginRight: 27, marginTop: 9, height: 4, borderRadius: 2, backgroundColor: colors.sunken }}>

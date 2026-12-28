@@ -3,7 +3,6 @@ import { View, Text, ScrollView, Pressable, TextInput, Alert } from "react-nativ
 import { useLocalSearchParams, useRouter, Stack, type Href } from "expo-router";
 import { ChevronRight } from "lucide-react-native";
 import { formatCents, formatPercent } from "@tally/core/money";
-import { ScreenGlow } from "@/components/ui/ScreenGlow";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -46,7 +45,6 @@ export default function CardScreen() {
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
       <Stack.Screen options={{ headerTitle: row?.displayName ?? "Card" }} />
-      <ScreenGlow />
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 26, paddingBottom: 40 }}>
         {isError && !data ? (
           <NotLoaded onRetry={refetch} />
@@ -65,8 +63,8 @@ export default function CardScreen() {
             <Header row={row} hidden={hidden} />
             {row.needsFix && (
               <Pressable onPress={() => router.push("/(tabs)/accounts")} className="rounded-control px-4 py-3" style={{ backgroundColor: colors["negative-subtle"] }}>
-                <Text className="font-ui-semibold" style={{ fontSize: rf(13.5), color: colors.negative }}>This card's bank needs you</Text>
-                <Text className="font-ui text-text-2 mt-0.5" style={{ fontSize: rf(12.5) }}>Numbers are from the last sync. Reconnect on Accounts ›</Text>
+                <Text className="font-ui-semibold" style={{ fontSize: rf(14), color: colors.negative }}>This card's bank needs you</Text>
+                <Text className="font-ui text-text-2 mt-0.5" style={{ fontSize: rf(13) }}>Numbers are from the last sync. Reconnect on Accounts.</Text>
               </Pressable>
             )}
             <Statement row={row} hidden={hidden} />
@@ -102,7 +100,7 @@ function Header({ row, hidden }: { row: CardRowData; hidden: boolean }) {
         <CardTile bankName={row.bankName} color={row.color} logo={row.logo} network={c.network} size="lg" mask={c.mask} />
         <View className="flex-1 min-w-0">
           <Text className="font-ui-semibold text-text" style={{ fontSize: rf(16) }} numberOfLines={1}>{row.displayName}</Text>
-          <Text className="font-ui text-text-3" style={{ fontSize: rf(12.5) }}>{row.bankName}</Text>
+          <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }}>{row.bankName}</Text>
         </View>
       </View>
       <View className="gap-1.5">
@@ -133,7 +131,7 @@ function Statement({ row, hidden }: { row: CardRowData; hidden: boolean }) {
   if (!l?.lastStatementIssueDate) {
     return (
       <Section title="This statement">
-        <Text className="font-ui text-text-2 px-1" style={{ fontSize: rf(13.5), lineHeight: rf(19) }}>
+        <Text className="font-ui text-text-2 px-1" style={{ fontSize: rf(14), lineHeight: rf(19) }}>
           {l ? "No statement yet. New cards get one after their first cycle." : "Your bank hasn't sent statement details for this card yet."}
         </Text>
       </Section>
@@ -167,10 +165,10 @@ function Statement({ row, hidden }: { row: CardRowData; hidden: boolean }) {
         <Line first label="Statement balance" value={money(l.lastStatementBalance)} />
         <Line label="Paid so far" value={money(v.paid)} />
         <Line label="Left to avoid interest" value={money(v.left)} strong />
-        <Line label="Minimum" value={l.minimumPaymentAmount == null ? "Unknown" : v.minimumMet ? "✓ Covered" : money(l.minimumPaymentAmount)} tone={v.minimumMet ? colors.positive : undefined} />
+        <Line label="Minimum" value={l.minimumPaymentAmount == null ? "Unknown" : v.minimumMet ? "Covered" : money(l.minimumPaymentAmount)} tone={v.minimumMet ? colors.positive : undefined} />
       </View>
       {v.left != null && v.left > 0 && l.nextPaymentDueDate && !hidden && (
-        <Text className="font-ui text-text-2 px-1 mt-1" style={{ fontSize: rf(12.5), lineHeight: rf(18) }}>
+        <Text className="font-ui text-text-2 px-1 mt-1" style={{ fontSize: rf(13), lineHeight: rf(18) }}>
           Paying {formatCents(v.left)} by {shortDate(l.nextPaymentDueDate)} usually means no interest on purchases.
         </Text>
       )}
@@ -198,7 +196,7 @@ function Charges({ row, hidden }: { row: CardRowData; hidden: boolean }) {
       ) : isError && !data ? (
         <NotLoaded onRetry={refetch} />
       ) : items.length === 0 ? (
-        <Text className="font-ui text-text-3 px-1" style={{ fontSize: rf(13.5) }}>No charges yet this cycle.</Text>
+        <Text className="font-ui text-text-3 px-1" style={{ fontSize: rf(14) }}>No charges yet this cycle.</Text>
       ) : (
         <>
           {items.map((t, i) => {
@@ -220,7 +218,7 @@ function Charges({ row, hidden }: { row: CardRowData; hidden: boolean }) {
               className="px-1 pt-2"
               hitSlop={8}
             >
-              <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13.5) }}>All {total} ›</Text>
+              <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(14) }}>View all {total}</Text>
             </Pressable>
           )}
         </>
@@ -247,7 +245,7 @@ function Line({ label, value, first, strong, tone, onPress }: { label: string; v
       <Text className="font-ui text-text-2" style={{ fontSize: rf(14) }}>{label}</Text>
       <View className="flex-row items-center gap-1 flex-shrink">
         <Text className={strong ? "font-num-bold" : "font-num"} style={{ fontSize: rf(14), fontVariant: ["tabular-nums"], color: tone ?? (onPress ? colors.brand : colors.text), textAlign: "right" }}>{value}</Text>
-        {onPress && <ChevronRight size={14} color={colors.brand} />}
+        {onPress && <ChevronRight size={14} color={colors.brand} strokeWidth={2} />}
       </View>
     </Pressable>
   );
@@ -288,10 +286,10 @@ function LimitSheet({ row, visible, onClose }: { row: CardRowData; visible: bool
         </View>
         <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>
           {row.displayName}
-          {row.card.mask ? ` ••${row.card.mask}` : ""} · {row.card.creditLimitIsManual ? "a limit you set" : `${row.bankName} didn't report a limit`}
+          {row.card.mask ? ` ····${row.card.mask}` : ""} · {row.card.creditLimitIsManual ? "a limit you set" : `${row.bankName} didn't report a limit`}
         </Text>
         <View className="flex-row items-center rounded-control border-field border-field-line px-4" style={{ backgroundColor: colors["surface-2"], height: 56 }}>
-          <Text className="font-display text-text-3" style={{ fontSize: rf(28) }}>$</Text>
+          <Text className="font-display text-text-3" style={{ fontSize: rf(26) }}>$</Text>
           <TextInput
             value={text}
             onChangeText={(t) => setText(t.replace(/[^0-9.]/g, ""))}
@@ -300,7 +298,7 @@ function LimitSheet({ row, visible, onClose }: { row: CardRowData; visible: bool
             placeholder="0"
             placeholderTextColor={colors["text-3"]}
             className="flex-1 font-display text-text"
-            style={{ fontSize: rf(28), paddingVertical: 0, marginLeft: 4 }}
+            style={{ fontSize: rf(26), paddingVertical: 0, marginLeft: 4 }}
             accessibilityLabel="Credit limit in dollars"
           />
         </View>

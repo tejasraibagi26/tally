@@ -47,18 +47,18 @@ export function ConnectFirstBank({ onConnect, connecting }: { onConnect: () => v
   return (
     <Card className="px-5 pt-6 pb-5 gap-4">
       <View className="w-12 h-12 rounded-full items-center justify-center bg-brand-subtle">
-        <Landmark size={22} color={colors.brand} strokeWidth={1.8} />
+        <Landmark size={22} color={colors.brand} strokeWidth={1.75} />
       </View>
       <View className="gap-1.5">
         <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }} accessibilityRole="header">Connect your first bank</Text>
-        <Text className="font-ui text-text-2" style={{ fontSize: rf(13.5), lineHeight: rf(19) }}>
+        <Text className="font-ui text-text-2" style={{ fontSize: rf(14), lineHeight: rf(19) }}>
           Tally reads your balances and transactions so budgets, bills and net worth fill themselves in.
         </Text>
       </View>
       <View className="gap-2">
         {["Read-only. Tally can't move money", "Secured by Plaid. Your password stays with your bank", "Disconnect any bank at any time"].map((t) => (
           <View key={t} className="flex-row items-center gap-2">
-            <Check size={14} color={colors.brand} strokeWidth={2.5} />
+            <Check size={14} color={colors.brand} strokeWidth={2} />
             <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>{t}</Text>
           </View>
         ))}
@@ -75,10 +75,10 @@ export function AccountsLoadError({ onRetry, retrying }: { onRetry: () => void; 
   return (
     <Card className="px-5 py-6 gap-3 items-start">
       <Text className="font-ui-semibold text-text" style={{ fontSize: rf(16) }}>{"Couldn't load your accounts"}</Text>
-      <Text className="font-ui text-text-2" style={{ fontSize: rf(13.5), lineHeight: rf(19) }}>Check your connection and try again.</Text>
+      <Text className="font-ui text-text-2" style={{ fontSize: rf(14), lineHeight: rf(19) }}>Check your connection and try again.</Text>
       <Pressable onPress={onRetry} disabled={retrying} className="h-10 rounded-full items-center justify-center px-5 bg-brand-subtle active:opacity-80 mt-1">
         <BusyLabel busy={retrying} color={colors.brand!}>
-          <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13.5) }}>Try again</Text>
+          <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(14) }}>Try again</Text>
         </BusyLabel>
       </Pressable>
     </Card>

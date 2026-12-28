@@ -11,7 +11,6 @@ import { budgetStatus } from "@tally/core/budgetStatus";
 import type { GoalCost } from "@tally/core/goalCost";
 import type { BudgetLine } from "@/lib/queries/budgets";
 import { MeterBar } from "@/components/ui/MeterBar";
-import { ScreenGlow } from "@/components/ui/ScreenGlow";
 import { StatusBarFade } from "@/components/ui/StatusBarFade";
 import { useAccounts } from "@/lib/queries/accounts";
 import { TabHeader, SyncFreshness, hasSynced } from "@/components/ui/TabHeader";
@@ -155,7 +154,6 @@ export default function OverviewScreen() {
 
   return (
     <View className="flex-1 bg-canvas">
-      <ScreenGlow />
       <ScrollView
         ref={scrollRef}
         {...tabBarScroll}
@@ -191,7 +189,7 @@ export default function OverviewScreen() {
                   Your {year} in review is ready
                 </Text>
                 <View className="rounded-full px-3 py-1" style={{ backgroundColor: colors["on-marigold"] ?? colors.text }}>
-                  <Text className="font-ui-semibold" style={{ fontSize: rf(12.5), color: colors.marigold ?? colors.canvas }}>See it</Text>
+                  <Text className="font-ui-semibold" style={{ fontSize: rf(13), color: colors.marigold ?? colors.canvas }}>See it</Text>
                 </View>
               </Pressable>
             );
@@ -274,7 +272,7 @@ export default function OverviewScreen() {
             <View className="flex-row items-center justify-between">
               <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }} accessibilityRole="header">Budget this month</Text>
               <Pressable onPress={() => router.push("/(tabs)/budgets")} hitSlop={12} accessibilityRole="button" accessibilityLabel="View all budgets">
-                <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13.5) }}>View all</Text>
+                <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(14) }}>View all</Text>
               </Pressable>
             </View>
             <Card className="p-5 gap-5">
@@ -295,7 +293,7 @@ export default function OverviewScreen() {
             <View className="flex-row items-center justify-between">
               <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }} accessibilityRole="header">Where it went</Text>
               <Pressable onPress={() => router.push({ pathname: "/(tabs)/transactions", params: thisMonth })} hitSlop={12} accessibilityRole="button" accessibilityLabel="View all of this month's spending">
-                <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13.5) }}>View all</Text>
+                <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(14) }}>View all</Text>
               </Pressable>
             </View>
             <Card className="p-5">

@@ -10,7 +10,7 @@ export type PillSize = "lg" | "md" | "sm";
 // lg ends a sheet or a sign-in form, md is a full-width action inside a
 // screen or card, sm sits inline in a row or header.
 const HEIGHT: Record<PillSize, number> = { lg: 52, md: 48, sm: 36 };
-const FONT: Record<PillSize, number> = { lg: 15, md: 14.5, sm: 13 };
+const FONT: Record<PillSize, number> = { lg: 15, md: 15, sm: 13 };
 const PAD_X: Record<PillSize, number> = { lg: 24, md: 20, sm: 16 };
 
 /**

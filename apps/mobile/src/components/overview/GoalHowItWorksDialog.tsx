@@ -20,7 +20,7 @@ export function GoalHowItWorksDialog({ visible, onClose }: { visible: boolean; o
       visible={visible}
       onClose={onClose}
       tone="brand"
-      icon={<Info size={20} color={colors.brand} strokeWidth={2} />}
+      icon={<Info size={20} color={colors.brand} strokeWidth={1.75} />}
       title="How year-end goals work"
       subtitle="What Tally measures, and how it decides if you're on track."
       actions={[{ label: "Got it", variant: "primary", onPress: onClose }]}

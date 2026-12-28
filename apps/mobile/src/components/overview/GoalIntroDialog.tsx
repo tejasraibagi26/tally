@@ -45,7 +45,7 @@ export function GoalIntroDialog({ summary }: { summary: GoalSummary | undefined 
       visible={visible}
       onClose={() => dismiss()}
       tone="brand"
-      icon={<Target size={20} color={colors.brand} strokeWidth={2} />}
+      icon={<Target size={20} color={colors.brand} strokeWidth={1.75} />}
       title="New: year-end goals"
       subtitle="Pick a net worth to reach by Dec 31."
       actions={[

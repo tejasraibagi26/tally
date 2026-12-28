@@ -123,14 +123,14 @@ export function AddBudgetSheet({
                 className="flex-row items-center justify-between rounded-control bg-surface-2 px-[14px]"
                 style={{ height: 46 }}
               >
-                <Text className="font-ui text-text" style={{ fontSize: rf(14.5) }}>{categoryName ?? "Choose category"}</Text>
-                <ChevronRight size={16} color={colors["text-3"]} />
+                <Text className="font-ui text-text" style={{ fontSize: rf(15) }}>{categoryName ?? "Choose category"}</Text>
+                <ChevronRight size={16} color={colors["text-3"]} strokeWidth={1.75} />
               </Pressable>
             </>
           )}
 
           <View className="flex-row items-center rounded-control bg-surface-2 px-[14px] border-field border-field-line" style={{ height: 46 }}>
-            <Text className="font-ui text-text-3" style={{ fontSize: rf(14.5) }}>$</Text>
+            <Text className="font-ui text-text-3" style={{ fontSize: rf(15) }}>$</Text>
             <TextInput
               value={amountInput}
               onChangeText={setAmountInput}
@@ -138,13 +138,13 @@ export function AddBudgetSheet({
               placeholderTextColor={colors["text-3"]}
               keyboardType="decimal-pad"
               className="flex-1 font-ui text-text px-1.5"
-              style={{ fontSize: rf(14.5) }}
+              style={{ fontSize: rf(15) }}
             />
           </View>
 
           <View className="flex-row items-center justify-between gap-3">
             <View className="flex-1 gap-0.5">
-              <Text className="font-ui text-text" style={{ fontSize: rf(14.5) }}>One-time</Text>
+              <Text className="font-ui text-text" style={{ fontSize: rf(15) }}>One-time</Text>
               <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>
                 {"Just this month, like a birthday or a trip. It won't carry into next month."}
               </Text>
@@ -153,13 +153,13 @@ export function AddBudgetSheet({
           </View>
           {!oneTime && (
             <View className="flex-row items-center justify-between">
-              <Text className="font-ui text-text" style={{ fontSize: rf(14.5) }}>Rollover unused</Text>
+              <Text className="font-ui text-text" style={{ fontSize: rf(15) }}>Rollover unused</Text>
               <Switch style={{ alignSelf: "center" }} value={rollover} onValueChange={setRollover} trackColor={{ false: colors["border-strong"], true: colors.brand }} ios_backgroundColor={colors["border-strong"]} />
             </View>
           )}
           <View className="flex-row items-center justify-between gap-3">
             <View className="flex-1 gap-0.5">
-              <Text className="font-ui text-text" style={{ fontSize: rf(14.5) }}>Fixed amount</Text>
+              <Text className="font-ui text-text" style={{ fontSize: rf(15) }}>Fixed amount</Text>
               <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>
                 A fixed charge like rent or insurance. Skips the burn-rate projection, which assumes spend accrues gradually through the month.
               </Text>
@@ -179,8 +179,8 @@ export function AddBudgetSheet({
                   className="flex-row items-center justify-between"
                   style={{ paddingVertical: 4 }}
                 >
-                  <Text className="font-ui text-text" style={{ fontSize: rf(14.5) }}>View transactions</Text>
-                  <ChevronRight size={16} color={colors["text-3"]} />
+                  <Text className="font-ui text-text" style={{ fontSize: rf(15) }}>View transactions</Text>
+                  <ChevronRight size={16} color={colors["text-3"]} strokeWidth={1.75} />
                 </Pressable>
               )}
               <Pressable onPress={remove} disabled={deleteBudget.isPending} style={{ paddingVertical: 4 }}>

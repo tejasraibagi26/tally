@@ -7,8 +7,9 @@ import { hairline } from "@/theme/colors";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
 
+/** Budget figures always show cents, like every other amount in the app. */
 export function fmtBudget(c: number): string {
-  return formatCents(c).replace(/\.00$/, "");
+  return formatCents(c);
 }
 
 export function toneColorFor(colors: ReturnType<typeof useThemeColors>, tone: LabelTone): string {
@@ -31,7 +32,7 @@ export function BudgetRowItem({ line, ctx, color, showTopBorder, onPress }: { li
       <View className="flex-row items-baseline justify-between gap-3">
         <View className="flex-row items-center gap-2 flex-1">
           <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }} />
-          <Text className="font-ui-medium text-text flex-shrink" style={{ fontSize: rf(14.5) }} numberOfLines={1}>{line.categoryName}</Text>
+          <Text className="font-ui-medium text-text flex-shrink" style={{ fontSize: rf(15) }} numberOfLines={1}>{line.categoryName}</Text>
           {line.isFixedAmount && (
             <View className="rounded-full bg-brand-subtle px-2 py-0.5">
               <Text className="font-ui-medium text-brand" style={{ fontSize: rf(12) }}>Fixed</Text>

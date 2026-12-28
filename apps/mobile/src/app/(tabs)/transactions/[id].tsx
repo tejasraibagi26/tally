@@ -4,7 +4,7 @@ import { View, Text, ScrollView, Pressable, TextInput, Switch, Platform, Alert }
 import { PillButton } from "@/components/ui/PillButton";
 import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useColorScheme } from "nativewind";
-import { X, ChevronRight, ChevronLeft, ChevronDown, Pencil } from "lucide-react-native";
+import { Check, X, ChevronRight, ChevronLeft, ChevronDown, Pencil } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatCents } from "@tally/core/money";
 import { prettifyPfc } from "@tally/core/pfc";
@@ -223,7 +223,7 @@ export default function TransactionDetailScreen() {
         <View className="flex-row items-center justify-between px-5 pb-3">
           <SaveStatus status={status} retry={retry} />
           <Pressable onPress={close} hitSlop={8} className="items-center justify-center rounded-full bg-surface-2" style={{ width: 34, height: 34 }} accessibilityLabel="Close">
-            <X size={17} color={colors.text} strokeWidth={2} />
+            <X size={17} color={colors.text} strokeWidth={1.75} />
           </Pressable>
         </View>
       )}
@@ -265,7 +265,7 @@ export default function TransactionDetailScreen() {
           {(v.notice || v.isInstallment) && (
             <View className="rounded-control px-3.5 py-3" style={{ backgroundColor: colors.sunken, borderWidth: 1, borderColor: colors.border }}>
               <Text className="font-ui-semibold text-text" style={{ fontSize: rf(13) }}>{v.isInstallment ? "One month of a spread plan" : v.notice!.title}</Text>
-              <Text className="font-ui text-text-2 mt-0.5" style={{ fontSize: rf(12.5), lineHeight: rf(17) }}>
+              <Text className="font-ui text-text-2 mt-0.5" style={{ fontSize: rf(13), lineHeight: rf(17) }}>
                 {v.isInstallment ? "Change or stop the spread from the original charge." : v.notice!.body}
               </Text>
             </View>
@@ -375,10 +375,10 @@ export default function TransactionDetailScreen() {
                   </View>
                   <View className="flex-row gap-2">
                     <Pressable onPress={() => setConfirmDelete(false)} className="flex-1 h-10 rounded-full items-center justify-center" style={{ borderWidth: 1, borderColor: colors["border-strong"] }}>
-                      <Text className="font-ui-semibold text-text" style={{ fontSize: rf(13.5) }}>Keep it</Text>
+                      <Text className="font-ui-semibold text-text" style={{ fontSize: rf(14) }}>Keep it</Text>
                     </Pressable>
                     <Pressable onPress={() => void deleteTransaction()} disabled={status === "saving"} className="flex-1 h-10 rounded-full items-center justify-center disabled:opacity-50" style={{ backgroundColor: colors.negative }}>
-                      <Text className="font-ui-semibold text-on-brand" style={{ fontSize: rf(13.5) }}>Delete</Text>
+                      <Text className="font-ui-semibold text-on-brand" style={{ fontSize: rf(14) }}>Delete</Text>
                     </Pressable>
                   </View>
                 </View>
@@ -421,7 +421,7 @@ function SaveStatus({ status, retry }: { status: Status; retry: (() => void) | n
       </Pressable>
     );
   }
-  if (status === "idle") return <Text className="font-ui-semibold text-text" style={{ fontSize: rf(17) }}>Transaction</Text>;
+  if (status === "idle") return <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }}>Transaction</Text>;
   return (
     <View className="flex-row items-center gap-1.5" accessibilityLiveRegion="polite">
       <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: status === "saving" ? colors["text-3"] : colors.positive }} />
@@ -498,17 +498,17 @@ function Header({
           ) : renameable ? (
             <Pressable onPress={() => setNameDraft(display)} accessibilityRole="button" accessibilityLabel={`${display}, rename merchant`} className="flex-row items-center gap-1.5">
               <Text className="font-ui-semibold text-text flex-shrink" style={{ fontSize: rf(16) }} numberOfLines={1}>{display}</Text>
-              <Pencil size={12} color={colors["text-3"]} />
+              <Pencil size={12} color={colors["text-3"]} strokeWidth={2} />
             </Pressable>
           ) : (
             <Text className="font-ui-semibold text-text" style={{ fontSize: rf(16) }} numberOfLines={1}>{display}</Text>
           )}
-          <Text className="font-ui text-text-3" style={{ fontSize: rf(12.5) }} numberOfLines={1}>
+          <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }} numberOfLines={1}>
             {nameDraft !== null
               ? rename.data
                 ? `Renames every transaction from ${rename.data.original}.${rename.data.displayName ? " Clear to use it again." : ""}`
                 : "Renames every transaction from this merchant."
-              : `${date}${t.accountName ? ` · ${t.accountName}${t.accountMask ? ` ••${t.accountMask}` : ""}` : ""}`}
+              : `${date}${t.accountName ? ` · ${t.accountName}${t.accountMask ? ` ····${t.accountMask}` : ""}` : ""}`}
           </Text>
         </View>
       </View>
@@ -525,8 +525,8 @@ function Header({
           accessibilityState={{ checked: reviewed }}
           accessibilityLabel="Reviewed"
         >
-          {!reviewed && <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.brand }} />}
-          <Text className="font-ui-semibold" style={{ fontSize: rf(12.5), color: reviewed ? colors["text-2"] : colors.brand }}>{reviewed ? "✓ Reviewed" : "Needs review"}</Text>
+          {reviewed ? <Check size={14} color={colors["text-2"]} strokeWidth={2} /> : <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.brand }} />}
+          <Text className="font-ui-semibold" style={{ fontSize: rf(13), color: reviewed ? colors["text-2"] : colors.brand }}>{reviewed ? "Reviewed" : "Needs review"}</Text>
         </Pressable>
       </View>
     </View>
@@ -587,7 +587,7 @@ function CategoryCard({
           <Text className="font-ui-semibold" style={{ fontSize: rf(15), color: current || isSplit ? colors.text : colors.warning }} numberOfLines={1}>{title}</Text>
           <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>{isSplit ? "Edit the split below" : (sourceText ?? "Not categorized yet")}</Text>
         </View>
-        {!isSplit && <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13.5) }}>Change</Text>}
+        {!isSplit && <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(14) }}>Change</Text>}
       </Pressable>
 
       {!isSplit && (t.suggestions?.length ?? 0) > 0 && (
@@ -604,8 +604,8 @@ function CategoryCard({
                 <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: color(s.colorSlot) }} />
                 <Text className={on ? "font-ui-medium" : "font-ui"} style={{ fontSize: rf(13), color: on ? colors.brand : colors["text-2"] }}>
                   {s.name}
-                  {on && !reviewed ? " ✓" : ""}
                 </Text>
+                {on && !reviewed && <Check size={14} color={colors.brand} strokeWidth={2} />}
               </Pressable>
             );
           })}
@@ -670,7 +670,7 @@ function NavRow({ label, value, onPress, divider }: { label: string; value: stri
     <Pressable onPress={onPress} className="flex-row items-center gap-2 px-4 active:opacity-70" style={{ paddingVertical: 13, borderTopWidth: divider ? 1 : 0, borderTopColor: hairline(colors) }} accessibilityRole="button">
       <Text className="font-ui text-text-2 flex-1" style={{ fontSize: rf(14) }}>{label}</Text>
       <Text className="font-ui text-text" style={{ fontSize: rf(14), fontVariant: ["tabular-nums"] }}>{value}</Text>
-      <ChevronRight size={15} color={colors["text-3"]} />
+      <ChevronRight size={15} color={colors["text-3"]} strokeWidth={2} />
     </Pressable>
   );
 }
@@ -680,7 +680,7 @@ function Details({ t }: { t: TransactionRow }) {
   const rf = useRF();
   const rows: [string, string, boolean?][] = [
     ["Original description", t.name, true],
-    ["Account", `${t.accountName ?? "—"}${t.accountMask ? ` ••${t.accountMask}` : ""}`],
+    ["Account", `${t.accountName ?? "—"}${t.accountMask ? ` ····${t.accountMask}` : ""}`],
     ["Status", t.isPending ? "Pending" : "Posted"],
   ];
   if (t.locationLabel) rows.push(["Location", t.locationLabel]);
@@ -710,8 +710,8 @@ function BackBar({ title, onBack, right }: { title: string; onBack: () => void; 
   return (
     <View className="flex-row items-center justify-between px-5 pb-4">
       <Pressable onPress={onBack} hitSlop={8} className="flex-row items-center gap-0.5" style={{ minWidth: 64 }} accessibilityRole="button">
-        <ChevronLeft size={17} color={colors.brand} />
-        <Text className="font-ui-medium text-brand" style={{ fontSize: rf(14.5) }}>Back</Text>
+        <ChevronLeft size={17} color={colors.brand} strokeWidth={1.75} />
+        <Text className="font-ui-medium text-brand" style={{ fontSize: rf(15) }}>Back</Text>
       </Pressable>
       <Text className="font-ui-semibold text-text" style={{ fontSize: rf(16) }}>{title}</Text>
       <View style={{ minWidth: 64, alignItems: "flex-end" }}>{right}</View>
@@ -767,7 +767,7 @@ function SplitView({
         onBack={onBack}
         right={
           <Pressable disabled={!canSave} onPress={() => onSave(lines.map((l, i) => ({ categoryId: l.categoryId!, amount: cents[i]! })))} hitSlop={8}>
-            <Text className="font-ui-semibold" style={{ fontSize: rf(14.5), color: canSave ? colors.brand : colors["text-3"] }}>{saving ? "Saving…" : "Save"}</Text>
+            <Text className="font-ui-semibold" style={{ fontSize: rf(15), color: canSave ? colors.brand : colors["text-3"] }}>{saving ? "Saving…" : "Save"}</Text>
           </Pressable>
         }
       />
@@ -786,7 +786,7 @@ function SplitView({
               <View key={i} className="flex-row items-center gap-2.5 px-4" style={{ paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: hairline(colors) }}>
                 <Pressable onPress={() => setPickerFor(i)} className="flex-1 flex-row items-center gap-2 min-w-0" accessibilityRole="button">
                   {c && <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color(c.colorSlot) }} />}
-                  <Text className="font-ui" style={{ fontSize: rf(14.5), color: c ? colors.text : colors.warning }} numberOfLines={1}>{c?.name ?? "Choose category"}</Text>
+                  <Text className="font-ui" style={{ fontSize: rf(15), color: c ? colors.text : colors.warning }} numberOfLines={1}>{c?.name ?? "Choose category"}</Text>
                 </Pressable>
                 <TextInput
                   value={l.text}
@@ -797,12 +797,12 @@ function SplitView({
                   keyboardType="decimal-pad"
                   selectTextOnFocus
                   className="rounded-[9px] px-2.5 font-ui text-text text-right"
-                  style={{ minWidth: 92, height: 36, fontSize: rf(14.5), fontVariant: ["tabular-nums"], backgroundColor: colors.sunken, borderWidth: 1, borderColor: colors["field-line"] ?? colors.border }}
+                  style={{ minWidth: 92, height: 36, fontSize: rf(15), fontVariant: ["tabular-nums"], backgroundColor: colors.sunken, borderWidth: 1, borderColor: colors["field-line"] ?? colors.border }}
                   accessibilityLabel={`Amount for ${c?.name ?? `line ${i + 1}`}`}
                 />
                 {lines.length > 2 && (
                   <Pressable onPress={() => setLines((ls) => ls.filter((_, j) => j !== i))} hitSlop={8} accessibilityLabel="Remove line">
-                    <X size={15} color={colors["text-3"]} />
+                    <X size={15} color={colors["text-3"]} strokeWidth={2} />
                   </Pressable>
                 )}
               </View>
@@ -817,7 +817,7 @@ function SplitView({
             <Text className="font-ui-semibold" style={{ fontSize: rf(13), color: colors.warning }}>
               {bal.remaining > 0 ? `${formatCents(bal.remaining)} left to assign` : `${formatCents(-bal.remaining)} more than the total`}
             </Text>
-            <Text className="font-ui text-text-2 mt-0.5" style={{ fontSize: rf(12.5) }}>The lines have to add up to {formatCents(total)}.</Text>
+            <Text className="font-ui text-text-2 mt-0.5" style={{ fontSize: rf(13) }}>The lines have to add up to {formatCents(total)}.</Text>
           </View>
         )}
         <View className="flex-row gap-2">
@@ -905,10 +905,10 @@ function SpreadView({ t, months, bottom, onBack, onDone }: { t: TransactionRow; 
           <Segmented options={TERMS.map((m) => `${m} mo`)} selected={TERMS.indexOf(term)} onSelect={(i) => setTerm(TERMS[i]!)} />
         </Group>
         <View className="rounded-control px-3.5 py-3" style={{ backgroundColor: colors["brand-subtle"], borderWidth: 1, borderColor: colors["brand-border"] }}>
-          <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13.5), fontVariant: ["tabular-nums"] }}>
+          <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(14), fontVariant: ["tabular-nums"] }}>
             {formatCents(spreadMonthly(t.amount, term))} a month, {monthName(start)} to {monthName(end)}
           </Text>
-          <Text className="font-ui text-text-2 mt-1" style={{ fontSize: rf(12.5), lineHeight: rf(17) }}>Each month's budget gets one share instead of the whole charge landing in one month.</Text>
+          <Text className="font-ui text-text-2 mt-1" style={{ fontSize: rf(13), lineHeight: rf(17) }}>Each month's budget gets one share instead of the whole charge landing in one month.</Text>
         </View>
         {error && <Text className="font-ui" style={{ fontSize: rf(13), color: colors.negative }}>{error}</Text>}
         {months == null ? (

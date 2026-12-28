@@ -19,7 +19,6 @@ import { FormSheet, SheetField, SheetInput } from "@/components/ui/FormSheet";
 import { SimplePickerSheet } from "@/components/ui/SimplePickerSheet";
 import { TallyDialog, DialogError } from "@/components/ui/TallyDialog";
 import { Toast } from "@/components/ui/Toast";
-import { ScreenGlow } from "@/components/ui/ScreenGlow";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -92,18 +91,18 @@ function Row({
       >
         {icon(tint)}
       </View>
-      <Text className={destructive ? "font-ui-medium text-negative flex-1" : "font-ui-medium text-text flex-1"} style={{ fontSize: rf(14.5) }} numberOfLines={1}>
+      <Text className={destructive ? "font-ui-medium text-negative flex-1" : "font-ui-medium text-text flex-1"} style={{ fontSize: rf(15) }} numberOfLines={1}>
         {label}
       </Text>
       {right ?? (
         <>
           {busy && <ActivityIndicator size="small" color={colors["text-3"]} />}
           {value != null && (
-            <Text className="font-ui text-text-3" style={{ fontSize: rf(13.5), fontVariant: ["tabular-nums"], ...(valueColor ? { color: valueColor } : null) }} numberOfLines={1}>
+            <Text className="font-ui text-text-3" style={{ fontSize: rf(14), fontVariant: ["tabular-nums"], ...(valueColor ? { color: valueColor } : null) }} numberOfLines={1}>
               {value}
             </Text>
           )}
-          {onPress && <ChevronRight size={16} color={colors["text-3"]} />}
+          {onPress && <ChevronRight size={16} color={colors["text-3"]} strokeWidth={1.75} />}
         </>
       )}
     </View>
@@ -275,8 +274,7 @@ export default function SettingsScreen() {
   if (isLoading || !profile) {
     return (
       <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
-        <ScreenGlow />
-        <View className="px-5 gap-5 pt-1">
+          <View className="px-5 gap-5 pt-1">
           {isError ? (
             <NotLoaded onRetry={refetch} />
           ) : (
@@ -297,7 +295,6 @@ export default function SettingsScreen() {
 
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
-      <ScreenGlow />
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
@@ -310,7 +307,7 @@ export default function SettingsScreen() {
           className="flex-row items-center gap-3 bg-surface rounded-[16px] px-4 py-3.5 active:opacity-90"
         >
           <View className="items-center justify-center rounded-full bg-brand-subtle" style={{ width: 46, height: 46 }}>
-            <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(17) }}>{initial}</Text>
+            <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(18) }}>{initial}</Text>
           </View>
           <View className="flex-1 gap-0.5">
             <Text className="font-ui-semibold text-text" style={{ fontSize: rf(16) }} numberOfLines={1}>{profile.name || "No name set"}</Text>
@@ -320,9 +317,9 @@ export default function SettingsScreen() {
         </Pressable>
 
         <Group caption="Preferences">
-          <Row first icon={(c) => <SunMoon size={15} color={c} strokeWidth={1.9} />} label="Appearance" right={<AppearanceSegments />} />
+          <Row first icon={(c) => <SunMoon size={15} color={c} strokeWidth={2} />} label="Appearance" right={<AppearanceSegments />} />
           <Row
-            icon={(c) => <Target size={15} color={c} strokeWidth={1.9} />}
+            icon={(c) => <Target size={15} color={c} strokeWidth={2} />}
             label="Classic overview"
             right={
               <ThemedSwitch
@@ -334,7 +331,7 @@ export default function SettingsScreen() {
             }
           />
           <Row
-            icon={(c) => <ScanFace size={15} color={c} strokeWidth={1.9} />}
+            icon={(c) => <ScanFace size={15} color={c} strokeWidth={2} />}
             label="Require Face ID to open"
             right={<ThemedSwitch value={biometricLockEnabled} onValueChange={toggleBiometric} disabled={biometricBusy} label="Require Face ID or fingerprint to open Tally" />}
           />
@@ -343,12 +340,12 @@ export default function SettingsScreen() {
         <Group caption="Notifications">
           <Row
             first
-            icon={(c) => <Mail size={15} color={c} strokeWidth={1.9} />}
+            icon={(c) => <Mail size={15} color={c} strokeWidth={2} />}
             label="Monthly recap email"
             right={<ThemedSwitch value={recapsEnabled} onValueChange={toggleRecaps} label="Monthly recap email" />}
           />
           <Row
-            icon={(c) => <Bell size={15} color={c} strokeWidth={1.9} />}
+            icon={(c) => <Bell size={15} color={c} strokeWidth={2} />}
             label="Alerts"
             value={alertsOn == null ? undefined : alertsOn === 0 ? "Off" : `${alertsOn} on`}
             onPress={() => router.push("/alerts")}
@@ -358,24 +355,24 @@ export default function SettingsScreen() {
         <Group caption="Data">
           <Row
             first
-            icon={(c) => <Wallet size={15} color={c} strokeWidth={1.9} />}
+            icon={(c) => <Wallet size={15} color={c} strokeWidth={2} />}
             label="Income"
             value={incomeValue}
             onPress={() => router.push("/income-schedules")}
           />
           <Row
-            icon={(c) => <PiggyBank size={15} color={c} strokeWidth={1.9} />}
+            icon={(c) => <PiggyBank size={15} color={c} strokeWidth={2} />}
             label="Safe to spend"
             onPress={() => router.push("/safe-to-spend" as Href)}
           />
           <Row
-            icon={(c) => <Download size={15} color={c} strokeWidth={1.9} />}
+            icon={(c) => <Download size={15} color={c} strokeWidth={2} />}
             label={exporting ? "Exporting…" : "Export transactions"}
             busy={exporting}
             onPress={() => setSheet("export")}
           />
           <Row
-            icon={(c) => <KeyRound size={15} color={c} strokeWidth={1.9} />}
+            icon={(c) => <KeyRound size={15} color={c} strokeWidth={2} />}
             label="API tokens"
             value={tokens ? String(tokens.keys.length) : undefined}
             onPress={() => router.push("/api-tokens")}
@@ -383,9 +380,9 @@ export default function SettingsScreen() {
         </Group>
 
         <Group caption="Account">
-          <Row first icon={(c) => <Lock size={15} color={c} strokeWidth={1.9} />} label="Change password" onPress={() => setSheet("password")} />
+          <Row first icon={(c) => <Lock size={15} color={c} strokeWidth={2} />} label="Change password" onPress={() => setSheet("password")} />
           <Row
-            icon={(c) => <Trash2 size={15} color={c} strokeWidth={1.9} />}
+            icon={(c) => <Trash2 size={15} color={c} strokeWidth={2} />}
             label="Wipe all data"
             destructive
             onPress={() => setWipeOpen(true)}
@@ -457,7 +454,7 @@ function InstallExpiryGroup({ expires, colors }: { expires: Date; colors: Return
     <Group caption="This install">
       <Row
         first
-        icon={(c) => <CalendarClock size={15} color={tone === "ok" ? c : valueColor!} strokeWidth={1.9} />}
+        icon={(c) => <CalendarClock size={15} color={tone === "ok" ? c : valueColor!} strokeWidth={2} />}
         label="Re-install by"
         value={value}
         valueColor={valueColor}
@@ -663,7 +660,7 @@ function WipeDialog({ visible, onClose, bankCount, onWiped }: { visible: boolean
           accessibilityLabel="Current password"
           className="rounded-control bg-surface-2 px-[14px] font-ui text-text"
           // Fields are outlined in ink (dark mode's dialog and field fills match).
-          style={{ height: 46, fontSize: rf(14.5), borderWidth: 1, borderColor: error ? colors.negative : colors["field-line"] }}
+          style={{ height: 46, fontSize: rf(15), borderWidth: 1, borderColor: error ? colors.negative : colors["field-line"] }}
         />
       </View>
       {error && <DialogError icon={<AlertTriangle size={16} color={colors.negative} strokeWidth={1.75} style={{ marginTop: 1 }} />}>{error}</DialogError>}

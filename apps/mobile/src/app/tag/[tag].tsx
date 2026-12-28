@@ -6,7 +6,6 @@ import { useColorScheme } from "nativewind";
 import { formatCents, formatPercent } from "@tally/core/money";
 import { Card } from "@/components/ui/Card";
 import { MerchantAvatar } from "@/components/transactions/MerchantAvatar";
-import { ScreenGlow } from "@/components/ui/ScreenGlow";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -50,7 +49,6 @@ export default function TagScreen() {
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
       <Stack.Screen options={{ title: tag }} />
-      <ScreenGlow />
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 14, paddingBottom: 40 }}>
         {isError && !s ? (
           <NotLoaded onRetry={refetch} />
@@ -61,30 +59,30 @@ export default function TagScreen() {
           </>
         ) : (
           <>
-            <Text className="font-ui text-text-2 px-1" style={{ fontSize: rf(13.5) }}>
+            <Text className="font-ui text-text-2 px-1" style={{ fontSize: rf(14) }}>
               {s.firstDate && s.lastDate ? (s.firstDate === s.lastDate ? day(s.firstDate, true) : `${day(s.firstDate)} – ${day(s.lastDate, true)}`) : ""} · {s.count} transaction{s.count === 1 ? "" : "s"}
             </Text>
             <Card className="p-5 gap-1.5">
               <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(12) }}>Total</Text>
-              <Text className="font-display text-text" style={{ fontSize: rf(38), lineHeight: rf(42), fontVariant: ["tabular-nums"] }}>{formatCents(s.spend)}</Text>
+              <Text className="font-display text-text" style={{ fontSize: rf(36), lineHeight: rf(42), fontVariant: ["tabular-nums"] }}>{formatCents(s.spend)}</Text>
               {s.income > 0 && <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>{formatCents(s.income)} came back in</Text>}
             </Card>
             <View className="flex-row gap-3">
               <Card className="p-4 gap-1.5 flex-1">
                 <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(12) }}>Per day</Text>
                 <Text className="font-display text-text" style={figure}>{s.perDay != null ? formatCents(s.perDay) : "—"}</Text>
-                <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5) }}>over {s.days} day{s.days === 1 ? "" : "s"}</Text>
+                <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>over {s.days} day{s.days === 1 ? "" : "s"}</Text>
               </Card>
               <Card className="p-4 gap-1.5 flex-1">
                 <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(12) }}>Biggest share</Text>
                 <Text className="font-display text-text" style={figure} numberOfLines={1}>{s.byCategory[0]?.label ?? "—"}</Text>
-                {s.byCategory[0] && <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5) }}>{formatPercent(s.byCategory[0].share)} of it</Text>}
+                {s.byCategory[0] && <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>{formatPercent(s.byCategory[0].share)} of it</Text>}
               </Card>
             </View>
 
             {bars.length > 1 && (
               <Card className="overflow-hidden">
-                <Text className="font-display text-text px-5 pt-4" style={{ fontSize: rf(17) }}>Day by day</Text>
+                <Text className="font-display text-text px-5 pt-4" style={{ fontSize: rf(18) }}>Day by day</Text>
                 {/* Bars run edge to edge; the date labels stay padded. */}
                 <View className="flex-row items-end mt-3" style={{ height: 130, gap: 2 }}>
                   {bars.map((b) => (
@@ -101,7 +99,7 @@ export default function TagScreen() {
             )}
 
             <Card className="p-5 gap-3.5">
-              <Text className="font-display text-text" style={{ fontSize: rf(17) }}>By category</Text>
+              <Text className="font-display text-text" style={{ fontSize: rf(18) }}>By category</Text>
               {s.byCategory.map((c, i) => (
                 <View key={c.key} className="gap-1.5">
                   <View className="flex-row justify-between">
@@ -121,8 +119,8 @@ export default function TagScreen() {
             {(s.byTransaction?.length ?? 0) > 0 && (
               <Card className="overflow-hidden">
                 <View className="flex-row items-baseline justify-between px-5 pt-4 pb-2">
-                  <Text className="font-display text-text" style={{ fontSize: rf(17) }}>By transaction</Text>
-                  <Text className="font-ui text-text-3" style={{ fontSize: rf(12.5) }}>Biggest first</Text>
+                  <Text className="font-display text-text" style={{ fontSize: rf(18) }}>By transaction</Text>
+                  <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }}>Biggest first</Text>
                 </View>
                 {s.byTransaction.slice(0, showAll ? undefined : FIRST_TRANSACTIONS).map((t, i) => (
                   <Pressable
@@ -136,7 +134,7 @@ export default function TagScreen() {
                     <MerchantAvatar name={t.name} logoUrl={t.logoUrl} size={36} radius={10} fontSize={14} />
                     <View className="flex-1">
                       <Text className="font-ui-medium text-text" style={{ fontSize: rf(14) }} numberOfLines={1}>{t.name}</Text>
-                      <Text className="font-ui text-text-3" style={{ fontSize: rf(12.5) }} numberOfLines={1}>{day(t.date)} · {t.categoryLabel}</Text>
+                      <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }} numberOfLines={1}>{day(t.date)} · {t.categoryLabel}</Text>
                     </View>
                     <Text className={t.amount > 0 ? "font-ui text-positive" : "font-ui text-text"} style={{ fontSize: rf(14), fontVariant: ["tabular-nums"] }}>
                       {t.amount > 0 ? "+" : ""}{formatCents(Math.abs(t.amount))}
@@ -145,7 +143,7 @@ export default function TagScreen() {
                 ))}
                 {!showAll && s.byTransaction.length > FIRST_TRANSACTIONS && (
                   <Pressable onPress={() => setShowAll(true)} accessibilityRole="button" className="px-5 py-3.5 items-center" style={{ borderTopWidth: 1, borderTopColor: colors.border }}>
-                    <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13.5) }}>Show all {s.byTransaction.length}</Text>
+                    <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(14) }}>Show all {s.byTransaction.length}</Text>
                   </Pressable>
                 )}
               </Card>

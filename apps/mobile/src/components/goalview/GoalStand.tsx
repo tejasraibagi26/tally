@@ -88,7 +88,7 @@ export function GoalStand({ netWorth, summary, deltaLine }: { netWorth: number; 
               className="rounded-full items-center justify-center active:opacity-80"
               style={{ minHeight: 46, backgroundColor: ON_HERO }}
             >
-              <Text className="font-ui-semibold" style={{ fontSize: rf(14.5), color: HERO_BG }}>Set a goal</Text>
+              <Text className="font-ui-semibold" style={{ fontSize: rf(15), color: HERO_BG }}>Set a goal</Text>
             </Pressable>
           </View>
         )}
@@ -122,12 +122,12 @@ export function GoalStand({ netWorth, summary, deltaLine }: { netWorth: number; 
             className="flex-row items-center"
             style={{ alignSelf: "flex-start", gap: 5, backgroundColor: ON_HERO, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999 }}
           >
-            {Icon && <Icon size={12} color={HERO_BG} strokeWidth={2.5} />}
+            {Icon && <Icon size={12} color={HERO_BG} strokeWidth={2} />}
             <Text className="font-ui-semibold" style={{ fontSize: rf(12), color: HERO_BG }}>
               {status?.label}
             </Text>
           </View>
-          <Text className="font-display" style={{ fontSize: rf(24), lineHeight: rf(29), color: ON_HERO, marginTop: 8 }}>
+          <Text className="font-display" style={{ fontSize: rf(22), lineHeight: rf(29), color: ON_HERO, marginTop: 8 }}>
             {p.status === "ended"
               ? `${money(p.gap)} short`
               : near
@@ -147,7 +147,7 @@ export function GoalStand({ netWorth, summary, deltaLine }: { netWorth: number; 
           ) : null}
           {p.status === "ended" && summary?.nextYear != null && !summary.next && (
             <Pressable onPress={() => router.push("/goals?next=1" as Href)} accessibilityRole="button" className="rounded-full items-center justify-center active:opacity-80" style={{ minHeight: 46, marginTop: 14, backgroundColor: ON_HERO }}>
-              <Text className="font-ui-semibold" style={{ fontSize: rf(14.5), color: HERO_BG }}>Set your {summary.nextYear} goal</Text>
+              <Text className="font-ui-semibold" style={{ fontSize: rf(15), color: HERO_BG }}>Set your {summary.nextYear} goal</Text>
             </Pressable>
           )}
         </View>

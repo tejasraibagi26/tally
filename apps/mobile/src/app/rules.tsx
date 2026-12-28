@@ -7,7 +7,6 @@ import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FormSheet, SheetField, SheetInput, SheetPickerRow } from "@/components/ui/FormSheet";
 import { NotLoaded } from "@/components/ui/NotLoaded";
-import { ScreenGlow } from "@/components/ui/ScreenGlow";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { useAccounts } from "@/lib/queries/accounts";
@@ -38,7 +37,6 @@ export default function RulesScreen() {
 
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
-      <ScreenGlow />
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 16, paddingBottom: 40 }}>
         {isLoading ? (
           <SkeletonList rows={4} avatar={false} />
@@ -50,7 +48,7 @@ export default function RulesScreen() {
           </Card>
         ) : (
           <>
-            <Text className="font-ui text-text-2 px-1" style={{ fontSize: rf(13.5), lineHeight: rf(19) }}>What Tally does on its own when a transaction matches. If two set a category, the one higher up wins.</Text>
+            <Text className="font-ui text-text-2 px-1" style={{ fontSize: rf(14), lineHeight: rf(19) }}>What Tally does on its own when a transaction matches. If two set a category, the one higher up wins.</Text>
             <Card className="px-5">
               {rules.map((r, i) => {
                 const when = summarizeMatch(r.match, { accountName });
@@ -60,9 +58,9 @@ export default function RulesScreen() {
                     <Pressable onPress={() => setOpenId(r.id)} accessibilityRole="button" accessibilityLabel={`${when}, ${then}. Edit`} className="flex-1 flex-row items-center gap-2 py-3.5 active:opacity-70">
                       <View className="flex-1 gap-0.5" style={{ opacity: r.enabled ? 1 : 0.6 }}>
                         <Text className="font-ui-semibold text-text" style={{ fontSize: rf(15) }}>{when}</Text>
-                        <Text className="font-ui text-text-2" style={{ fontSize: rf(13.5) }}>{then}</Text>
+                        <Text className="font-ui text-text-2" style={{ fontSize: rf(14) }}>{then}</Text>
                       </View>
-                      <ChevronRight size={15} color={colors["text-3"]} strokeWidth={2.2} />
+                      <ChevronRight size={15} color={colors["text-3"]} strokeWidth={2} />
                     </Pressable>
                     <Switch
                       style={{ alignSelf: "center" }}
@@ -137,11 +135,11 @@ function RuleForm({ rule, visible, onClose, when, categoryName }: SheetProps & {
         <SheetInput value={tag} onChangeText={setTag} placeholder="None" maxLength={40} autoCapitalize="none" />
       </SheetField>
       <View className="flex-row items-center gap-3">
-        <Text className="font-ui text-text flex-1" style={{ fontSize: rf(14.5) }}>Change past transactions too</Text>
+        <Text className="font-ui text-text flex-1" style={{ fontSize: rf(15) }}>Change past transactions too</Text>
         <Switch style={{ alignSelf: "center" }} accessibilityLabel="Change past transactions too" value={past} onValueChange={setPast} trackColor={{ false: colors["border-strong"], true: colors.brand }} ios_backgroundColor={colors["border-strong"]} />
       </View>
       <Pressable onPress={remove.isPending ? undefined : confirmDelete} accessibilityRole="button" className="self-start justify-center active:opacity-70" style={{ minHeight: 44 }}>
-        <Text className="font-ui-semibold text-negative" style={{ fontSize: rf(14.5) }}>Delete rule</Text>
+        <Text className="font-ui-semibold text-negative" style={{ fontSize: rf(15) }}>Delete rule</Text>
       </Pressable>
     </FormSheet>
   );

@@ -141,7 +141,7 @@ export function ForecastChart({
       {shown && (
         <View className="mb-2">
           <View className="flex-row items-baseline justify-between">
-            <Text className="font-ui text-text-2" style={{ fontSize: rf(12.5) }}>
+            <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>
               {dayLabel(shown.date)}
             </Text>
             <Text

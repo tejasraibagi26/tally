@@ -44,7 +44,7 @@ export function ForecastIntroDialog({ profile, show }: { profile: AccountProfile
       visible={visible}
       onClose={() => dismiss()}
       tone="brand"
-      icon={<TrendingDown size={20} color={colors.brand} strokeWidth={2} />}
+      icon={<TrendingDown size={20} color={colors.brand} strokeWidth={1.75} />}
       title="New: Forecast"
       subtitle="See where your balance is heading for the next 60 days."
       actions={[
@@ -54,7 +54,7 @@ export function ForecastIntroDialog({ profile, show }: { profile: AccountProfile
     >
       <View className="gap-2">
         {points.map((p) => (
-          <Text key={p} className="font-ui text-text" style={{ fontSize: rf(14.5), lineHeight: rf(21) }}>
+          <Text key={p} className="font-ui text-text" style={{ fontSize: rf(15), lineHeight: rf(21) }}>
             • {p}
           </Text>
         ))}

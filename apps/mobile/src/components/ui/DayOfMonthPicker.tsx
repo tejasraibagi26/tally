@@ -41,7 +41,7 @@ export function DayOfMonthPicker({ value, onChange, disabled, label }: { value: 
           accessibilityState={{ selected: on }}
           accessibilityLabel={day == null ? text : dayOfMonthLabel(day)}
           className="items-center justify-center rounded-control"
-          style={{ height: 44, backgroundColor: on ? colors.brand : colors["surface-2"], borderWidth: on ? 2 : 0, borderColor: colors.ink ?? colors.brand }}
+          style={{ height: 44, backgroundColor: on ? colors.brand : colors["surface-2"] }}
         >
           <Text className={on ? "font-num-bold" : "font-num"} style={{ fontSize: rf(15), color: on ? colors["on-brand"] : colors.text, fontVariant: ["tabular-nums"] }}>{text}</Text>
         </Pressable>
@@ -64,7 +64,7 @@ export function DayOfMonthPicker({ value, onChange, disabled, label }: { value: 
       </Pressable>
       <Sheet visible={open} onClose={() => setOpen(false)}>
         <View className="px-5 pt-1 pb-2 gap-3">
-          <Text className="font-ui-semibold text-text" style={{ fontSize: rf(17) }}>{label}</Text>
+          <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }}>{label}</Text>
           <View className="flex-row flex-wrap" style={{ marginHorizontal: -3 }}>
             {DAYS.map((d) => cell(d, String(d), `${100 / 7}%`))}
             {cell(0, "Last day", `${(100 / 7) * 4}%`)}

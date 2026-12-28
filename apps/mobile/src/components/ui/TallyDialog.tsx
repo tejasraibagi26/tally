@@ -106,7 +106,7 @@ export function TallyDialog({
             <View style={{ width: 40, height: 40, borderRadius: 10, backgroundColor: colors[`${tone}-subtle`], alignItems: "center", justifyContent: "center" }}>{icon}</View>
             {/* Centred on the tile; a title taller than it starts at the top with it. */}
             <View className="flex-1 gap-0.5 self-center">
-              <Text className="font-ui-semibold text-text" style={{ fontSize: rf(17) }} accessibilityRole="header">
+              <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }} accessibilityRole="header">
                 {title}
               </Text>
               {subtitle && <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>{subtitle}</Text>}

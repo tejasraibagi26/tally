@@ -30,7 +30,7 @@ export function DisconnectedBanks({ banks, onReconnect, connecting }: { banks: D
       <Text className="font-ui-semibold text-text-3 px-1" style={{ fontSize: rf(12) }} accessibilityRole="header">
         Disconnected · {banks.length}
       </Text>
-      <Text className="font-ui text-text-2 px-1" style={{ fontSize: rf(12.5), lineHeight: rf(17) }}>
+      <Text className="font-ui text-text-2 px-1" style={{ fontSize: rf(13), lineHeight: rf(17) }}>
         Their transactions still count in spending and budgets. Balances stopped updating, so they're left out of the totals.
       </Text>
       <Card className="overflow-hidden">
@@ -40,7 +40,7 @@ export function DisconnectedBanks({ banks, onReconnect, connecting }: { banks: D
               <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(13) }}>{initials(bank.institutionName)}</Text>
             </View>
             <View className="flex-1 gap-0.5">
-              <Text className="font-ui-medium text-text" style={{ fontSize: rf(14.5) }} numberOfLines={1}>{bank.institutionName ?? "Bank"}</Text>
+              <Text className="font-ui-medium text-text" style={{ fontSize: rf(15) }} numberOfLines={1}>{bank.institutionName ?? "Bank"}</Text>
               <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }} numberOfLines={1}>
                 Disconnected {shortDate(bank.disconnectedAt)} · {bank.accounts.length} account{bank.accounts.length === 1 ? "" : "s"} kept
               </Text>
@@ -53,7 +53,7 @@ export function DisconnectedBanks({ banks, onReconnect, connecting }: { banks: D
               className="flex-row items-center gap-1.5 rounded-full px-3.5 py-2 bg-brand-subtle"
             >
               <BusyIcon busy={connecting} color={colors.brand!} size={14}>
-                <RotateCcw size={13} color={colors.brand} strokeWidth={2.2} />
+                <RotateCcw size={13} color={colors.brand} strokeWidth={2} />
               </BusyIcon>
               <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13) }}>Reconnect</Text>
             </Pressable>

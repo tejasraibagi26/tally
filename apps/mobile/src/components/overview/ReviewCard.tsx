@@ -23,10 +23,10 @@ export function ReviewCard({ count }: { count: number }) {
         <TallyMarks count={4} height={20} color={colors["on-brand"]!} accent={colors["on-brand"]!} />
       </View>
       <View className="flex-1">
-        <Text className="font-ui-semibold text-text" style={{ fontSize: rf(15.5), fontVariant: ["tabular-nums"] }} numberOfLines={1}>{count} to tally up</Text>
+        <Text className="font-ui-semibold text-text" style={{ fontSize: rf(16), fontVariant: ["tabular-nums"] }} numberOfLines={1}>{count} to tally up</Text>
         <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }} numberOfLines={1}>Takes about a minute</Text>
       </View>
-      <ChevronRight size={18} color={colors.text} strokeWidth={2.5} />
+      <ChevronRight size={18} color={colors.text} strokeWidth={1.75} />
     </Pressable>
   );
 }

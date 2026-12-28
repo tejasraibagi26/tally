@@ -53,7 +53,7 @@ export function GoalRow({
           {value}
         </Text>
       )}
-      {onPress && !tone && <ChevronRight size={16} color={colors["text-3"]} strokeWidth={2} />}
+      {onPress && !tone && <ChevronRight size={16} color={colors["text-3"]} strokeWidth={1.75} />}
     </Pressable>
   );
 }

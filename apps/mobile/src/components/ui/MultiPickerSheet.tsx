@@ -54,7 +54,7 @@ export function MultiPickerSheet({
           className="items-center justify-center rounded-full bg-surface-2"
           style={{ width: 36, height: 36 }}
         >
-          <X size={18} color={colors.text} strokeWidth={2} />
+          <X size={18} color={colors.text} strokeWidth={1.75} />
         </Pressable>
       </View>
       <FlatList
@@ -67,9 +67,9 @@ export function MultiPickerSheet({
           <Pressable onPress={() => toggle(item.id)} className="flex-row items-center justify-between px-5 py-3.5">
             <View className="gap-0.5">
               <Text className="font-ui text-text" style={{ fontSize: rf(15) }}>{item.label}</Text>
-              {item.sublabel && <Text className="font-ui text-text-3" style={{ fontSize: rf(12.5) }}>{item.sublabel}</Text>}
+              {item.sublabel && <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }}>{item.sublabel}</Text>}
             </View>
-            {draft.includes(item.id) && <Check size={18} color={colors.brand} />}
+            {draft.includes(item.id) && <Check size={18} color={colors.brand} strokeWidth={1.75} />}
           </Pressable>
         )}
       />

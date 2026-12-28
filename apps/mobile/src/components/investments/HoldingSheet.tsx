@@ -51,7 +51,7 @@ export function HoldingSheet({
           <View className="flex-row items-center gap-3">
             <Ticker ticker={p.ticker} isCash={p.isCashEquivalent} size={40} />
             <View className="flex-1 gap-0.5">
-              <Text className="font-ui-semibold text-text" style={{ fontSize: rf(17) }} numberOfLines={1}>{p.securityName ?? p.ticker ?? "Unknown security"}</Text>
+              <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }} numberOfLines={1}>{p.securityName ?? p.ticker ?? "Unknown security"}</Text>
               <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>{sub}</Text>
             </View>
           </View>
