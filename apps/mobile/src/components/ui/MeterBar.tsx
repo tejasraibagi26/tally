@@ -1,6 +1,8 @@
 import { View, Text } from "react-native";
 import { useColorScheme } from "nativewind";
 import { computeBurnRateProjection } from "@tally/core/budgetMath";
+import type { BudgetTone } from "@tally/core/budgetStatus";
+import { budgetFill } from "@/components/budgets/budgetFill";
 import { MoneyText } from "@/components/ui/MoneyText";
 import { chartSeries } from "@/theme/colors";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -9,6 +11,8 @@ import { useRF } from "@/theme/responsiveFont";
 interface MeterBarProps {
   label: string;
   colorSlot: number;
+  /** How the budget is doing (@tally/core/budgetStatus). */
+  tone: BudgetTone;
   spentCents: number;
   budgetCents: number;
   /** Passed through to MoneyText -- see its `mask` prop. Defaults to true
@@ -24,12 +28,11 @@ interface MeterBarProps {
   daysInMonth?: number;
 }
 
-// DESIGN.md §8 "Meter bar" -- track in sunken gray, fill in the category's
-// series color under 80% of budget and again when exactly met (100%),
-// --warning from 80% up to (not including) 100%,
-// --negative for the overage once truly over. Series slot assignment is
-// fixed order (chartSeries), never cycled or re-derived per screen.
-export function MeterBar({ label, colorSlot, spentCents, budgetCents, mask = true, rolloverCents = 0, isFixedAmount = false, daysElapsed, daysInMonth }: MeterBarProps) {
+// Overview's compact budget line. The dot is the category's own colour, as in
+// the lists; the bar's colour is only how the budget is doing (budgetFill),
+// so a paid rent never looks like a warning. Over budget, the track is the
+// total spent, split into the budget and the part past it.
+export function MeterBar({ label, colorSlot, tone, spentCents, budgetCents, mask = true, rolloverCents = 0, isFixedAmount = false, daysElapsed, daysInMonth }: MeterBarProps) {
   const colors = useThemeColors();
   const rf = useRF();
   const { colorScheme } = useColorScheme();
@@ -37,18 +40,9 @@ export function MeterBar({ label, colorSlot, spentCents, budgetCents, mask = tru
   const seriesColor = series[(colorSlot - 1) % series.length] ?? series[0]!;
   const pct = budgetCents > 0 ? spentCents / budgetCents : 0;
   const overBudget = pct > 1;
-  // Exactly on budget (100%) is a met budget, not a warning: it keeps its own
-  // series color. Amber is only for 80% up to (not including) 100%.
-  const nearBudget = !overBudget && pct >= 0.8 && pct < 1;
-  // When over budget the track represents total spend (100% = spentCents),
-  // split into the within-budget portion and the overage (negative) -- the
-  // two always sum to exactly 100%, so a plain flex-row lays them out
-  // adjacent with no clipping. When under budget the track represents
-  // budgetCents instead, filled only up to spend/budget, in the category's
-  // series color unless it's crossed the 80% line (then --warning).
   const goodPct = overBudget ? (budgetCents / spentCents) * 100 : Math.min(pct, 1) * 100;
   const overPct = overBudget ? 100 - goodPct : 0;
-  const goodColor = overBudget ? seriesColor : nearBudget ? colors.warning : seriesColor;
+  const goodColor = budgetFill(colors, overBudget ? "ok" : tone);
 
   // Skips fixed-amount budgets entirely. Also skips an already-over-budget
   // row: its fill segments above are scaled against spentCents (not

@@ -56,7 +56,7 @@ export function MonthCard({
   const budget = total > 0 ? budgetRowState({ amount: total, rolloverFromPrior: 0, isFixedAmount: false, spend: budgetSpent }, ctx, fmtBudget) : null;
   const unbudgeted = budget ? Math.max(0, spend - budgetSpent) : 0;
   const saved = income - spend;
-  const fill = budget?.barTone === "warning" ? colors.warning : colors.brand;
+  const fill = budget?.barTone === "warning" ? colors.marigold : colors.brand;
 
   return (
     <View className="gap-3">

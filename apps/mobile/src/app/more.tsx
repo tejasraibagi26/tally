@@ -2,7 +2,7 @@ import { View, Text, Pressable, Platform } from "react-native";
 import { useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Repeat, TrendingUp, TrendingDown, Settings, LogOut, ChevronRight, CreditCard, Banknote, Target, Tag, Wand2 } from "lucide-react-native";
-import { formatCents } from "@tally/core/money";
+import { formatWholeDollars } from "@tally/core/money";
 import { billsMonthlyTotal } from "@tally/core/subscriptionMath";
 import { useAuth } from "@/lib/AuthContext";
 import { confirmSignOut } from "@/lib/confirmSignOut";
@@ -62,7 +62,6 @@ export default function MoreScreen() {
   const { logout } = useAuth();
   const rf = useRF();
   const money = usePrivateMoney();
-  const whole = (s: string) => s.replace(/\.\d\d$/, "");
   const goal = useGoal().data?.projection;
   const holdings = useHoldings().data;
   const utilization = useLiabilities().data?.utilization?.utilization;
@@ -101,7 +100,7 @@ export default function MoreScreen() {
         <View className={ios ? "rounded-card border border-border overflow-hidden" : "rounded-card bg-surface-2 border border-border overflow-hidden"} style={card}>
           <Row icon={<TrendingDown size={19} color={colors["text-2"]} strokeWidth={1.75} />} label="Forecast" onPress={() => go("/forecast" as Href)} colors={colors} />
           <View style={soft}>
-            <Row icon={<Repeat size={19} color={colors["text-2"]} strokeWidth={1.75} />} label="Bills" value={bills > 0 ? `${whole(formatCents(Math.round(bills)))} a month` : null} onPress={() => go("/subscriptions")} colors={colors} />
+            <Row icon={<Repeat size={19} color={colors["text-2"]} strokeWidth={1.75} />} label="Bills" value={bills > 0 ? `${formatWholeDollars(bills)} a month` : null} onPress={() => go("/subscriptions")} colors={colors} />
           </View>
           <View style={soft}>
             <Row icon={<Tag size={19} color={colors["text-2"]} strokeWidth={1.75} />} label="Tags" onPress={() => go("/tags" as Href)} colors={colors} />
@@ -110,7 +109,7 @@ export default function MoreScreen() {
             <Row icon={<Wand2 size={19} color={colors["text-2"]} strokeWidth={1.75} />} label="Rules" onPress={() => go("/rules" as Href)} colors={colors} />
           </View>
           <View style={soft}>
-            <Row icon={<TrendingUp size={19} color={colors["text-2"]} strokeWidth={1.75} />} label="Investments" value={holdings && holdings.holdings.length > 0 ? whole(money(holdings.value)) : null} onPress={() => go("/investments")} colors={colors} />
+            <Row icon={<TrendingUp size={19} color={colors["text-2"]} strokeWidth={1.75} />} label="Investments" value={holdings && holdings.holdings.length > 0 ? formatWholeDollars(holdings.value, money) : null} onPress={() => go("/investments")} colors={colors} />
           </View>
           <View style={soft}>
             <Row icon={<CreditCard size={19} color={colors["text-2"]} strokeWidth={1.75} />} label="Credit cards" value={utilization != null ? `${Math.round(utilization * 100)}% used` : null} onPress={() => go("/cards" as Href)} colors={colors} />

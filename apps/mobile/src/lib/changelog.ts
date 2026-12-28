@@ -16,6 +16,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.34.4",
+    date: "2026-12-28",
+    changes: [
+      { kind: "fixed", text: "Scrolled text fades out under the clock instead of running through it." },
+      { kind: "fixed", text: "A bill that's paid no longer looks like a budget warning. Bar colours now mean one thing on Overview and Budgets: on track, ahead of pace, or over." },
+      { kind: "fixed", text: "Totals in More and on the saved-per-month chart are rounded to the nearest dollar, not down." },
+      { kind: "improved", text: "The Forecast chart runs the full width of its card." },
+    ],
+  },
+  {
     version: "2.34.3",
     date: "2026-12-26",
     changes: [

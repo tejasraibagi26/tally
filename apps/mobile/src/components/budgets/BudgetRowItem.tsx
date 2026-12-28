@@ -2,6 +2,7 @@ import { View, Text, Pressable } from "react-native";
 import { formatCents } from "@tally/core/money";
 import { budgetRowState, type LabelTone, type MonthContext } from "@tally/core/budgetView";
 import type { BudgetLine } from "@/lib/queries/budgets";
+import { budgetFill } from "@/components/budgets/budgetFill";
 import { hairline } from "@/theme/colors";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
@@ -23,7 +24,8 @@ export function BudgetRowItem({ line, ctx, color, showTopBorder, onPress }: { li
   const colors = useThemeColors();
   const rf = useRF();
   const s = budgetRowState(line, ctx, fmtBudget);
-  const fill = s.barTone === "warning" ? colors.warning : color;
+  // A fixed bill nearly paid isn't a warning: it has no pace to be ahead of.
+  const fill = line.isFixedAmount ? budgetFill(colors, "settled") : s.barTone === "warning" ? budgetFill(colors, "ahead") : color;
   return (
     <Pressable onPress={onPress} className="px-5 py-3.5 gap-2 active:bg-surface-2" style={showTopBorder ? { borderTopWidth: 1, borderTopColor: hairline(colors) } : undefined}>
       <View className="flex-row items-baseline justify-between gap-3">

@@ -6,8 +6,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card } from "@/components/ui/Card";
 import { NativeIconButton } from "@/components/ui/NativeIconButton";
+import { budgetRunway } from "@tally/core/budgetRunway";
+import { budgetStatus } from "@tally/core/budgetStatus";
+import type { GoalCost } from "@tally/core/goalCost";
+import type { BudgetLine } from "@/lib/queries/budgets";
 import { MeterBar } from "@/components/ui/MeterBar";
 import { ScreenGlow } from "@/components/ui/ScreenGlow";
+import { StatusBarFade } from "@/components/ui/StatusBarFade";
 import { useAccounts } from "@/lib/queries/accounts";
 import { TabHeader, SyncFreshness, hasSynced } from "@/components/ui/TabHeader";
 import { useOverview, useNetWorthTrend } from "@/lib/queries/overview";
@@ -46,6 +51,9 @@ import { featuredReviewYear } from "@tally/core/yearReview";
 import { formatCents } from "@tally/core/money";
 import { todayISO } from "@/lib/today";
 import { useTabBarScroll } from "@/lib/tabBarScroll";
+
+// Only the bar's tone is used here; the goal cost is the Budgets tab's to show.
+const NO_GOAL_COST: GoalCost = { kind: "none", days: 0, projectedDays: null, label: null, note: null };
 
 // MOBILE_DESIGN.md §5.2 -- banks that need a tap, where you stand (the goal
 // view's card, or net worth unboxed on the canvas), "You can spend", the
@@ -101,6 +109,13 @@ export default function OverviewScreen() {
 
   const recentItems = recent.data?.pages[0]?.items.slice(0, 5) ?? [];
   const topBudgets = rankBudgets(overview.data?.budgets.categories ?? [], 3);
+
+  // The verdict the Budgets tab gives the same budget.
+  function toneOf(b: BudgetLine) {
+    const input = { available: b.amount + b.rolloverFromPrior, spend: b.spend };
+    const runway = budgetRunway({ ...input, isFixedAmount: b.isFixedAmount }, { daysElapsed: now.getDate(), daysInMonth }, formatCents);
+    return budgetStatus({ ...input, month: monthStart }, runway, NO_GOAL_COST, formatCents).tone;
+  }
 
   const months = cashFlow.data?.months ?? [];
   const currentMonth = months[months.length - 1];
@@ -264,7 +279,7 @@ export default function OverviewScreen() {
             </View>
             <Card className="p-5 gap-5">
               {topBudgets.map((b) => (
-                <MeterBar key={b.categoryId} label={b.categoryName} colorSlot={b.colorSlot ?? b.categoryColorSlot} spentCents={b.spend} budgetCents={b.amount + b.rolloverFromPrior} mask={false} />
+                <MeterBar key={b.categoryId} label={b.categoryName} colorSlot={b.colorSlot ?? b.categoryColorSlot} tone={toneOf(b)} spentCents={b.spend} budgetCents={b.amount + b.rolloverFromPrior} mask={false} />
               ))}
             </Card>
           </View>
@@ -291,6 +306,7 @@ export default function OverviewScreen() {
       </View>
       )}
       </ScrollView>
+      <StatusBarFade />
       {profile.data && <GoalIntroDialog summary={goal.data} />}
       {/* Second in the chain: after the goals intro. */}
       <ForecastIntroDialog profile={profile.data} show={goalsStepDone} />

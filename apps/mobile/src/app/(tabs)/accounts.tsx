@@ -13,6 +13,7 @@ import { AccountsSkeleton, ConnectFirstBank, AccountsLoadError } from "@/compone
 import { FixSheet } from "@/components/accounts/FixSheet";
 import { DisconnectedBanks } from "@/components/accounts/DisconnectedBanks";
 import { ScreenGlow } from "@/components/ui/ScreenGlow";
+import { StatusBarFade } from "@/components/ui/StatusBarFade";
 import { Toast } from "@/components/ui/Toast";
 import { BusyIcon } from "@/components/ui/BusyIcon";
 import { useAccounts, type Institution } from "@/lib/queries/accounts";
@@ -249,6 +250,7 @@ export default function AccountsScreen() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+      <StatusBarFade />
 
       <Toast message={toast} onHidden={hideToast} bottom={tabBarClearance + 16} />
 

@@ -4,6 +4,7 @@ import { PanResponder, Text, View } from "react-native";
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop, Text as SvgText } from "react-native-svg";
 import { formatCents } from "@tally/core/money";
 import type { ForecastDay, ForecastEvent } from "@tally/core/forecast";
+import { Bleed } from "@/components/ui/Bleed";
 import { usePrivacy } from "@/lib/PrivacyContext";
 import { chartSeries } from "@/theme/colors";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -35,6 +36,7 @@ export function ForecastChart({
   cushion,
   shortfallDate,
   onScrubbingChange,
+  inset,
 }: {
   days: ForecastDay[];
   events?: ForecastEvent[];
@@ -42,6 +44,8 @@ export function ForecastChart({
   shortfallDate?: string | null;
   /** Lets the screen lock its ScrollView while a finger is on the chart. */
   onScrubbingChange?: (scrubbing: boolean) => void;
+  /** The card's side padding: the plot runs through it to the edges, the words stay inside. */
+  inset: number;
 }) {
   const colors = useThemeColors();
   const rf = useRF();
@@ -152,6 +156,7 @@ export function ForecastChart({
           </Text>
         </View>
       )}
+      <Bleed inset={inset}>
       <View
         style={{ height: HEIGHT }}
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
@@ -189,15 +194,16 @@ export function ForecastChart({
                 <Circle cx={geo.X(at)} cy={geo.Y(days[at]!.balance)} r={4} fill={series1} stroke={colors.surface} strokeWidth={2} />
               </>
             )}
-            <SvgText x={0} y={HEIGHT - 6} fill={colors["text-3"]} fontSize={rf(12)} fontFamily="Figtree">
+            <SvgText x={inset} y={HEIGHT - 6} fill={colors["text-3"]} fontSize={rf(12)} fontFamily="Figtree">
               {shortDate(days[0]!.date)}
             </SvgText>
-            <SvgText x={width} y={HEIGHT - 6} fill={colors["text-3"]} fontSize={rf(12)} textAnchor="end" fontFamily="Figtree">
+            <SvgText x={width - inset} y={HEIGHT - 6} fill={colors["text-3"]} fontSize={rf(12)} textAnchor="end" fontFamily="Figtree">
               {shortDate(days.at(-1)!.date)}
             </SvgText>
           </Svg>
         )}
       </View>
+      </Bleed>
       {cushion > 0 && (
         <Text className="font-ui text-text-3 mt-1" style={{ fontSize: rf(12) }}>
           Dashed line is your {money(cushion)} buffer

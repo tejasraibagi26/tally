@@ -24,6 +24,7 @@ import { useThemeColors } from "@/theme/useThemeColors";
 import { hairline } from "@/theme/colors";
 import { useRF } from "@/theme/responsiveFont";
 import { ScreenGlow } from "@/components/ui/ScreenGlow";
+import { StatusBarFade } from "@/components/ui/StatusBarFade";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { SyncBanner } from "@/components/accounts/AccountsSummary";
 import { useTabBarBottomClearance } from "@/lib/useTabBarBottomClearance";
@@ -453,6 +454,7 @@ export default function TransactionsScreen() {
         }
         ListFooterComponent={isFetchingNextPage ? <ActivityIndicator className="py-4" /> : null}
       />
+      <StatusBarFade />
 
       <TransactionFiltersSheet
         visible={filtersOpen}

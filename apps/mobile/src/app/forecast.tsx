@@ -181,6 +181,7 @@ export default function ForecastScreen() {
             cushion={f.cushion}
             shortfallDate={short ? h.date : null}
             onScrubbingChange={setScrubbing}
+            inset={16}
           />
         </Card>
 

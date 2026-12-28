@@ -15,6 +15,7 @@ import { BudgetDetailSheet } from "@/components/budgets/BudgetDetailSheet";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { chartSeries } from "@/theme/colors";
 import { ScreenGlow } from "@/components/ui/ScreenGlow";
+import { StatusBarFade } from "@/components/ui/StatusBarFade";
 import { useTabBarBottomClearance } from "@/lib/useTabBarBottomClearance";
 import { useRF } from "@/theme/responsiveFont";
 import { AddBudgetSheet } from "@/components/AddBudgetSheet";
@@ -200,7 +201,6 @@ export default function BudgetsScreen() {
                       ctx={{ daysInMonth: daysInMonthOf(month), daysElapsed: ctx.phase === "current" ? ctx.daysElapsed : undefined }}
                       neededPerMonth={need}
                       month={month}
-                      color={colorFor(b)}
                       showTopBorder={i > 0}
                       onPress={() => setOpenId(b.categoryId)}
                     />
@@ -261,6 +261,7 @@ export default function BudgetsScreen() {
           </View>
         )}
       </ScrollView>
+      <StatusBarFade />
 
       {toast && (
         <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom: tabBarClearance + 16, alignItems: "center" }}>

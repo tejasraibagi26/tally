@@ -22,6 +22,14 @@ export function formatCents(cents: number, opts?: { signed?: boolean; abbreviate
   return formatted;
 }
 
+/**
+ * Whole dollars, rounded: $2,567.97 is "$2,568". Never cut the cents off a
+ * formatted string, which rounds down. `format` lets a caller mask it.
+ */
+export function formatWholeDollars(cents: number, format: (cents: number) => string = formatCents): string {
+  return format(Math.round(cents / 100) * 100).replace(/\.00$/, "");
+}
+
 export function formatPercent(value: number): string {
   return value < 0.1 ? `${(value * 100).toFixed(1)}%` : `${Math.round(value * 100)}%`;
 }

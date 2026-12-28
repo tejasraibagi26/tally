@@ -1,4 +1,5 @@
 import { Text, View } from "react-native";
+import { formatWholeDollars } from "@tally/core/money";
 import { PACE_MONTHS } from "@tally/core/goalMath";
 import { Card } from "@/components/ui/Card";
 import { usePrivateMoney } from "@/lib/goalCopy";
@@ -82,7 +83,7 @@ export function SavingLedger({
                 numberOfLines={1}
                 adjustsFontSizeToFit
               >
-                {money(r.saved).replace(/\.\d\d$/, "")}
+                {formatWholeDollars(r.saved, money)}
               </Text>
               <View
                 style={{

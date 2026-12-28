@@ -665,8 +665,12 @@ import Constants from "expo-constants";
  *
  * 2.34.3: every Investments chart range opens; days before the first snapshot
  * are drawn as 0 (@tally/core/investments summarizeRange).
+ *
+ * 2.34.4: StatusBarFade on the tabs; budget bars coloured by verdict only
+ * (components/budgets/budgetFill.ts); formatWholeDollars rounds where cents
+ * were cut off a string; the forecast chart bleeds to its card's edges.
  */
-export const APP_VERSION = "2.34.3";
+export const APP_VERSION = "2.34.4";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

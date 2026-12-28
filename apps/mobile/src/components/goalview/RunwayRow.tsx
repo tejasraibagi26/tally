@@ -5,6 +5,7 @@ import { goalCost } from "@tally/core/goalCost";
 import { computeBurnRateProjection } from "@tally/core/budgetMath";
 import type { BudgetLine } from "@/lib/queries/budgets";
 import { fmtBudget } from "@/components/budgets/BudgetRowItem";
+import { budgetFill } from "@/components/budgets/budgetFill";
 import { hairline } from "@/theme/colors";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
@@ -35,7 +36,6 @@ export function RunwayRow({
   ctx,
   neededPerMonth,
   month,
-  color,
   showTopBorder,
   onPress,
 }: {
@@ -43,8 +43,6 @@ export function RunwayRow({
   ctx: RunwayContext;
   neededPerMonth: number | null;
   month: string;
-  /** The category's own series colour, for a settled bar. */
-  color: string;
   showTopBorder: boolean;
   onPress: () => void;
 }) {
@@ -63,15 +61,6 @@ export function RunwayRow({
   });
 
   const status = budgetStatus({ available, spend: line.spend, month }, r, cost, fmtBudget);
-  // One meaning per colour, as on web: brand on track, marigold ahead of
-  // pace, red over. A settled bar (paid, or not this month) has no verdict,
-  // so it wears the category's own colour.
-  const FILL: Record<BudgetTone, string> = {
-    ok: colors.brand!,
-    ahead: colors.marigold!,
-    over: colors.negative!,
-    settled: color,
-  };
   const TEXT: Record<BudgetTone, string> = {
     ok: colors["text-2"]!,
     ahead: colors.warning!,
@@ -116,7 +105,7 @@ export function RunwayRow({
           is spending ahead of the month. */}
       <View className="h-2 rounded-full bg-sunken">
         <View
-          style={{ position: "absolute", left: 0, top: 0, bottom: 0, borderRadius: 999, width: `${status.spentPct * 100}%`, backgroundColor: FILL[status.tone] }}
+          style={{ position: "absolute", left: 0, top: 0, bottom: 0, borderRadius: 999, width: `${status.spentPct * 100}%`, backgroundColor: budgetFill(colors, status.tone) }}
         />
         {ctx.daysElapsed != null && (
           <View style={{ position: "absolute", left: `${r.todayPct * 100}%`, top: -3, bottom: -3, width: 2, borderRadius: 1, backgroundColor: colors.text }} />
