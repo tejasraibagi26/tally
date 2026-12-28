@@ -109,7 +109,7 @@ export function HoldingPanel({
           ) : (
             <ul className="m-0 p-0 list-none">
               {activity.slice(0, 10).map((a) => (
-                <ActivityRow key={a.id} a={a} />
+                <ActivityRow key={a.id} a={a} stacked />
               ))}
             </ul>
           )}

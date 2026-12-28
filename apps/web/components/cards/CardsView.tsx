@@ -168,8 +168,38 @@ export function CardsView({
         </div>
       </div>
 
-      <div className="rounded-card bg-surface border border-border overflow-x-auto">
-        <table className="w-full min-w-[760px] border-collapse text-[13.5px]">
+      {/* Phones: the table's columns stacked, so nothing sits off to the side. */}
+      <ul className="lg:hidden m-0 p-0 list-none rounded-card bg-surface border border-border overflow-hidden">
+        {cards.map((c) => (
+          <li key={c.accountId} className={cn("border-b border-border last:border-b-0", c.needsFix && "opacity-75")}>
+            <button type="button" onClick={() => open(c.accountId)} className="w-full flex items-center gap-3 px-4 py-3 text-left text-[13.5px]">
+              <CardTile bankName={c.bankName} color={c.color} logo={c.logo} network={c.network} />
+              <span className="flex-1 flex flex-col gap-0.5 min-w-0">
+                <span className="truncate text-text font-semibold">{c.displayName}</span>
+                <span className="text-[12px] text-text-3">
+                  ••{c.mask ?? "----"}
+                  {c.needsFix && c.asOf && ` · as of ${c.asOf}`}
+                </span>
+                {c.needsFix ? <span className="text-[12.5px] font-semibold text-negative">Needs reconnecting</span> : <Status card={c} />}
+              </span>
+              <span className="flex flex-col items-end gap-0.5 flex-none">
+                <span className={cn("tabular money font-semibold", c.balance < 0 ? "text-positive" : "text-text")}>
+                  {c.balance < 0 ? `${formatCents(-c.balance)} credit` : formatCents(c.balance)}
+                </span>
+                {c.view.utilization != null && (
+                  <span className={cn("text-[12px] tabular", toneClass(c.view))}>
+                    {c.view.utilizationTone === "over" ? `${formatCents(c.balance - (c.limit ?? 0))} over` : `${formatPercent(c.view.utilization)} used`}
+                  </span>
+                )}
+              </span>
+              <ChevronRight size={15} className="flex-none text-text-3" aria-hidden />
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <div className="hidden lg:block rounded-card bg-surface border border-border overflow-x-auto">
+        <table className="w-full min-w-[720px] border-collapse text-[13.5px]">
           <thead>
             <tr className="text-left text-[12px] font-semibold uppercase tracking-wide text-text-3 border-b border-border">
               <th className="px-4 py-2.5 font-semibold">Card</th>

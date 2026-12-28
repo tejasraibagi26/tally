@@ -15,10 +15,26 @@ const FREQUENCY_LABEL: Record<string, string> = {
   annual: "Annual",
 };
 
-function statusBadge(status: string): Status {
-  if (status === "active") return "good";
-  if (status === "at_risk") return "warning";
-  return "critical"; // cancelled
+/** Only the exceptions: an active bill is the normal case and says nothing. */
+function ExceptionBadge({ s }: { s: SubscriptionStream }) {
+  let badge: { status: Status; label: string } | null = null;
+  // "Manual" is a real "Add a bill" entry; "Your date" is a detected bill
+  // whose next date was changed by hand.
+  if (s.manualNextDueDate) badge = { status: "syncing", label: s.isManual ? "Manual" : "Your date" };
+  else if (s.status === "at_risk") badge = { status: "warning", label: "At risk" };
+  else if (s.status !== "active") badge = { status: "critical", label: "Cancelled" };
+  return badge && <StatusBadge {...badge} />;
+}
+
+/** "2027-01-01" → "Jan 1", with the year once it's more than six months out. */
+function dueDate(iso: string | null, today: string): string {
+  if (!iso) return "—";
+  const far = Date.parse(iso) - Date.parse(today) > 183 * 86_400_000;
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: far ? "numeric" : undefined, timeZone: "UTC" });
+}
+
+function cadence(s: SubscriptionStream): string {
+  return s.amortizeMonthly ? `Every ${s.amortizeMonths} months` : (FREQUENCY_LABEL[s.frequency] ?? s.frequency);
 }
 
 export interface SubscriptionStream {
@@ -40,81 +56,100 @@ export interface SubscriptionStream {
   categoryColorSlot: number | null;
 }
 
-// Tailwind's scanner needs each arbitrary-value class written out literally
-// wherever it's used (a JS variable interpolated into the string won't be
-// picked up), hence the same grid-cols-[...] spec repeated verbatim in both
-// the header row and each data row below. Sized to fit without horizontal
-// scroll at a normal desktop width now that "Next date" is just a plain
-// timestamp (its edit form lives in a popover anchored off the Actions
-// column's pencil icon instead of an inline cell — see NextDueDateEditor.tsx).
-export function SubscriptionsTable({ streams }: { streams: SubscriptionStream[] }) {
+/** Offered for any charge that recurs less often than monthly (a prepaid
+ *  3/6/9/12-month plan), or one already spread. */
+function Spread({ s }: { s: SubscriptionStream }) {
+  if (!(s.amortizeMonthly || s.frequency === "annual" || s.frequency === "quarterly") || s.averageAmount >= 0) return null;
+  return <AmortizeToggle streamId={s.id} amortizeMonthly={s.amortizeMonthly} amortizeMonths={s.amortizeMonths} />;
+}
+
+function Actions({ s }: { s: SubscriptionStream }) {
+  const name = s.description ?? s.merchantKey;
   return (
-    <div className="overflow-x-auto">
-      <div className="grid grid-cols-[minmax(180px,1fr)_140px_160px_120px_110px_110px_140px_80px] gap-3 items-center px-4 py-2.5 bg-surface-2 border-b border-border text-xs font-medium uppercase tracking-wide text-text-3 min-w-[1160px]">
-        <span>Merchant</span>
-        <span>Category</span>
-        <span>Account</span>
-        <span>Cadence</span>
-        <span className="text-right">Amount</span>
-        <span>Next date</span>
-        <span>Status</span>
-        <span>Actions</span>
-      </div>
-      {streams.map((s) => (
-        <div
-          key={s.id}
-          className="grid grid-cols-[minmax(180px,1fr)_140px_160px_120px_110px_110px_140px_80px] gap-3 items-center px-4 py-3.5 border-b border-border last:border-b-0 min-w-[1160px]"
-        >
-          <span className="flex flex-col min-w-0">
-            <span className="text-[15px] text-text truncate">{s.description ?? s.merchantKey}</span>
-            {/* Offered for any charge that recurs less often than monthly
-                (a prepaid 3/6/9/12-month plan), or one already spread. */}
-            {(s.amortizeMonthly || s.frequency === "annual" || s.frequency === "quarterly") && s.averageAmount < 0 && (
-              <AmortizeToggle streamId={s.id} amortizeMonthly={s.amortizeMonthly} amortizeMonths={s.amortizeMonths} />
-            )}
-          </span>
-          <span className="flex items-center gap-1.5 min-w-0">
-            {s.categoryName ? (
-              <>
-                <span className="w-1.5 h-1.5 rounded-full flex-none" style={{ background: `var(--series-${s.categoryColorSlot})` }} />
-                <span className="text-[13.5px] text-text-2 truncate">{s.categoryName}</span>
-              </>
-            ) : (
-              <span className="text-[13.5px] text-text-3">—</span>
-            )}
-          </span>
-          <span className="font-mono text-xs text-text-2 truncate">
-            {s.accountName ? `${accountDisplayName(s.accountName, s.accountNickname)} ····${s.accountMask ?? "----"}` : "—"}
-          </span>
-          <span className="text-[13.5px] text-text-2">{s.amortizeMonthly ? `Every ${s.amortizeMonths} months` : (FREQUENCY_LABEL[s.frequency] ?? s.frequency)}</span>
-          <span className={`text-right text-[15px] tabular ${s.averageAmount > 0 ? "text-positive" : "text-text"}`}>
-            {formatCents(s.averageAmount, { signed: true })}
-          </span>
-          <span className="font-mono text-xs text-text-2 tabular whitespace-nowrap">{s.manualNextDueDate ?? s.predictedNextDate ?? "—"}</span>
-          <span className="min-w-0">
-            {s.manualNextDueDate ? (
-              // "Manual" (removable) is a real "+ Add a bill" entry; an
-              // auto-detected stream whose due date was merely overridden
-              // isn't the same thing — same badge color would otherwise look
-              // identical to a removable bill right next to a Remove action
-              // that never appears for it.
-              <StatusBadge status="syncing" label={s.isManual ? "Manual" : "Overridden"} />
-            ) : (
-              <StatusBadge status={statusBadge(s.status)} label={s.status === "active" ? "Active" : s.status === "at_risk" ? "At risk" : "Cancelled"} />
-            )}
-          </span>
-          <span className="flex items-center gap-1">
-            <NextDueDateEditor
-              streamId={s.id}
-              description={s.description ?? s.merchantKey}
-              detail={`${(s.amortizeMonthly ? `Every ${s.amortizeMonths} months` : (FREQUENCY_LABEL[s.frequency] ?? s.frequency)).toLowerCase()} · ${formatCents(Math.abs(s.averageAmount))}`}
-              predictedNextDate={s.predictedNextDate}
-              manualNextDueDate={s.manualNextDueDate}
-            />
-            <RemoveBillButton streamId={s.id} description={s.description ?? s.merchantKey} />
-          </span>
+    <span className="flex items-center gap-1">
+      <NextDueDateEditor
+        streamId={s.id}
+        description={name}
+        detail={`${cadence(s).toLowerCase()} · ${formatCents(Math.abs(s.averageAmount))}`}
+        predictedNextDate={s.predictedNextDate}
+        manualNextDueDate={s.manualNextDueDate}
+      />
+      <RemoveBillButton streamId={s.id} description={name} />
+    </span>
+  );
+}
+
+const amountTone = (s: SubscriptionStream) => (s.averageAmount > 0 ? "text-positive" : "text-text");
+
+// The same columns in the header and every row. A full literal, so
+// Tailwind's scanner finds it.
+const COLUMNS = "grid grid-cols-[minmax(170px,1fr)_140px_170px_110px_110px_90px_64px] gap-3 items-center px-4";
+
+/**
+ * Bills as a table where all of it fits (xl and up), and as stacked rows
+ * below that, so the amount and date are never scrolled out of view.
+ * `today` is in the user's timezone.
+ */
+export function SubscriptionsTable({ streams, today }: { streams: SubscriptionStream[]; today: string }) {
+  return (
+    <>
+      <ul className="xl:hidden m-0 p-0 list-none">
+        {streams.map((s) => (
+          <li key={s.id} className="flex items-start gap-3 px-4 py-3 border-b border-border last:border-b-0">
+            <span className="flex-1 flex flex-col gap-1 min-w-0">
+              <span className="text-[15px] text-text truncate">{s.description ?? s.merchantKey}</span>
+              <span className="text-[13.5px] text-text-3">{[cadence(s), s.categoryName].filter(Boolean).join(" · ")}</span>
+              <span className="flex flex-wrap items-center gap-1.5 empty:hidden">
+                <ExceptionBadge s={s} />
+                <Spread s={s} />
+              </span>
+            </span>
+            <span className="flex flex-col items-end gap-1 flex-none">
+              <span className={`text-[15px] tabular ${amountTone(s)}`}>{formatCents(s.averageAmount, { signed: true })}</span>
+              <span className="text-[13.5px] text-text-2 tabular">{dueDate(s.manualNextDueDate ?? s.predictedNextDate, today)}</span>
+            </span>
+            <Actions s={s} />
+          </li>
+        ))}
+      </ul>
+
+      <div className="hidden xl:block">
+        <div className={`${COLUMNS} py-2.5 bg-surface-2 border-b border-border text-xs font-medium uppercase tracking-wide text-text-3`}>
+          <span>Merchant</span>
+          <span>Category</span>
+          <span>Account</span>
+          <span>Cadence</span>
+          <span className="text-right">Amount</span>
+          <span>Next date</span>
+          <span className="sr-only">Actions</span>
         </div>
-      ))}
-    </div>
+        {streams.map((s) => (
+          <div key={s.id} className={`${COLUMNS} py-3 border-b border-border last:border-b-0`}>
+            <span className="flex flex-col items-start gap-1 min-w-0">
+              <span className="max-w-full text-[15px] text-text truncate">{s.description ?? s.merchantKey}</span>
+              <ExceptionBadge s={s} />
+              <Spread s={s} />
+            </span>
+            <span className="flex items-center gap-1.5 min-w-0">
+              {s.categoryName ? (
+                <>
+                  <span className="w-1.5 h-1.5 rounded-full flex-none" style={{ background: `var(--series-${s.categoryColorSlot})` }} />
+                  <span className="text-[13.5px] text-text-2 truncate">{s.categoryName}</span>
+                </>
+              ) : (
+                <span className="text-[13.5px] text-text-3">—</span>
+              )}
+            </span>
+            <span className="text-[13.5px] text-text-2 truncate">
+              {s.accountName ? `${accountDisplayName(s.accountName, s.accountNickname)} ••${s.accountMask ?? "----"}` : "—"}
+            </span>
+            <span className="text-[13.5px] text-text-2">{cadence(s)}</span>
+            <span className={`text-right text-[15px] tabular ${amountTone(s)}`}>{formatCents(s.averageAmount, { signed: true })}</span>
+            <span className="text-[13.5px] text-text-2 tabular whitespace-nowrap">{dueDate(s.manualNextDueDate ?? s.predictedNextDate, today)}</span>
+            <Actions s={s} />
+          </div>
+        ))}
+      </div>
+    </>
   );
 }

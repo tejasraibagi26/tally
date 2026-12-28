@@ -99,7 +99,7 @@ export default async function SubscriptionsPage() {
           </Card>
 
           <Card className="overflow-hidden">
-            <SubscriptionsTable streams={streams} />
+            <SubscriptionsTable streams={streams} today={today} />
           </Card>
         </>
       )}

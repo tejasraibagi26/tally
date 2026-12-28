@@ -328,10 +328,10 @@ function HoldingsTable({
   const priceBy = useMemo(() => new Map(holdings.map((h) => [h.securityId, h.institutionPrice])), [holdings]);
   const total = scoped.reduce((s, h) => s + h.institutionValue, 0);
 
-  function header(key: SortKey, label: string, align: "left" | "right" = "right") {
+  function header(key: SortKey, label: string, align: "left" | "right" = "right", className?: string) {
     const active = sort.key === key;
     return (
-      <th className={cn("px-4 py-2.5 text-[12px] font-medium uppercase tracking-wide whitespace-nowrap", align === "right" ? "text-right" : "text-left", active ? "text-text" : "text-text-3")} aria-sort={active ? (sort.desc ? "descending" : "ascending") : "none"}>
+      <th className={cn("px-4 py-2.5 text-[12px] font-medium uppercase tracking-wide whitespace-nowrap", align === "right" ? "text-right" : "text-left", active ? "text-text" : "text-text-3", className)} aria-sort={active ? (sort.desc ? "descending" : "ascending") : "none"}>
         <button type="button" className="uppercase tracking-wide hover:text-text" onClick={() => setSort({ key, desc: active ? !sort.desc : key !== "name" })}>
           {label}
           {active && (sort.desc ? " ↓" : " ↑")}
@@ -372,7 +372,7 @@ function HoldingsTable({
         )}
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-[13.5px] min-w-[760px]">
+        <table className="w-full border-collapse text-[13.5px] lg:min-w-[760px]">
           <thead className="bg-sunken border-y border-border">
             <tr>
               {header("name", "Holding", "left")}
@@ -380,8 +380,9 @@ function HoldingsTable({
               <th className="px-4 py-2.5 text-right text-[12px] font-medium uppercase tracking-wide text-text-3 hidden lg:table-cell">Quantity</th>
               <th className="px-4 py-2.5 text-right text-[12px] font-medium uppercase tracking-wide text-text-3 hidden lg:table-cell">Price</th>
               {header("value", "Value")}
-              {header("gain", "Gain")}
-              {header("weight", "Weight")}
+              {/* Phones show the gain under the value and leave the weight to the holding's panel. */}
+              {header("gain", "Gain", "right", "hidden sm:table-cell")}
+              {header("weight", "Weight", "right", "hidden sm:table-cell")}
             </tr>
           </thead>
           <tbody>
@@ -394,7 +395,7 @@ function HoldingsTable({
                     <button type="button" className="flex items-center gap-3 text-left" onClick={(e) => { e.stopPropagation(); onOpen(p.securityId); }}>
                       <Ticker p={p} />
                       <span className="flex flex-col gap-0.5 min-w-0">
-                        <span className="font-medium text-text truncate max-w-[260px]">{p.securityName ?? p.ticker ?? "Unknown security"}</span>
+                        <span className="font-medium text-text truncate max-w-[150px] sm:max-w-[260px]">{p.securityName ?? p.ticker ?? "Unknown security"}</span>
                         <span className={cn("text-xs", note?.partial ? "text-negative" : "text-text-3")}>
                           {note ? note.text : `${p.isCashEquivalent ? "Cash" : formatType(p.assetType)}${p.originalCurrencies.some((c) => c !== "CAD") ? ` · ${p.originalCurrencies.join(", ")}, shown in CAD` : ""}`}
                         </span>
@@ -404,8 +405,15 @@ function HoldingsTable({
                   <td className="px-4 py-2.5 text-text-3 hidden lg:table-cell">{p.lots.map((l) => l.accountName).join(", ")}</td>
                   <td className="px-4 py-2.5 text-right tabular text-text-2 hidden lg:table-cell">{p.isCashEquivalent ? "—" : formatQuantity(p.quantity)}</td>
                   <td className="px-4 py-2.5 text-right tabular text-text-2 hidden lg:table-cell">{p.isCashEquivalent || price == null ? "—" : formatCents(price)}</td>
-                  <td className={cn("px-4 py-2.5 text-right tabular font-medium", note && !note.partial ? "text-text-3" : "text-text")}>{formatCents(p.value)}</td>
-                  <td className="px-4 py-2.5 text-right tabular">
+                  <td className={cn("px-4 py-2.5 text-right tabular font-medium", note && !note.partial ? "text-text-3" : "text-text")}>
+                    {formatCents(p.value)}
+                    {p.gain && (
+                      <span className={cn("block sm:hidden text-xs font-normal", p.gain.amount < 0 ? "text-negative" : "text-positive")}>
+                        {p.gain.amount < 0 ? "−" : "+"}{formatPercent(Math.abs(p.gain.pct))}
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-4 py-2.5 text-right tabular hidden sm:table-cell">
                     {p.gain ? (
                       <span className={cn("flex flex-col items-end", p.gain.amount < 0 ? "text-negative" : "text-positive")}>
                         {formatCents(p.gain.amount, { signed: true })}
@@ -417,7 +425,7 @@ function HoldingsTable({
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-2.5 text-right tabular text-text-2 whitespace-nowrap">
+                  <td className="px-4 py-2.5 text-right tabular text-text-2 whitespace-nowrap hidden sm:table-cell">
                     {formatPercent(p.weight)}
                     <span className="inline-block align-middle ml-2 w-12 h-1 rounded-full bg-sunken overflow-hidden">
                       <span className="block h-full bg-text-3" style={{ width: `${Math.min(100, p.weight * 100)}%` }} />

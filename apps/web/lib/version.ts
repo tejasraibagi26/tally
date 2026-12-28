@@ -775,8 +775,11 @@
  *
  * 2.37.8: every Investments chart range opens; days before the first snapshot
  * are drawn as 0 (@tally/core/investments summarizeRange).
+ *
+ * 2.37.9: phone layouts. Bills (below xl) and Credit cards (below lg) are
+ * stacked rows instead of a scrolling table; Holdings drops to two columns.
  */
-export const APP_VERSION = "2.37.8";
+export const APP_VERSION = "2.37.9";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

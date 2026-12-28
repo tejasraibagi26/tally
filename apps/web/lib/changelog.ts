@@ -15,6 +15,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.37.9",
+    date: "2026-12-28",
+    changes: [
+      { kind: "fixed", text: "On a phone, Bills, Credit cards and Holdings show amounts and dates without scrolling sideways." },
+      { kind: "fixed", text: "On a phone, investment activity shows what each entry was, and large totals on Overview fit their cards." },
+      { kind: "improved", text: "Bills shows dates as Jan 1, and marks a bill only when something is different about it." },
+    ],
+  },
+  {
     version: "2.37.8",
     date: "2026-12-26",
     changes: [
