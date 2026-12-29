@@ -12,24 +12,24 @@ import { useRF } from "@/theme/responsiveFont";
  * "what am I worth" before "which bank". Abbreviated so three columns fit a
  * phone at any balance size.
  */
-export function AccountsSummary({ net, assets, liabilities }: { net: number; assets: number; liabilities: number }) {
+export function AccountsSummary({ net, assets, liabilities, calm = false }: { net: number; assets: number; liabilities: number; /** The new look has already said net worth, bigger (components/calm/WhatYouHave.tsx). */ calm?: boolean }) {
   return (
     <Card className="flex-row px-5 py-4">
-      <Figure label="Net worth" cents={net} />
-      <Figure label="Assets" cents={assets} />
-      <Figure label="Debts" cents={-liabilities} tone="text-negative" />
+      {!calm && <Figure label="Net worth" cents={net} />}
+      <Figure label={calm ? "What you own" : "Assets"} cents={assets} exact={calm} />
+      <Figure label={calm ? "What you owe" : "Debts"} cents={-liabilities} tone="text-negative" exact={calm} />
     </Card>
   );
 }
 
 // One size for all three so labels and figures share baselines across the
 // row. Debts read in the negative color, matching web's Liabilities figure.
-function Figure({ label, cents, tone = "text-text" }: { label: string; cents: number; tone?: string }) {
+function Figure({ label, cents, tone = "text-text", exact = false }: { label: string; cents: number; tone?: string; exact?: boolean }) {
   const rf = useRF();
   return (
     <View className="flex-1 gap-1">
       <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>{label}</Text>
-      <MoneyText cents={cents} abbreviate className={`font-ui-semibold ${tone}`} style={{ fontSize: rf(16) }} numberOfLines={1} />
+      <MoneyText cents={cents} abbreviate={!exact} className={`font-ui-semibold ${tone}`} style={{ fontSize: rf(16) }} numberOfLines={1} />
     </View>
   );
 }

@@ -4,29 +4,11 @@ import { categoryRollupMap, getBudgetsForMonth, rolledUpSpend, spendByCategory }
 import { userCategories } from "@/lib/userCategories";
 import { currentMonthFor } from "@/lib/userTimezone";
 import { shiftMonth } from "@tally/core/budgetMath";
-import { savingRoom, type SavingRoom } from "@tally/core/goalPath";
+import { savingRoom } from "@tally/core/goalPath";
+import type { CategoryMonths } from "@tally/core/spendingRoom";
 
 /** Months shown per category, the one in progress included. */
 const MONTHS = 6;
-/** Room smaller than this isn't worth a suggestion, cents. */
-const MIN_ROOM = 2000;
-
-export interface CategoryMonths {
-  id: string;
-  name: string;
-  /** This month so far. */
-  spent: number;
-  /** This month's budget, rollover included; null without one. */
-  budget: number | null;
-  /** Set amounts, for comparing one month's budget with the next. */
-  amounts: { last: number | null; now: number | null; next: number | null };
-  fixed: boolean;
-  /** Oldest first, ending with this month; starts at the first full month on record. */
-  months: { month: string; spend: number }[];
-  /** Null when there's no usual month to compare with. */
-  room: (SavingRoom & { lowMonth: string }) | null;
-}
-
 /**
  * Every category this month's money is in, one row per budget (its
  * subcategories included) plus any spending no budget covers, each with its
@@ -77,21 +59,4 @@ export async function categoryMonths(userId: string): Promise<CategoryMonths[]> 
       .filter((c) => c.kind === "expense" && !covered.has(c.id) && spends.some((m) => (m.get(c.id) ?? 0) > 0))
       .map((c) => build(c.id, c.name, (m) => m.get(c.id) ?? 0)),
   ].sort((a, b) => b.spent - a.spent || a.name.localeCompare(b.name));
-}
-
-/** The next budget is lower than this month's: a cut that starts on the 1st. */
-export const isPlannedCut = (c: CategoryMonths) => c.amounts.next != null && c.amounts.next !== c.amounts.now && c.room != null && c.amounts.next < c.room.usual;
-/** This month's budget is lower than last month's: a cut being kept to now. */
-export const isActiveCut = (c: CategoryMonths) => c.amounts.now != null && c.amounts.last != null && c.amounts.now < c.amounts.last;
-
-/** What next month's lower budgets free up a month, against the usual month. */
-export function plannedSaving(rows: CategoryMonths[], except?: string): number {
-  return rows.filter((c) => c.id !== except && isPlannedCut(c)).reduce((s, c) => s + c.room!.usual - c.amounts.next!, 0);
-}
-
-/** Where there's room, biggest first: not a fixed bill, and not already being cut. */
-export function savingIdeas(rows: CategoryMonths[]) {
-  return rows
-    .filter((c): c is CategoryMonths & { room: NonNullable<CategoryMonths["room"]> } => !!c.room && c.room.room >= MIN_ROOM && !c.fixed && !isPlannedCut(c) && !isActiveCut(c))
-    .sort((a, b) => b.room.room - a.room.room);
 }

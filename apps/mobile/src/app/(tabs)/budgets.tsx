@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { View, Text, ScrollView, Pressable, RefreshControl } from "react-native";
 import { PillButton } from "@/components/ui/PillButton";
-import { useRouter, useScrollToTop } from "expo-router";
+import { useScrollToTop } from "expo-router";
+import { useRouter } from "@/lib/useAppRouter";
 import { useColorScheme } from "nativewind";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react-native";
 import { monthLastDay } from "@tally/core/budgetMath";
 import { formatWholeDollars } from "@tally/core/money";
@@ -17,6 +17,7 @@ import { useThemeColors } from "@/theme/useThemeColors";
 import { chartSeries } from "@/theme/colors";
 import { StatusBarFade } from "@/components/ui/StatusBarFade";
 import { useTabBarBottomClearance } from "@/lib/useTabBarBottomClearance";
+import { useTabContentTop } from "@/lib/tabScreen";
 import { useRF } from "@/theme/responsiveFont";
 import { AddBudgetSheet } from "@/components/AddBudgetSheet";
 import { TabHeader } from "@/components/ui/TabHeader";
@@ -54,8 +55,8 @@ export default function BudgetsScreen() {
   const scrollRef = useRef<ScrollView>(null);
   useScrollToTop(scrollRef);
   const tabBarScroll = useTabBarScroll();
-  const insets = useSafeAreaInsets();
   const tabBarClearance = useTabBarBottomClearance();
+  const contentTop = useTabContentTop();
   const colors = useThemeColors();
   const goal = useGoal();
   const overview = useOverview();
@@ -108,7 +109,7 @@ export default function BudgetsScreen() {
         {...tabBarScroll}
         style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 28 + tabBarClearance }}
+        contentContainerStyle={{ paddingTop: contentTop, paddingBottom: 28 + tabBarClearance }}
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.brand} />}
       >
         <View className="px-5 pb-4">

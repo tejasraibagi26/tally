@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { View, Text } from "react-native";
+import { usePushed } from "@/lib/tabScreen";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
 
@@ -17,6 +18,7 @@ export function TabHeader({
   actions,
   figure,
   figureContext,
+  small = false,
 }: {
   title: string;
   /** Short context items, joined with dots. Falsy entries are skipped. */
@@ -24,26 +26,50 @@ export function TabHeader({
   actions?: ReactNode;
   figure?: ReactNode;
   figureContext?: ReactNode;
+  /** Heads a section of a tab rather than the tab itself. */
+  small?: boolean;
 }) {
   const colors = useThemeColors();
   const rf = useRF();
+  const pushed = usePushed();
   const metaItems = (meta ?? []).filter(Boolean);
+  const metaRow = metaItems.length > 0 && (
+    <View className="flex-row flex-wrap items-center" style={{ columnGap: 7, rowGap: 2 }}>
+      {metaItems.map((item, i) => (
+        <Fragment key={i}>
+          {i > 0 && <View style={{ width: 3, height: 3, borderRadius: 2, backgroundColor: colors["border-strong"] }} />}
+          {typeof item === "string" ? (
+            <Text className="font-ui text-text-3" style={{ fontSize: rf(13), fontVariant: ["tabular-nums"] }}>
+              {item}
+            </Text>
+          ) : (
+            item
+          )}
+        </Fragment>
+      ))}
+    </View>
+  );
 
   return (
     <View className="gap-1.5">
       <View className="flex-row items-center justify-between gap-3">
         <View className="flex-1 gap-0.5 min-w-0">
           {/* Titles in the display face (Bricolage). */}
-          <Text className="font-display text-text" style={{ letterSpacing: -0.8, fontSize: rf(30) }} numberOfLines={2} accessibilityRole="header">
-            {title}
-          </Text>
+          {pushed ? (
+            // The screen's own header already says the title.
+            figure ?? metaRow
+          ) : (
+            <Text className="font-display text-text" style={{ letterSpacing: small ? -0.3 : -0.8, fontSize: rf(small ? 20 : 30) }} numberOfLines={2} accessibilityRole="header">
+              {title}
+            </Text>
+          )}
         </View>
         {actions && <View className="flex-row items-center gap-2">{actions}</View>}
       </View>
 
       {figure != null && (
         <View className="gap-0.5 pt-1">
-          {figure}
+          {!pushed && figure}
           {figureContext && (
             <Text className="font-ui text-text-2" style={{ fontSize: rf(13), fontVariant: ["tabular-nums"] }}>
               {figureContext}
@@ -52,22 +78,7 @@ export function TabHeader({
         </View>
       )}
 
-      {metaItems.length > 0 && (
-        <View className="flex-row flex-wrap items-center" style={{ columnGap: 7, rowGap: 2 }}>
-          {metaItems.map((item, i) => (
-            <Fragment key={i}>
-              {i > 0 && <View style={{ width: 3, height: 3, borderRadius: 2, backgroundColor: colors["border-strong"] }} />}
-              {typeof item === "string" ? (
-                <Text className="font-ui text-text-3" style={{ fontSize: rf(13), fontVariant: ["tabular-nums"] }}>
-                  {item}
-                </Text>
-              ) : (
-                item
-              )}
-            </Fragment>
-          ))}
-        </View>
-      )}
+      {(!pushed || figure != null) && metaRow}
     </View>
   );
 }

@@ -1,5 +1,6 @@
 import { Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { usePushed } from "@/lib/tabScreen";
 import { ANDROID_TAB_BAR_GAP, ANDROID_TAB_BAR_HEIGHT } from "@/components/AndroidTabBar";
 
 // NativeTabsView.ios embeds each tab's content as a child of the real
@@ -15,6 +16,7 @@ import { ANDROID_TAB_BAR_GAP, ANDROID_TAB_BAR_HEIGHT } from "@/components/Androi
 // and reserves no layout space, so its full footprint is added here.
 export function useTabBarBottomClearance() {
   const insets = useSafeAreaInsets();
-  if (Platform.OS === "ios") return insets.bottom;
+  const pushed = usePushed();
+  if (pushed || Platform.OS === "ios") return insets.bottom;
   return insets.bottom + ANDROID_TAB_BAR_GAP + ANDROID_TAB_BAR_HEIGHT;
 }

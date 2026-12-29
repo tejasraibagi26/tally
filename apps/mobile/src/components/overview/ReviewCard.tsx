@@ -1,5 +1,5 @@
 import { Text, Pressable, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter } from "@/lib/useAppRouter";
 import { ChevronRight } from "lucide-react-native";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";

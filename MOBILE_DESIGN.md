@@ -589,3 +589,11 @@ Respect the OS reduce-motion setting per §4 above.
   `DESIGN.md §10` but never built on web — see §5.6) should actually be
   built at all, and if so on which platform first. Cross-platform decision,
   not a mobile-parity item.
+
+## The new look (mobile v2.36.0, optional)
+
+Off by default: Settings, "Try the new look" (`lib/look.ts`, kept on the phone). Web's counterpart is `data-look="calm"`.
+
+- **Tabs:** Goal, Spending, Accounts, Plan. Transactions and Budgets are pushed screens there (`app/all-transactions.tsx`, `app/all-budgets.tsx`), because iOS can't open a tab that isn't in the bar. Import `useRouter` from `lib/useAppRouter.ts` wherever a screen links to either one.
+- **Theme:** `theme/calm.ts`. Light cards have a line, dark cards a fill, on the same grid. Give any new card `Card`, or `border-card border-ink`; without one it disappears on the white canvas.
+- **Screens:** `components/calm/`. Chart labels stop growing at `LABEL_MAX`.

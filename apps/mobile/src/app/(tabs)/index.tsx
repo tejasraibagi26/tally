@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { View, Text, ScrollView, Pressable, RefreshControl } from "react-native";
-import { useRouter, useLocalSearchParams, useScrollToTop, type Href } from "expo-router";
+import { useLocalSearchParams, useScrollToTop, type Href } from "expo-router";
+import { useRouter } from "@/lib/useAppRouter";
 import { Ellipsis, Eye, EyeOff } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQueryClient } from "@tanstack/react-query";
@@ -48,17 +49,23 @@ import { Skeleton, SkeletonList } from "@/components/ui/Skeleton";
 import { greetingFor, leftToSpendLine } from "@tally/core/popView";
 import { featuredReviewYear } from "@tally/core/yearReview";
 import { formatCents } from "@tally/core/money";
+import { GoalHome } from "@/components/calm/GoalHome";
+import { useCalmLook } from "@/lib/look";
 import { todayISO } from "@/lib/today";
 import { useTabBarScroll } from "@/lib/tabBarScroll";
 
 // Only the bar's tone is used here; the goal cost is the Budgets tab's to show.
 const NO_GOAL_COST: GoalCost = { kind: "none", days: 0, projectedDays: null, label: null, note: null };
 
+export default function HomeScreen() {
+  return useCalmLook() ? <GoalHome /> : <OverviewScreen />;
+}
+
 // MOBILE_DESIGN.md §5.2 -- banks that need a tap, where you stand (the goal
 // view's card, or net worth unboxed on the canvas), "You can spend", the
 // review backlog, "This month", "Budget this month" (the three most-used),
 // "Recent activity" and "Where it went."
-export default function OverviewScreen() {
+function OverviewScreen() {
   // Tapping the already-focused tab scrolls back to the top.
   const scrollRef = useRef<ScrollView>(null);
   useScrollToTop(scrollRef);

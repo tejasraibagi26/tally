@@ -15,6 +15,9 @@ import { PrivacyProvider } from "@/lib/PrivacyContext";
 import { resetAppIcon } from "@/lib/appIcon";
 import { scheduleInstallExpiryReminders } from "@/lib/installExpiry";
 import { popVars } from "@/theme/pop";
+import { calmVars } from "@/theme/calm";
+import { useCalmLook } from "@/lib/look";
+import { GLASS_FORM_SHEET_IOS } from "@/components/ui/nativeBlur";
 import { queryClient } from "@/lib/queryClient";
 import { hasRestoredData } from "@/lib/offlineCache";
 import { fontsToLoad } from "@/theme/fonts";
@@ -85,6 +88,7 @@ function RootNavigator() {
   // rendered light and the tab container was light grey under the tab bar.
   // Built from the app's own tokens and following the active scheme.
   const isDark = colorScheme === "dark";
+  const calm = useCalmLook();
   const navTheme = useMemo(() => {
     const base = isDark ? DarkTheme : DefaultTheme;
     return {
@@ -151,7 +155,7 @@ function RootNavigator() {
       {shellReady ? (
         <>
           <StatusBar style="auto" />
-          <View style={[{ flex: 1 }, popVars[isDark ? "dark" : "light"]]}>
+          <View style={[{ flex: 1 }, (calm ? calmVars : popVars)[isDark ? "dark" : "light"]]}>
           <ThemeProvider value={navTheme}>
           <Stack
             screenOptions={{
@@ -226,6 +230,17 @@ function RootNavigator() {
                   headerRight, set from inside each screen via its own
                   <Stack.Screen options={{...}}/> -- TransparentHeader renders
                   them on Android. */}
+              {/* The new look's own: Transactions and Budgets open from Spending
+                  there, so their screens are pushed (lib/useAppRouter.ts). The
+                  sheet and review match (tabs)/transactions/_layout.tsx. */}
+              <Stack.Screen name="all-transactions" options={pushedScreenOptions("Transactions")} />
+              <Stack.Screen name="all-budgets" options={pushedScreenOptions("Budgets")} />
+              <Stack.Screen name="category/[id]" options={pushedScreenOptions("Category")} />
+              <Stack.Screen
+                name="transaction/[id]"
+                options={Platform.OS === "ios" ? { ...GLASS_FORM_SHEET_IOS, sheetAllowedDetents: [0.92], sheetInitialDetentIndex: 0 } : { presentation: "modal" }}
+              />
+              <Stack.Screen name="review" options={{ presentation: "fullScreenModal" }} />
               <Stack.Screen name="forecast" options={pushedScreenOptions("Forecast")} />
               <Stack.Screen name="goals" options={pushedScreenOptions("Goals")} />
               <Stack.Screen name="subscriptions" options={pushedScreenOptions("Bills")} />

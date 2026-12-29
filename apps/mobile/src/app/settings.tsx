@@ -5,7 +5,7 @@ import { View, Text, ScrollView, Pressable, Switch, ActivityIndicator, Alert, Te
 import { useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as LocalAuthentication from "expo-local-authentication";
-import { Target, AlertTriangle, Bell, CalendarClock, ChevronRight, Download, KeyRound, Lock, Mail, PiggyBank, ScanFace, SunMoon, Trash2, Wallet } from "lucide-react-native";
+import { Target, AlertTriangle, Bell, CalendarClock, ChevronRight, Download, KeyRound, Lock, Mail, PiggyBank, ScanFace, Sparkle, SunMoon, Trash2, Wallet } from "lucide-react-native";
 import { exportTransactions } from "@/lib/exportData";
 import { useAccountProfile, useUpdateAccountProfile, useUpdateRecaps, useUpdateGoalView, useChangePassword, useWipeAccount } from "@/lib/queries/account";
 import { useAlertPreferences } from "@/lib/queries/alerts";
@@ -14,6 +14,7 @@ import { useSafeToSpend } from "@/lib/queries/safeToSpend";
 import { useApiTokens } from "@/lib/queries/apiTokens";
 import { useAccounts } from "@/lib/queries/accounts";
 import { useAuth } from "@/lib/AuthContext";
+import { setCalmLook, useCalmLook } from "@/lib/look";
 import { ApiError, NetworkError } from "@/lib/api";
 import { FormSheet, SheetField, SheetInput } from "@/components/ui/FormSheet";
 import { SimplePickerSheet } from "@/components/ui/SimplePickerSheet";
@@ -50,7 +51,7 @@ function Group({ caption, children }: { caption: string; children: ReactNode }) 
       <Text className="font-ui-semibold text-text-3 px-1" style={{ fontSize: rf(12) }} accessibilityRole="header">
         {caption}
       </Text>
-      <View className="bg-surface rounded-[16px] overflow-hidden">{children}</View>
+      <View className="bg-surface rounded-[16px] overflow-hidden border-card border-ink">{children}</View>
     </View>
   );
 }
@@ -207,6 +208,7 @@ export default function SettingsScreen() {
   const { data: accounts } = useAccounts();
   const updateRecaps = useUpdateRecaps();
   const updateGoalView = useUpdateGoalView();
+  const calm = useCalmLook();
   const { biometricLockEnabled, setBiometricLockEnabled, logout } = useAuth();
   const colors = useThemeColors();
   // iOS sideloaded builds only (null elsewhere): read once per visit.
@@ -304,7 +306,7 @@ export default function SettingsScreen() {
           onPress={() => setSheet("profile")}
           accessibilityRole="button"
           accessibilityLabel={`${profile.name || "No name set"}, ${profile.email}. Edit profile`}
-          className="flex-row items-center gap-3 bg-surface rounded-[16px] px-4 py-3.5 active:opacity-90"
+          className="flex-row items-center gap-3 bg-surface rounded-[16px] border-card border-ink px-4 py-3.5 active:opacity-90"
         >
           <View className="items-center justify-center rounded-full bg-brand-subtle" style={{ width: 46, height: 46 }}>
             <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(18) }}>{initial}</Text>
@@ -318,6 +320,11 @@ export default function SettingsScreen() {
 
         <Group caption="Preferences">
           <Row first icon={(c) => <SunMoon size={15} color={c} strokeWidth={2} />} label="Appearance" right={<AppearanceSegments />} />
+          <Row
+            icon={(c) => <Sparkle size={15} color={c} strokeWidth={2} />}
+            label="Try the new look"
+            right={<ThemedSwitch value={calm} onValueChange={setCalmLook} label="Try the new look: your goal first, with Spending and Plan tabs" />}
+          />
           <Row
             icon={(c) => <Target size={15} color={c} strokeWidth={2} />}
             label="Classic overview"

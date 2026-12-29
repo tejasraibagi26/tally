@@ -16,6 +16,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.36.0",
+    date: "2026-12-29",
+    changes: [
+      { kind: "new", text: "Try the new look, in Settings: it opens on your goal, when you'll reach it and what moved the date." },
+      { kind: "new", text: "In the new look, Spending shows where you could save. Open a category, try spending less, and see your goal date move." },
+    ],
+  },
+  {
     version: "2.35.0",
     date: "2026-12-28",
     changes: [

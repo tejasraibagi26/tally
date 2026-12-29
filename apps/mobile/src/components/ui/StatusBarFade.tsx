@@ -1,6 +1,7 @@
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
+import { usePushed } from "@/lib/tabScreen";
 import { useThemeColors } from "@/theme/useThemeColors";
 
 const TAIL = 14;
@@ -14,7 +15,8 @@ export function StatusBarFade() {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const height = insets.top + TAIL;
-  if (insets.top === 0) return null;
+  const pushed = usePushed();
+  if (insets.top === 0 || pushed) return null;
   return (
     <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height }}>
       <Svg width="100%" height={height}>

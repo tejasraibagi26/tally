@@ -271,7 +271,7 @@ export default function ReviewScreen() {
         </View>
       )}
       {pending && (
-        <View className="flex-row items-center justify-between gap-3 mx-5 mb-3 rounded-full bg-surface pl-4 pr-2" style={{ minHeight: 48 }} accessibilityLiveRegion="polite">
+        <View className="flex-row items-center justify-between gap-3 mx-5 mb-3 rounded-full bg-surface border-card border-ink pl-4 pr-2" style={{ minHeight: 48 }} accessibilityLiveRegion="polite">
           <Text className="font-ui text-text flex-1" style={{ fontSize: rf(14) }} numberOfLines={1}>
             {pending.item.merchantName ?? pending.item.name}
             {pending.categoryName ? `: ${pending.categoryName}` : " reviewed"}

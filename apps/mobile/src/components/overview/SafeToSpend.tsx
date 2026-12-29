@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { useRouter, type Href } from "expo-router";
+import { type Href } from "expo-router";
+import { useRouter } from "@/lib/useAppRouter";
 import { AlertTriangle, ChevronRight } from "lucide-react-native";
 import { formatCents } from "@tally/core/money";
 import { safeToSpendLine } from "@tally/core/safeToSpend";
@@ -191,7 +192,7 @@ function SheetRow({ title, sub, cents, onPress, children }: { title: string; sub
   );
 }
 
-function SafeToSpendSheet({ s: next, onClose, forecastLink }: { s: SafeToSpendResult | null; onClose: () => void; forecastLink: boolean }) {
+export function SafeToSpendSheet({ s: next, onClose, forecastLink }: { s: SafeToSpendResult | null; onClose: () => void; forecastLink: boolean }) {
   const colors = useThemeColors();
   const sticker = useStickerShadow();
   const rf = useRF();

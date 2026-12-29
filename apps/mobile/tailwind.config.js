@@ -133,9 +133,9 @@ module.exports = {
         "ui-semibold": ["var(--font-ui-semibold)"],
         display: ["var(--font-display)"],
         // Numbers (MoneyText): Bricolage at a weight per role (theme/fonts.ts).
-        num: ["BricolageGrotesque_Medium"],
-        "num-semibold": ["BricolageGrotesque_SemiBold"],
-        "num-bold": ["BricolageGrotesque_Bold"],
+        num: ["var(--font-num)"],
+        "num-semibold": ["var(--font-num-semibold)"],
+        "num-bold": ["var(--font-num-bold)"],
         mono: ["JetBrainsMono"],
         "mono-medium": ["JetBrainsMono_Medium"],
       },

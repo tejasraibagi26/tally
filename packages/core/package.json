@@ -44,6 +44,7 @@
     "./appLinks": "./src/appLinks.ts",
     "./categoryIcon": "./src/categoryIcon.ts",
     "./goalPath": "./src/goalPath.ts",
+    "./spendingRoom": "./src/spendingRoom.ts",
     "./goalCost": "./src/goalCost.ts",
     "./budgetRunway": "./src/budgetRunway.ts",
     "./budgetStatus": "./src/budgetStatus.ts"

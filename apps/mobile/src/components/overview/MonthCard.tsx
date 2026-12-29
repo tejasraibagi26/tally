@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { View, Text, Pressable } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter } from "@/lib/useAppRouter";
 import { budgetRowState, type MonthContext, type MonthSummary } from "@tally/core/budgetView";
 import { Card } from "@/components/ui/Card";
 import { MoneyText } from "@/components/ui/MoneyText";

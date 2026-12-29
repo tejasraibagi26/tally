@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter } from "@/lib/useAppRouter";
 import { ChevronRight } from "lucide-react-native";
 import { formatCents } from "@tally/core/money";
 import { monthLastDay } from "@tally/core/budgetMath";

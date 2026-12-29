@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { CategoryAvatar } from "@/components/transactions/CategoryAvatar";
 import { View, Text, Pressable } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter } from "@/lib/useAppRouter";
 import ReanimatedSwipeable, { type SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
 import { RefreshCw } from "lucide-react-native";
 import { formatCents } from "@tally/core/money";

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { View, Text, ScrollView, Pressable, TextInput, Alert } from "react-native";
-import { useLocalSearchParams, useRouter, Stack, type Href } from "expo-router";
+import { useLocalSearchParams, Stack, type Href } from "expo-router";
+import { useRouter } from "@/lib/useAppRouter";
 import { ChevronRight } from "lucide-react-native";
 import { formatCents, formatPercent } from "@tally/core/money";
 import { NotLoaded } from "@/components/ui/NotLoaded";

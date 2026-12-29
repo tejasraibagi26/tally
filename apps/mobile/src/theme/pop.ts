@@ -125,7 +125,7 @@ export const POP_FONTS = {
   display: "BricolageGrotesque_ExtraBold",
 } as const;
 
-function buildVars(colors: Record<string, string>) {
+export function buildVars(colors: Record<string, string>) {
   const out: Record<string, string> = {};
   for (const token of VAR_TOKENS) out[`--color-${token}`] = colors[token]!;
   for (const [token, family] of Object.entries(POP_FONTS)) out[`--font-${token}`] = family;

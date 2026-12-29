@@ -1,5 +1,7 @@
 import { createContext, useContext } from "react";
 import { useColorScheme } from "nativewind";
+import { useCalmLook } from "@/lib/look";
+import { calmDarkColors, calmLightColors } from "@/theme/calm";
 import { popDarkColors, popLightColors } from "@/theme/pop";
 
 // For raw hex values RN props require directly (icon color/fill, Switch
@@ -14,7 +16,8 @@ export function useThemeColors() {
   const { colorScheme } = useColorScheme();
   const override = useContext(ThemeColorsOverride);
   const dark = colorScheme === "dark";
-  const base = dark ? popDarkColors : popLightColors;
+  const calm = useCalmLook();
+  const base = calm ? (dark ? calmDarkColors : calmLightColors) : dark ? popDarkColors : popLightColors;
   return override ? { ...base, ...override } : base;
 }
 

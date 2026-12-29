@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { View, Text, ScrollView, Pressable } from "react-native";
 import { Skeleton, SkeletonList } from "@/components/ui/Skeleton";
-import { Stack, useLocalSearchParams, useRouter, type Href } from "expo-router";
+import { Stack, useLocalSearchParams, type Href } from "expo-router";
+import { useRouter } from "@/lib/useAppRouter";
 import { useColorScheme } from "nativewind";
 import { formatCents, formatPercent } from "@tally/core/money";
 import { Card } from "@/components/ui/Card";

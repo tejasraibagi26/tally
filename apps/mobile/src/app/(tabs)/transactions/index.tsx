@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { View, Text, TextInput, FlatList, Pressable, ActivityIndicator, RefreshControl } from "react-native";
 import { PillButton } from "@/components/ui/PillButton";
-import { useRouter, useLocalSearchParams, useScrollToTop } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useLocalSearchParams, useScrollToTop } from "expo-router";
+import { useRouter } from "@/lib/useAppRouter";
 import { ChevronLeft, ChevronRight, ListFilter, Plus, RefreshCw, Search, X } from "lucide-react-native";
 import { monthLastDay, shiftMonth } from "@tally/core/budgetMath";
 import { groupByDay } from "@tally/core/transactionView";
@@ -28,6 +28,9 @@ import { StatusBarFade } from "@/components/ui/StatusBarFade";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { SyncBanner } from "@/components/accounts/AccountsSummary";
 import { useTabBarBottomClearance } from "@/lib/useTabBarBottomClearance";
+import { useTabContentTop } from "@/lib/tabScreen";
+import { useCalmLook } from "@/lib/look";
+import { useStickerShadow } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { EmptyPeriodIllustration } from "@/components/transactions/EmptyPeriodIllustration";
 import { BusyIcon } from "@/components/ui/BusyIcon";
@@ -65,8 +68,10 @@ function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }
 // picker per row. Row wording comes from @tally/core/transactionView,
 // shared with web.
 export default function TransactionsScreen() {
-  const insets = useSafeAreaInsets();
   const tabBarClearance = useTabBarBottomClearance();
+  const contentTop = useTabContentTop();
+  const calm = useCalmLook();
+  const edge = useStickerShadow() as { borderColor?: string } | null;
   const colors = useThemeColors();
   const rf = useRF();
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -260,6 +265,7 @@ export default function TransactionsScreen() {
         renderItem={({ item: g, index }) => (
           <View
             className={`overflow-hidden bg-surface ${index === 0 ? "rounded-t-card" : ""} ${index === groups.length - 1 ? "rounded-b-card" : ""}`}
+            style={calm && { borderColor: edge?.borderColor, borderLeftWidth: 1, borderRightWidth: 1, borderTopWidth: index === 0 ? 1 : 0, borderBottomWidth: index === groups.length - 1 ? 1 : 0 }}
           >
             <View
               className="flex-row justify-between px-4 py-2 bg-sunken"
@@ -281,7 +287,7 @@ export default function TransactionsScreen() {
           </View>
         )}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 24 + tabBarClearance }}
+        contentContainerStyle={{ paddingTop: contentTop, paddingHorizontal: 20, paddingBottom: 24 + tabBarClearance }}
         onEndReachedThreshold={0.4}
         onEndReached={() => hasNextPage && fetchNextPage()}
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.brand} />}
@@ -447,7 +453,7 @@ export default function TransactionsScreen() {
               />
             </View>
           ) : (
-            <View className="rounded-card bg-surface p-6 gap-4 items-center">
+            <View className="rounded-card bg-surface border-card border-ink p-6 gap-4 items-center">
               <Text className="font-ui text-text-2 text-center" style={{ fontSize: rf(14), lineHeight: rf(20) }}>
                 {reviewOnly && activeCount === 1 && !searchQuery ? `Nothing left to review in ${rangeLabel}.` : "No transactions match these filters."}
               </Text>

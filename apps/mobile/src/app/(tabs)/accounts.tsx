@@ -21,6 +21,9 @@ import { useSync, useRefreshItemBalances, useItemRefreshStates } from "@/lib/que
 import { connectionState, type ConnectionAction } from "@/lib/connectionState";
 import { useTabBarBottomClearance } from "@/lib/useTabBarBottomClearance";
 import { hairline } from "@/theme/colors";
+import { CalmTop } from "@/components/calm/ui";
+import { WhatYouHave } from "@/components/calm/WhatYouHave";
+import { useCalmLook } from "@/lib/look";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
 import { useTabBarScroll } from "@/lib/tabBarScroll";
@@ -40,6 +43,9 @@ export default function AccountsScreen() {
   const insets = useSafeAreaInsets();
   const tabBarClearance = useTabBarBottomClearance();
   const colors = useThemeColors();
+  const calm = useCalmLook();
+  // A finger on the net worth chart holds the page still.
+  const [scrubbing, setScrubbing] = useState(false);
   const rf = useRF();
   const { data, isLoading, isError, refetch, isRefetching, dataUpdatedAt } = useAccounts();
   const { openLink, isLinking, linkingItemId, progressSheet, renderEpoch } = usePlaidLink();
@@ -132,6 +138,40 @@ export default function AccountsScreen() {
   }
 
   const hasInstitutions = institutions.length > 0;
+  const fixStrip = needsYou.length > 0 && <AttentionStrip count={needsYou.length} blockedNames={blockedNames} onPress={() => setFixOpen(true)} />;
+  const meta =
+    data && !hasInstitutions && data.unlinkedAccounts.length === 0
+      ? ["Nothing connected"]
+      : [
+          data && `${accountCount} account${accountCount === 1 ? "" : "s"}`,
+          hasInstitutions && `${institutions.length} bank${institutions.length === 1 ? "" : "s"}`,
+          data && hasSynced(syncTimes) && <SyncFreshness key="sync" syncedAt={syncTimes} />,
+        ];
+  const actions = hasInstitutions && (
+    <>
+      <Pressable
+        onPress={handleSyncAll}
+        disabled={sync.isPending}
+        accessibilityLabel="Sync all banks"
+        className="flex-row items-center gap-1.5 rounded-full px-3.5 py-2 disabled:opacity-50 bg-brand-subtle"
+      >
+        <BusyIcon busy={sync.isPending} color={colors.brand!}>
+          <RefreshCw size={14} color={colors.brand} strokeWidth={2} />
+        </BusyIcon>
+        <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13) }}>Sync</Text>
+      </Pressable>
+      <Pressable
+        onPress={() => openLink("create")}
+        disabled={isLinking}
+        className="flex-row items-center gap-1.5 rounded-full px-3.5 py-2 disabled:opacity-50 bg-brand-subtle"
+      >
+        <BusyIcon busy={linkingItemId === "create"} color={colors.brand!}>
+          <Plus size={15} color={colors.brand} strokeWidth={2} />
+        </BusyIcon>
+        <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13) }}>Add</Text>
+      </Pressable>
+    </>
+  );
 
   return (
     <View className="flex-1 bg-canvas">
@@ -139,6 +179,7 @@ export default function AccountsScreen() {
         <ScrollView
           ref={scrollRef}
           {...tabBarScroll}
+          scrollEnabled={!scrubbing}
           className="flex-1"
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 28 + tabBarClearance }}
@@ -146,45 +187,8 @@ export default function AccountsScreen() {
           keyboardShouldPersistTaps="handled"
         >
           <View className="px-5 pb-4">
-            <TabHeader
-              title="Accounts"
-              meta={
-                data && !hasInstitutions && data.unlinkedAccounts.length === 0
-                  ? ["Nothing connected"]
-                  : [
-                      data && `${accountCount} account${accountCount === 1 ? "" : "s"}`,
-                      hasInstitutions && `${institutions.length} bank${institutions.length === 1 ? "" : "s"}`,
-                      data && hasSynced(syncTimes) && <SyncFreshness key="sync" syncedAt={syncTimes} />,
-                    ]
-              }
-              actions={
-                hasInstitutions && (
-                  <>
-                    <Pressable
-                      onPress={handleSyncAll}
-                      disabled={sync.isPending}
-                      accessibilityLabel="Sync all banks"
-                      className="flex-row items-center gap-1.5 rounded-full px-3.5 py-2 disabled:opacity-50 bg-brand-subtle"
-                    >
-                      <BusyIcon busy={sync.isPending} color={colors.brand!}>
-                        <RefreshCw size={14} color={colors.brand} strokeWidth={2} />
-                      </BusyIcon>
-                      <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13) }}>Sync</Text>
-                    </Pressable>
-                    <Pressable
-                      onPress={() => openLink("create")}
-                      disabled={isLinking}
-                      className="flex-row items-center gap-1.5 rounded-full px-3.5 py-2 disabled:opacity-50 bg-brand-subtle"
-                    >
-                      <BusyIcon busy={linkingItemId === "create"} color={colors.brand!}>
-                        <Plus size={15} color={colors.brand} strokeWidth={2} />
-                      </BusyIcon>
-                      <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13) }}>Add</Text>
-                    </Pressable>
-                  </>
-                )
-              }
-            />
+            {calm && <CalmTop title="Accounts" />}
+            {!calm && <TabHeader title="Accounts" meta={meta} actions={actions} />}
           </View>
 
           <View className="gap-4 px-5">
@@ -205,8 +209,18 @@ export default function AccountsScreen() {
               <ConnectFirstBank onConnect={() => openLink("create")} connecting={isLinking} />
             ) : (
               <>
-                <AccountsSummary net={data.totals.net} assets={data.totals.assets} liabilities={data.totals.liabilities} />
-                {needsYou.length > 0 && <AttentionStrip count={needsYou.length} blockedNames={blockedNames} onPress={() => setFixOpen(true)} />}
+                {calm ? (
+                  <>
+                    {fixStrip}
+                    <WhatYouHave net={data.totals.net} assets={data.totals.assets} liabilities={data.totals.liabilities} onScrub={setScrubbing} />
+                    <View className="mt-3"><TabHeader title="Your banks" meta={meta} actions={actions} small /></View>
+                  </>
+                ) : (
+                  <>
+                    <AccountsSummary net={data.totals.net} assets={data.totals.assets} liabilities={data.totals.liabilities} />
+                    {fixStrip}
+                  </>
+                )}
                 {/* Keyed on renderEpoch: re-created after a Link session so Android
                     redraws cards that changed while Plaid's activity covered the app. */}
                 <View key={renderEpoch} className="gap-5">

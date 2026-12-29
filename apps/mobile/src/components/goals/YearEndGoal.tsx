@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { View, Text, ScrollView, TextInput, Pressable, Alert } from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
+import { useRouter } from "@/lib/useAppRouter";
 import { ChevronRight, Info, Target } from "lucide-react-native";
 import { formatCents } from "@tally/core/money";
 import { Skeleton } from "@/components/ui/Skeleton";

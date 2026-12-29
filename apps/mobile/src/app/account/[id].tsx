@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ScrollView, Switch, Text, View } from "react-native";
-import { Stack, useLocalSearchParams, useRouter, type Href } from "expo-router";
+import { Stack, useLocalSearchParams, type Href } from "expo-router";
+import { useRouter } from "@/lib/useAppRouter";
 import { monthLastDay, shiftMonth } from "@tally/core/budgetMath";
 import { Card } from "@/components/ui/Card";
 import { FormSheet, SheetField, SheetInput } from "@/components/ui/FormSheet";

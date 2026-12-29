@@ -98,3 +98,51 @@ export function savingRoom(full: number[]): SavingRoom | null {
   const low = Math.min(...full);
   return { usual, low, lowIndex: full.lastIndexOf(low), room: Math.max(0, usual - low) };
 }
+
+export interface PathShape {
+  /** First day drawn, and the last one on the axis. */
+  from: string;
+  end: string;
+  /** Net worth so far, ending today. Every x and y is 0-1, from the top left. */
+  past: { x: number; y: number }[];
+  today: { x: number; y: number };
+  /** The goal's own height. */
+  goalY: number;
+  /** The deadline; null when it's past the right edge. */
+  dueX: number | null;
+  /** Where today's pace meets the goal; null when it never does. Past 1 when it's off the edge. */
+  arriveX: number | null;
+  stops: { value: number; x: number; y: number }[];
+}
+
+/** The goal chart's geometry: a year of net worth, then the road ahead at today's pace. Null with too little to draw. */
+export function pathShape(input: { today: string; points: { asOfDate: string; net: number }[]; current: number; target: number; deadline: string; arrives: string | null }): PathShape | null {
+  const { today, points, current, target, deadline, arrives } = input;
+  const t = (d: string) => Date.parse(`${d}T00:00:00Z`);
+  const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+  const yearAgo = iso(t(today) - 365 * DAY_MS);
+  const past = points.filter((p) => p.asOfDate >= yearAgo);
+  if (points.length < 2 || past.length === 0) return null;
+  const from = past[0]!.asOfDate;
+  const end = Math.max(t(deadline), arrives ? t(arrives) : 0);
+  // A goal decades out would squash the past to nothing; the road ahead then runs off the edge.
+  const span = Math.min(end - t(today), 8 * (t(today) - t(from)));
+  const t0 = t(from);
+  const t1 = t(today) + span * 1.06 + DAY_MS;
+  const lows = Math.min(...past.map((p) => p.net), current);
+  const lo = lows - (target - lows) * 0.08;
+  const x = (ms: number) => (ms - t0) / (t1 - t0);
+  const y = (v: number) => 1 - (v - lo) / (target - lo);
+  const now = { x: x(t(today)), y: y(current) };
+  const at = (v: number) => t(today) + ((v - current) / (target - current)) * (t(arrives!) - t(today));
+  return {
+    from,
+    end: iso(Math.min(end, t1)),
+    past: [...past.map((p) => ({ x: x(t(p.asOfDate)), y: y(p.net) })), now],
+    today: now,
+    goalY: y(target),
+    dueX: t(deadline) < t1 ? x(t(deadline)) : null,
+    arriveX: arrives ? x(t(arrives)) : null,
+    stops: arrives ? checkpoints(current, target).filter((v) => at(v) < t1).map((v) => ({ value: v, x: x(at(v)), y: y(v) })) : [],
+  };
+}

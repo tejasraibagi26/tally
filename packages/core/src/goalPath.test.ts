@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arrivalDate, checkpoints, dateMove, explainMove, savingRoom, spanLabel, timeliness } from "./goalPath";
+import { arrivalDate, checkpoints, dateMove, explainMove, savingRoom, spanLabel, timeliness, pathShape } from "./goalPath";
 
 describe("arrivalDate", () => {
   it("adds the months the gap takes at this pace", () => {
@@ -60,5 +60,39 @@ describe("savingRoom", () => {
   it("has no answer without three months of steady spending", () => {
     expect(savingRoom([100, 200])).toBeNull();
     expect(savingRoom([100, 0, 300])).toBeNull();
+  });
+});
+
+describe("pathShape", () => {
+  const points = [
+    { asOfDate: "2026-01-01", net: 100_000 },
+    { asOfDate: "2026-07-01", net: 150_000 },
+  ];
+  const base = { today: "2026-12-29", points, current: 200_000, target: 300_000, deadline: "2027-12-31" };
+
+  it("runs from the first day to today, then on to where the pace meets the goal", () => {
+    const s = pathShape({ ...base, arrives: "2028-03-01" })!;
+    expect(s.from).toBe("2026-01-01");
+    expect(s.past[0]!.x).toBe(0);
+    expect(s.past.at(-1)).toEqual(s.today);
+    expect(s.goalY).toBe(0);
+    expect(s.today.x).toBeLessThan(s.dueX!);
+    expect(s.dueX!).toBeLessThan(s.arriveX!);
+    expect(s.arriveX!).toBeLessThan(1);
+    expect(s.end).toBe("2028-03-01");
+  });
+
+  it("draws no road ahead when the pace never gets there", () => {
+    const s = pathShape({ ...base, arrives: null })!;
+    expect(s.arriveX).toBeNull();
+    expect(s.stops).toEqual([]);
+  });
+
+  it("lets a far-off arrival run off the edge", () => {
+    expect(pathShape({ ...base, arrives: "2060-01-01" })!.arriveX!).toBeGreaterThan(1);
+  });
+
+  it("needs two days of net worth", () => {
+    expect(pathShape({ ...base, points: points.slice(0, 1), arrives: null })).toBeNull();
   });
 });

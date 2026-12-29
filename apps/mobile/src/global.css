@@ -40,6 +40,9 @@
     --font-ui-medium: Inter_Medium;
     --font-ui-semibold: Inter_SemiBold;
     --font-display: InstrumentSerif;
+    --font-num: BricolageGrotesque_Medium;
+    --font-num-semibold: BricolageGrotesque_SemiBold;
+    --font-num-bold: BricolageGrotesque_Bold;
     --radius-control: 16px;
     --radius-card: 18px;
     --radius-panel: 20px;

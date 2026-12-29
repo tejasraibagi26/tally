@@ -674,8 +674,14 @@ import Constants from "expo-constants";
  * 40 44) and two icon weights (1.75 from 16px, 2 below); ScreenGlow is gone;
  * the list's shared currency is said once (listCurrency); budgets show cents;
  * account numbers are always "····1234"; EmptyPeriodIllustration is still.
+ *
+ * 2.36.0: the new look (lib/look.ts, theme/calm.ts, components/calm), off by
+ * default and kept on the phone. Its tabs are Goal, Spending, Accounts and
+ * Plan; Transactions and Budgets are pushed screens there, and
+ * lib/useAppRouter.ts sends every link to the right one. Reads
+ * /api/goal-path and /api/spending-room, so web 2.38.2 ships first.
  */
-export const APP_VERSION = "2.35.0";
+export const APP_VERSION = "2.36.0";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

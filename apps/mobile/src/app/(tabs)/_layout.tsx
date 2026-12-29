@@ -1,38 +1,67 @@
 import { Platform } from "react-native";
 import { Tabs } from "expo-router";
 import { NativeTabs } from "expo-router/unstable-native-tabs";
-import { House, ArrowLeftRight, ChartPie, Landmark } from "lucide-react-native";
+import { ArrowLeftRight, CalendarRange, ChartPie, Flag, House, Landmark, type LucideIcon } from "lucide-react-native";
 import { AndroidTabBar } from "@/components/AndroidTabBar";
+import { useCalmLook } from "@/lib/look";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { POP_FONTS } from "@/theme/pop";
 
 const { Icon, Label } = NativeTabs.Trigger;
+
+interface Tab {
+  name: string;
+  title: string;
+  icon: LucideIcon;
+  sf: Extract<React.ComponentProps<typeof Icon>, { sf?: unknown }>["sf"];
+}
+
+const ACCOUNTS: Tab = { name: "accounts", title: "Accounts", icon: Landmark, sf: { default: "building.columns", selected: "building.columns.fill" } };
+
+const CLASSIC: Tab[] = [
+  { name: "index", title: "Overview", icon: House, sf: { default: "house", selected: "house.fill" } },
+  { name: "transactions", title: "Transactions", icon: ArrowLeftRight, sf: "arrow.left.arrow.right" },
+  { name: "budgets", title: "Budgets", icon: ChartPie, sf: { default: "chart.pie", selected: "chart.pie.fill" } },
+  ACCOUNTS,
+];
+
+// The new look (lib/look.ts). Transactions and Budgets open from Spending:
+// iOS can't navigate to a tab that isn't in the bar, so there they are
+// pushed screens (app/all-transactions.tsx, lib/useAppRouter.ts).
+const CALM: Tab[] = [
+  { name: "index", title: "Goal", icon: Flag, sf: { default: "flag", selected: "flag.fill" } },
+  { name: "spending", title: "Spending", icon: ArrowLeftRight, sf: "arrow.left.arrow.right" },
+  ACCOUNTS,
+  { name: "plan", title: "Plan", icon: CalendarRange, sf: "calendar" },
+];
 
 // iOS keeps the system tab bar (UITabBarController -- the floating "Liquid
 // Glass" pill on iOS 26+). Android's native Material 3 NavigationBar looked
 // wrong (small icons, unfamiliar proportions), and react-navigation's stock
 // JS bar read as flat and generic, so Android renders its own floating bar
 // that matches the iOS pill: components/AndroidTabBar.tsx (mobile v1.15.0).
-// Its lucide icons are the same glyphs as the SF Symbols below (and web's
-// SideNav): house, arrows, pie chart, bank columns. Change both together.
-function AndroidTabsLayout() {
+// Its lucide icons are the same glyphs as the SF Symbols beside them above
+// (and web's SideNav). Change both together.
+function AndroidTabsLayout({ tabs }: { tabs: Tab[] }) {
   return (
-    <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <AndroidTabBar {...props} />}>
-      <Tabs.Screen name="index" options={{ title: "Overview", tabBarIcon: ({ color, size }) => <House color={color} size={size} strokeWidth={1.9} /> }} />
-      <Tabs.Screen
-        name="transactions"
-        options={{ title: "Transactions", tabBarIcon: ({ color, size }) => <ArrowLeftRight color={color} size={size} strokeWidth={1.9} /> }}
-      />
-      <Tabs.Screen name="budgets" options={{ title: "Budgets", tabBarIcon: ({ color, size }) => <ChartPie color={color} size={size} strokeWidth={1.9} /> }} />
-      <Tabs.Screen
-        name="accounts"
-        options={{ title: "Accounts", tabBarIcon: ({ color, size }) => <Landmark color={color} size={size} strokeWidth={1.9} /> }}
-      />
+    <Tabs
+      screenOptions={{ headerShown: false }}
+      tabBar={(props) => {
+        // Every file in (tabs) is a route; only this look's tabs belong in the bar.
+        const routes = props.state.routes.filter((r) => tabs.some((t) => t.name === r.name));
+        const focused = props.state.routes[props.state.index]?.key;
+        const index = Math.max(0, routes.findIndex((r) => r.key === focused));
+        return <AndroidTabBar {...props} state={{ ...props.state, routes, index }} />;
+      }}
+    >
+      {tabs.map(({ name, title, icon: TabIcon }) => (
+        <Tabs.Screen key={name} name={name} options={{ title, tabBarIcon: ({ color, size }) => <TabIcon color={color} size={size} strokeWidth={1.9} /> }} />
+      ))}
     </Tabs>
   );
 }
 
-function IosNativeTabsLayout() {
+function IosNativeTabsLayout({ tabs }: { tabs: Tab[] }) {
   const colors = useThemeColors();
   // Native labels take a font name, not a className.
   const labelFont = POP_FONTS.ui;
@@ -52,26 +81,20 @@ function IosNativeTabsLayout() {
         selected: { fontFamily: labelFont, fontSize: 10.5, color: colors.brand },
       }}
     >
-      <NativeTabs.Trigger name="index">
-        <Icon sf={{ default: "house", selected: "house.fill" }} />
-        <Label>Overview</Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="transactions">
-        <Icon sf="arrow.left.arrow.right" />
-        <Label>Transactions</Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="budgets">
-        <Icon sf={{ default: "chart.pie", selected: "chart.pie.fill" }} />
-        <Label>Budgets</Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="accounts">
-        <Icon sf={{ default: "building.columns", selected: "building.columns.fill" }} />
-        <Label>Accounts</Label>
-      </NativeTabs.Trigger>
+      {tabs.map(({ name, title, sf }) => (
+        <NativeTabs.Trigger key={name} name={name}>
+          <Icon sf={sf} />
+          <Label>{title}</Label>
+        </NativeTabs.Trigger>
+      ))}
     </NativeTabs>
   );
 }
 
 export default function TabsLayout() {
-  return Platform.OS === "ios" ? <IosNativeTabsLayout /> : <AndroidTabsLayout />;
+  const calm = useCalmLook();
+  const tabs = calm ? CALM : CLASSIC;
+  // Keyed: the bar's tabs can't change under a mounted navigator.
+  const key = calm ? "calm" : "classic";
+  return Platform.OS === "ios" ? <IosNativeTabsLayout key={key} tabs={tabs} /> : <AndroidTabsLayout key={key} tabs={tabs} />;
 }

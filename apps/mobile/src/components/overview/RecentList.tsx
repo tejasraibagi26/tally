@@ -1,6 +1,6 @@
 import { View, Text, Pressable } from "react-native";
 import { CategoryAvatar } from "@/components/transactions/CategoryAvatar";
-import { useRouter } from "expo-router";
+import { useRouter } from "@/lib/useAppRouter";
 import { prettifyPfc } from "@tally/core/pfc";
 import { DEFAULT_CURRENCY } from "@tally/core/fx";
 import { shortDayLabel } from "@tally/core/overviewView";
