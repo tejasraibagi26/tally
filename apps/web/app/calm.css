@@ -6,8 +6,9 @@
    only says what differs.
 
    Both themes share one layout of cards. Light is clean and airy: white, with
-   a thin outline. Dark is cosy: soft fills on near-black, no outline. Violet is for charts and
-   things you can press; green and red are for gains and losses.
+   a thin outline. Dark is cosy: soft fills on near-black, no outline. Violet is for the goal,
+   your own saving and things you can press; amber is its second series. A
+   category keeps its own colour and icon. Green and red are for gains and losses.
    --------------------------------------------------------------------------- */
 :root[data-ui="pop"][data-skin="quiet"][data-look="calm"] {
   --canvas: #FFFFFF;
@@ -182,7 +183,7 @@
    and grey notes.
    --------------------------------------------------------------------------- */
 [data-look="calm"] {
-  --mk: #BDBDBD;
+  --mk: #E3A03C;
   --cm-line: #EFEFEF;
 }
 [data-look="calm"][data-theme="dark"] {
@@ -201,6 +202,9 @@
 [data-look="calm"] .cm-big { font-size: 46px; font-weight: 600; letter-spacing: -.03em; line-height: 1.12; margin-top: 4px !important; }
 [data-look="calm"] .cm-sub, [data-look="calm"] .cm-moved { font-size: 17px; color: var(--text-3); max-width: 48ch; margin-top: 10px !important; }
 [data-look="calm"] .cm-moved b { color: var(--text); font-weight: 600; }
+[data-look="calm"] .cm :is(b, small, span).cm-gain { color: var(--positive); }
+[data-look="calm"] .cm :is(b, small, span).cm-late { color: var(--warning); }
+[data-look="calm"] .cm small.cm-over { color: var(--negative); }
 [data-look="calm"] .cm-note { font-size: 15px; color: var(--text-3); margin-top: 2px !important; }
 [data-look="calm"] .cm-lead { font-size: 32px; font-weight: 600; letter-spacing: -.02em; line-height: 1.25; margin-top: 8px !important; }
 [data-look="calm"] .cm-lead small { font-size: 16px; }
@@ -210,7 +214,8 @@
 [data-look="calm"] :is(.cm-panel, .cm-goal) { min-width: 0; margin-top: 16px; padding: 20px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
 [data-look="calm"][data-theme="dark"] :is(.cm-panel, .cm-goal) { border-color: transparent; }
 [data-look="calm"] .cm-cols > .cm-goal:first-child { margin-top: 0; }
-[data-look="calm"] .cm-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+[data-look="calm"] .cm-panel-head { display: flex; align-items: center; gap: 12px; }
+[data-look="calm"] .cm-panel-head h2 { flex: 1; min-width: 0; }
 [data-look="calm"] .cm-panel-head .cm-more { margin-block: -10px; white-space: nowrap; }
 [data-look="calm"] .cm-more, [data-look="calm"] .cm-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 15px; font-weight: 500; color: var(--brand); }
 [data-look="calm"] .cm-back { color: var(--text-3); margin: -8px 0 8px -5px; }
@@ -231,23 +236,26 @@
 [data-look="calm"] .cm-chev { flex: none; color: var(--text-3); margin-left: -4px; }
 [data-look="calm"] :is(.cm-row, .cm-cat):hover b { color: var(--brand); }
 [data-look="calm"] .cm-soon { margin-top: 6px !important; }
-[data-look="calm"] .cm-soon li { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 40px; padding: 4px 0; }
-[data-look="calm"] .cm-soon li > :first-child { min-width: 0; overflow-wrap: anywhere; }
+[data-look="calm"] .cm-soon li { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 0; }
+[data-look="calm"] .cm-soon li > :nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 [data-look="calm"] .cm-soon li > :last-child { flex: none; }
 [data-look="calm"] .cm-soon small { margin-left: 8px; }
-[data-look="calm"] .cm-cat { display: flex; flex-direction: column; gap: 7px; padding: 14px 0; }
-[data-look="calm"] .cm-cat > span:not(.cm-meter) { display: flex; justify-content: space-between; gap: 12px; }
+[data-look="calm"] .cm-cat { display: flex; align-items: center; gap: 12px; padding: 14px 0; }
+[data-look="calm"] .cm-cat-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+[data-look="calm"] .cm-cat-head { display: flex; align-items: center; gap: 16px; }
+[data-look="calm"] .cm-cat-body > span:not(.cm-meter) { display: flex; justify-content: space-between; gap: 12px; }
 [data-look="calm"] .cm-rest summary { display: flex; align-items: center; min-height: 48px; color: var(--brand); font-size: 15px; font-weight: 500; cursor: pointer; border-top: 1px solid var(--cm-line); }
 [data-look="calm"] .cm-rest[open] summary { display: none; }
 
 [data-look="calm"] .cm-meter { display: flex; width: 100%; height: 6px; border-radius: 4px; background: var(--border); overflow: hidden; }
-[data-look="calm"] .cm-meter i { display: block; background: var(--brand); }
+[data-look="calm"] .cm-meter i { display: block; background: var(--c, var(--brand)); }
+[data-look="calm"] .cm-meter.over i { background: var(--negative); }
 [data-look="calm"] .cm-meter .mk { background: var(--mk); }
 [data-look="calm"] .cm-meter.two { height: 10px; margin: 12px 0; }
 [data-look="calm"] .cm-budget { max-width: 480px; margin-top: 16px; }
 [data-look="calm"] .cm-budget .cm-note { margin-top: 8px !important; }
 [data-look="calm"] .cm-spark { flex: none; display: flex; align-items: flex-end; gap: 2px; width: 47px; height: 30px; }
-[data-look="calm"] .cm-spark i { flex: 1; border-radius: 1.5px; background: var(--mk); }
+[data-look="calm"] .cm-spark i { flex: 1; border-radius: 1.5px; background: var(--c); }
 
 [data-look="calm"] .cm-path { margin-top: 20px; padding-top: 30px; }
 [data-look="calm"] .cm-plot { position: relative; height: 180px; }
@@ -293,8 +301,8 @@
 [data-look="calm"] .cm-try .cm-primary { width: 100%; margin-top: 8px; }
 [data-look="calm"] .cm-bars { display: flex; align-items: flex-end; gap: 6px; margin: 20px 0 12px !important; }
 [data-look="calm"] .cm-bars li { flex: 1; min-width: 0; text-align: center; font-size: 14px; color: var(--text-3); }
-[data-look="calm"] .cm-bars i { display: block; margin: 6px 12%; border-radius: 5px; background: var(--border); }
-[data-look="calm"] .cm-bars .best { background: var(--brand); }
+[data-look="calm"] .cm-bars i { display: block; margin: 6px 12%; border-radius: 5px; background: color-mix(in srgb, var(--c) 35%, transparent); }
+[data-look="calm"] .cm-bars .best { background: var(--c); }
 
 /* Menu: four sections with their pages in the sidebar, four tabs on a phone. */
 [data-look="calm"] .cm-nav > div { display: flex; flex-direction: column; margin-bottom: 10px; }
@@ -316,6 +324,8 @@
 [data-look="calm"][data-ui="pop"][data-skin="quiet"] .ui-page-title + div > .font-display { font-size: 46px; font-weight: 600; }
 
 @media (max-width: 1023px) {
+  [data-look="calm"] .cm-soon li { min-height: 52px; }
+  [data-look="calm"] .cm-soon small { display: block; margin-left: 0; }
   /* Toasts clear the tabs. */
   [data-look="calm"] [role="status"].fixed { bottom: 84px; }
 }

@@ -7,6 +7,8 @@ import { plannedSaving } from "@tally/core/spendingRoom";
 import { formatCents } from "@tally/core/money";
 import { monthLastDay, shiftMonth } from "@tally/core/budgetMath";
 import { Back, Meter, More, Panel, monthName, shortMonth } from "@/components/calm/ui";
+import { categoryTone } from "@/components/calm/tone";
+import { CategoryAvatar } from "@/components/transactions/CategoryAvatar";
 import { SpendLess } from "@/components/calm/SpendLess";
 
 /** One category in the calm look: this month, what if it were less, and its last six months. */
@@ -28,10 +30,15 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
       : null;
 
   return (
-    <div className="ui-page cm">
+    <div className="ui-page cm" style={categoryTone(row.colorSlot)}>
       <Back href="/spending">Spending</Back>
-      <h1 className="cm-label">{row.name} in {monthName(month)}</h1>
-      <p className="cm-big tabular">{formatCents(row.spent)}</p>
+      <div className="cm-cat-head">
+        <CategoryAvatar categoryName={row.name} colorSlot={row.colorSlot} size={56} />
+        <div>
+          <h1 className="cm-label">{row.name} in {monthName(month)}</h1>
+          <p className="cm-big tabular">{formatCents(row.spent)}</p>
+        </div>
+      </div>
       {row.budget != null && (
         <div className="cm-budget">
           <Meter value={row.spent} of={row.budget} />

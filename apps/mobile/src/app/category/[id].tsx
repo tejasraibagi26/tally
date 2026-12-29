@@ -7,6 +7,7 @@ import { monthLastDay, shiftMonth } from "@tally/core/budgetMath";
 import { arrivalDate, dateMove, timeliness } from "@tally/core/goalPath";
 import { plannedSaving, type CategoryMonths } from "@tally/core/spendingRoom";
 import { GUTTER, Headline, LABEL_MAX, Lead, Meter, More, Note, Panel, Strong, monthName, monthYear, shortMonth } from "@/components/calm/ui";
+import { CategoryMark, useCategoryColor } from "@/components/calm/tone";
 import { AppSlider } from "@/components/ui/AppSlider";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { PillButton } from "@/components/ui/PillButton";
@@ -14,6 +15,7 @@ import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Toast } from "@/components/ui/Toast";
 import { useGoalPath, usePlanBudget, useSpendingRoom, useUndoPlan } from "@/lib/queries/calm";
+import { withAlpha } from "@/theme/colors";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
 
@@ -79,13 +81,18 @@ export default function CategoryScreen() {
 }
 
 function ThisMonth({ row }: { row: CategoryMonths }) {
+  const colors = useThemeColors();
+  const color = useCategoryColor()(row.id);
   const month = row.months.at(-1)!.month;
   return (
     <View>
-      <Headline label={`Spent in ${monthName(month)}`}>{formatCents(row.spent)}</Headline>
+      <View className="flex-row items-center gap-3">
+        <CategoryMark id={row.id} name={row.name} size={48} />
+        <View className="flex-1"><Headline label={`Spent in ${monthName(month)}`}>{formatCents(row.spent)}</Headline></View>
+      </View>
       {row.budget != null && (
         <View className="mt-3 mb-1 gap-2">
-          <Meter parts={[row.spent]} of={row.budget} />
+          <Meter parts={[row.spent]} of={row.budget} color={row.spent > row.budget ? colors.negative : color} />
           <Note>{formatCents(Math.abs(row.budget - row.spent))} {row.spent > row.budget ? "over" : "left of"} {formatCents(row.budget)}</Note>
         </View>
       )}
@@ -150,7 +157,7 @@ function SpendLess({ row, usual, low, goal, onSlidingChange, onToast }: { row: C
 }
 
 function ByMonth({ row }: { row: CategoryMonths }) {
-  const colors = useThemeColors();
+  const color = useCategoryColor()(row.id);
   const rf = useRF();
   const month = row.months.at(-1)!.month;
   const top = Math.max(...row.months.map((m) => m.spend), 1);
@@ -160,7 +167,7 @@ function ByMonth({ row }: { row: CategoryMonths }) {
         {row.months.map((m) => (
           <View key={m.month} className="flex-1 items-center" accessible accessibilityLabel={`${monthName(m.month)}, ${formatCents(m.spend)}`}>
             <Text maxFontSizeMultiplier={LABEL_MAX} className="font-ui text-text-3" numberOfLines={1} style={{ fontSize: rf(13), fontVariant: ["tabular-nums"] }}>{`$${Math.round(m.spend / 100).toLocaleString("en-US")}`}</Text>
-            <View className="my-1.5" style={{ width: "72%", height: Math.max(2, (m.spend / top) * BARS), borderRadius: 5, backgroundColor: m.month === row.room?.lowMonth ? colors.brand : colors["chart-2"] }} />
+            <View className="my-1.5" style={{ width: "72%", height: Math.max(2, (m.spend / top) * BARS), borderRadius: 5, backgroundColor: m.month === row.room?.lowMonth ? color : withAlpha(color, 0.35) }} />
             <Text maxFontSizeMultiplier={LABEL_MAX} className="font-ui text-text-3" style={{ fontSize: rf(13) }}>{shortMonth(m.month)}</Text>
           </View>
         ))}

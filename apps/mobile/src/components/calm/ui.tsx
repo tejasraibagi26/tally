@@ -77,12 +77,13 @@ export function CalmTop({ title, actions }: { title: string; actions?: ReactNode
   );
 }
 
-export function Panel({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+export function Panel({ title, action, lead, children }: { title: string; lead?: ReactNode; action?: ReactNode; children: ReactNode }) {
   const rf = useRF();
   return (
     <Card className="p-5">
       <View className="flex-row items-center justify-between gap-3">
-        <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18) }} accessibilityRole="header">{title}</Text>
+        {lead}
+        <Text className="font-ui-semibold text-text flex-1" style={{ fontSize: rf(18) }} accessibilityRole="header">{title}</Text>
         {action}
       </View>
       {children}
@@ -117,8 +118,8 @@ export function Note({ children, className = "mt-0.5" }: { children: ReactNode; 
   return <Text className={`font-ui text-text-3 ${className}`} style={{ fontSize: rf(15), lineHeight: rf(21), fontVariant: ["tabular-nums"] }}>{children}</Text>;
 }
 
-export function Strong({ children }: { children: ReactNode }) {
-  return <Text className="font-ui-semibold text-text">{children}</Text>;
+export function Strong({ children, tone = "text-text" }: { children: ReactNode; tone?: "text-text" | "text-positive" | "text-warning" }) {
+  return <Text className={`font-ui-semibold ${tone}`}>{children}</Text>;
 }
 
 export function Sub({ children }: { children: string }) {
@@ -140,7 +141,7 @@ export function More({ href, children }: { href: string; children: string }) {
 }
 
 /** A list row that opens something: name and note on the left, the amount on the right. */
-export function Row({ href, onPress, name, note, amount, unit, extra, first }: { href?: string; onPress?: () => void; name: string; note?: string; amount?: string; unit?: string; extra?: ReactNode; first?: boolean }) {
+export function Row({ href, onPress, name, note, amount, unit, extra, lead, first }: { lead?: ReactNode; href?: string; onPress?: () => void; name: string; note?: string; amount?: string; unit?: string; extra?: ReactNode; first?: boolean }) {
   const router = useRouter();
   const colors = useThemeColors();
   const rf = useRF();
@@ -152,6 +153,7 @@ export function Row({ href, onPress, name, note, amount, unit, extra, first }: {
       className="flex-row items-center gap-3 py-3 active:opacity-60"
       style={{ minHeight: 64, borderTopWidth: first ? 0 : 1, borderTopColor: colors.border }}
     >
+      {lead}
       <View className="flex-1">
         <Text className="font-ui-semibold text-text" style={{ fontSize: rf(16) }}>{name}</Text>
         {note && <Text className="font-ui text-text-3 mt-0.5" style={{ fontSize: rf(14), lineHeight: rf(19), fontVariant: ["tabular-nums"] }}>{note}</Text>}
@@ -169,15 +171,16 @@ export function Row({ href, onPress, name, note, amount, unit, extra, first }: {
 }
 
 /** One dated line: what, when, how much. */
-export function Line({ name, note, amount, onPress }: { name: string; note: string; amount: string; onPress?: () => void }) {
+export function Line({ name, note, amount, lead, gain = false, onPress }: { name: string; note: string; amount: string; lead?: ReactNode; /** Money in. */ gain?: boolean; onPress?: () => void }) {
   const rf = useRF();
   return (
-    <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? "button" : undefined} accessibilityLabel={`${name}, ${note}, ${amount}`} className="flex-row items-center gap-4 py-2 active:opacity-60" style={{ minHeight: 48 }}>
+    <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? "button" : undefined} accessibilityLabel={`${name}, ${note}, ${amount}`} className="flex-row items-center gap-3 py-2 active:opacity-60" style={{ minHeight: 52 }}>
+      {lead}
       <View className="flex-1">
         <Text className="font-ui text-text" style={{ fontSize: rf(16) }} numberOfLines={2}>{name}</Text>
         <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }} numberOfLines={1}>{note}</Text>
       </View>
-      <Text className="font-ui text-text" style={{ fontSize: rf(16), fontVariant: ["tabular-nums"] }}>{amount}</Text>
+      <Text className={`font-ui ${gain ? "text-positive" : "text-text"}`} style={{ fontSize: rf(16), fontVariant: ["tabular-nums"] }}>{amount}</Text>
     </Pressable>
   );
 }
@@ -197,7 +200,7 @@ export function Notice({ href, action, icon: Icon, children }: { href: string; a
 }
 
 /** Parts of a whole, in brand then the chart's second colour. */
-export function Meter({ parts, of, height = 6 }: { parts: number[]; of: number; height?: number }) {
+export function Meter({ parts, of, height = 6, color }: { parts: number[]; of: number; height?: number; /** The first part's, when it isn't brand. */ color?: string }) {
   const colors = useThemeColors();
   let left = 100;
   return (
@@ -205,7 +208,7 @@ export function Meter({ parts, of, height = 6 }: { parts: number[]; of: number; 
       {parts.map((v, i) => {
         const w = Math.min(left, of > 0 ? (Math.max(0, v) / of) * 100 : v > 0 ? 100 : 0);
         left -= w;
-        return <View key={i} style={{ width: `${w}%`, backgroundColor: i === 0 ? colors.brand : colors["chart-2"] }} />;
+        return <View key={i} style={{ width: `${w}%`, backgroundColor: i === 0 ? (color ?? colors.brand) : colors["chart-2"] }} />;
       })}
     </View>
   );

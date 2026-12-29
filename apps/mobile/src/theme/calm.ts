@@ -44,7 +44,7 @@ export const calmLightColors: Record<string, string> = {
   "hero-text-2": "#666666",
   "hero-positive": "#1B7045",
   "hero-negative": "#B23A2E",
-  "chart-2": "#BDBDBD",
+  "chart-2": "#E3A03C",
 };
 
 export const calmDarkColors: Record<string, string> = {

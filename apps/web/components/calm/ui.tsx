@@ -14,10 +14,11 @@ export function Private({ cents, signed }: { cents: number; signed?: boolean }) 
   );
 }
 
-export function Panel({ title, action, children, className }: { title: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
+export function Panel({ title, action, icon, children, className }: { title: string; icon?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
     <section className={cn("cm-panel", className)}>
       <div className="cm-panel-head">
+        {icon}
         <h2>{title}</h2>
         {action}
       </div>
@@ -27,10 +28,11 @@ export function Panel({ title, action, children, className }: { title: string; a
 }
 
 /** A list row that opens something: name and note on the left, the amount on the right. */
-export function Row({ href, name, note, amount, unit, extra }: { href: string; name: string; note?: React.ReactNode; amount?: React.ReactNode; unit?: string; extra?: React.ReactNode }) {
+export function Row({ href, name, note, amount, unit, extra, icon }: { href: string; icon?: React.ReactNode; name: string; note?: React.ReactNode; amount?: React.ReactNode; unit?: string; extra?: React.ReactNode }) {
   return (
     <li>
       <Link href={href} className="cm-row">
+        {icon}
         <span className="cm-who">
           <b>{name}</b>
           {note && <small>{note}</small>}
@@ -77,7 +79,7 @@ export function Notice({ href, action, icon: Icon = TriangleAlert, children }: {
 
 export function Meter({ value, of }: { value: number; of: number }) {
   return (
-    <span className="cm-meter" aria-hidden="true">
+    <span className={value > of ? "cm-meter over" : "cm-meter"} aria-hidden="true">
       <i style={{ width: `${of > 0 ? Math.min(100, (value / of) * 100) : value > 0 ? 100 : 0}%` }} />
     </span>
   );

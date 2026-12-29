@@ -11,6 +11,8 @@ const MIN_ROOM = 2000;
 export interface CategoryMonths {
   id: string;
   name: string;
+  /** Its chart colour, 1-8. */
+  colorSlot: number;
   /** This month so far. */
   spent: number;
   /** This month's budget, rollover included; null without one. */

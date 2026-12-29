@@ -680,8 +680,11 @@ import Constants from "expo-constants";
  * Plan; Transactions and Budgets are pushed screens there, and
  * lib/useAppRouter.ts sends every link to the right one. Reads
  * /api/goal-path and /api/spending-room, so web 2.38.2 ships first.
+ *
+ * 2.36.1: colour in the new look (components/calm/tone.tsx): categories keep
+ * their own colour and icon on every screen, and `chart-2` is amber.
  */
-export const APP_VERSION = "2.36.0";
+export const APP_VERSION = "2.36.1";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

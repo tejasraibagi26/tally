@@ -14,8 +14,10 @@ import { safeToSpendFor } from "@/lib/safeToSpend";
 import { categoryMonths } from "@/lib/spendingRoom";
 import { isActiveCut, isPlannedCut, plannedSaving, savingIdeas, type CategoryMonths } from "@tally/core/spendingRoom";
 import { GoalReached } from "@/components/goals/GoalReached";
+import { CategoryAvatar } from "@/components/transactions/CategoryAvatar";
 import { PathChart } from "./PathChart";
 import { SixMonths } from "./SixMonths";
+import { EventMark, categoryTone } from "./tone";
 import { More, Notice, Panel, Private, Row, monthName, monthYear, shortDay, shortMonth, utc } from "./ui";
 
 /**
@@ -82,8 +84,9 @@ export async function GoalHome({ userId, broken }: { userId: string; broken: str
               <ul className="cm-soon">
                 {forecast.events.slice(0, 5).map((e) => (
                   <li key={`${e.date}${e.sourceId}${e.label}`}>
+                    <EventMark kind={e.kind} />
                     <span>{e.label}<small>{shortDay(e.date)}</small></span>
-                    {e.amount > 0 ? <Private cents={e.amount} signed /> : <span className="tabular">{formatCents(e.amount, { signed: true })}</span>}
+                    {e.amount > 0 ? <span className="cm-gain"><Private cents={e.amount} signed /></span> : <span className="tabular">{formatCents(e.amount, { signed: true })}</span>}
                   </li>
                 ))}
               </ul>
@@ -153,7 +156,7 @@ function Heading({ path, planned }: { path: GoalPath; planned: number }) {
       </h1>
       {move && p.pace != null && (
         <p className="cm-moved">
-          <b>{move.span} {move.later ? "later" : "sooner"} than it looked a month ago.</b> {" "}
+          <b className={move.later ? "cm-late" : "cm-gain"}>{move.span} {move.later ? "later" : "sooner"} than it looked a month ago.</b> {" "}
           {move.cause === "pace" ? (
             <>Your usual month is now <Private cents={p.pace} />, {move.later ? "down" : "up"} from <Private cents={move.paceThen} />.</>
           ) : move.added < 0 ? (
@@ -178,7 +181,7 @@ function Heading({ path, planned }: { path: GoalPath; planned: number }) {
       </p>
       {withPlan && (!arrives || withPlan < arrives) && (
         <p className="cm-moved">
-          <b>With the budgets you set for next month, it&rsquo;s {monthYear(withPlan)}{planMove && `, ${planMove.span} sooner`}.</b> They free up {formatCents(planned)} a month.
+          <b className="cm-gain">With the budgets you set for next month, it&rsquo;s {monthYear(withPlan)}{planMove && `, ${planMove.span} sooner`}.</b> They free up {formatCents(planned)} a month.
         </p>
       )}
       <PathChart path={path} />
@@ -208,6 +211,7 @@ function SavePanel({ rows, month }: { rows: CategoryMonths[]; month: string }) {
               <Row
                 key={c.id}
                 href={`/spending/${c.id}`}
+                icon={<CategoryAvatar categoryName={c.name} colorSlot={c.colorSlot} size={36} />}
                 name={c.name}
                 note={`Usually ${formatCents(c.room.usual)}, ${formatCents(c.room.low)} in ${shortMonth(c.room.lowMonth)}`}
                 extra={<Spark row={c} />}
@@ -226,9 +230,9 @@ function SavePanel({ rows, month }: { rows: CategoryMonths[]; month: string }) {
           <ul className="cm-list">
             {changes.map((c) =>
               isPlannedCut(c) ? (
-                <Row key={c.id} href={`/spending/${c.id}`} name={c.name} note={`${formatCents(c.amounts.next!)} from ${shortDay(next)}`} amount="Planned" />
+                <Row key={c.id} href={`/spending/${c.id}`} icon={<CategoryAvatar categoryName={c.name} colorSlot={c.colorSlot} size={36} />} name={c.name} note={`${formatCents(c.amounts.next!)} from ${shortDay(next)}`} amount="Planned" />
               ) : (
-                <Row key={c.id} href={`/spending/${c.id}`} name={c.name} note={`${formatCents(c.spent)} spent of ${formatCents(c.budget!)}`} amount={c.spent > c.budget! ? `${formatCents(c.spent - c.budget!)} over` : `${formatCents(c.budget! - c.spent)} left`} />
+                <Row key={c.id} href={`/spending/${c.id}`} icon={<CategoryAvatar categoryName={c.name} colorSlot={c.colorSlot} size={36} />} name={c.name} note={`${formatCents(c.spent)} spent of ${formatCents(c.budget!)}`} amount={c.spent > c.budget! ? `${formatCents(c.spent - c.budget!)} over` : `${formatCents(c.budget! - c.spent)} left`} />
               ),
             )}
           </ul>
@@ -241,7 +245,7 @@ function SavePanel({ rows, month }: { rows: CategoryMonths[]; month: string }) {
 function Spark({ row }: { row: CategoryMonths }) {
   const top = Math.max(...row.months.map((m) => m.spend), 1);
   return (
-    <span className="cm-spark" aria-hidden="true">
+    <span className="cm-spark" style={categoryTone(row.colorSlot)} aria-hidden="true">
       {row.months.map((m) => <i key={m.month} style={{ height: `${Math.max(6, (m.spend / top) * 100)}%` }} />)}
     </span>
   );

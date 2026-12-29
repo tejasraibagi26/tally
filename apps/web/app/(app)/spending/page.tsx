@@ -13,6 +13,8 @@ import { formatCents } from "@tally/core/money";
 import { monthLastDay } from "@tally/core/budgetMath";
 import { CashFlowChart } from "@/components/charts/CashFlowChart";
 import { Meter, More, Notice, Panel, monthName, shortDay, utc } from "@/components/calm/ui";
+import { EventMark, categoryTone } from "@/components/calm/tone";
+import { CategoryAvatar } from "@/components/transactions/CategoryAvatar";
 import Link from "next/link";
 
 export const metadata = { title: "Spending · Tally" };
@@ -36,7 +38,7 @@ export default async function SpendingPage() {
       .where(and(eq(schema.transactions.userId, userId), eq(schema.transactions.reviewed, false), eq(schema.transactions.isTransfer, false), gte(schema.transactions.postedDate, month))),
     listUserCategories(userId),
   ]);
-  const nameOf = new Map(cats.map((c) => [c.id, c.name]));
+  const catOf = new Map(cats.map((c) => [c.id, c]));
   const spent = cash.at(-1)?.spend ?? 0;
   const budgeted = rows.filter((r) => r.budget != null);
   const left = budgeted.reduce((s, r) => s + r.budget! - r.spent, 0);
@@ -75,8 +77,9 @@ export default async function SpendingPage() {
             <ul className="cm-soon">
               {recent.map((t) => (
                 <li key={t.id}>
-                  <span>{t.merchantName ?? t.name}<small>{t.isTransfer ? "Transfer" : ((t.categoryId && nameOf.get(t.categoryId)) || "Needs a category")}, {utc(t.postedDate, { month: "short", day: "numeric" })}</small></span>
-                  <span className="tabular">{formatCents(t.amount, { signed: true })}</span>
+                  <CategoryAvatar categoryName={t.categoryId && catOf.get(t.categoryId)?.name} pfcDetailed={t.pfcDetailed} colorSlot={t.categoryId ? catOf.get(t.categoryId)?.colorSlot : null} isTransfer={t.isTransfer} uncategorized={!t.categoryId} size={32} />
+                  <span>{t.merchantName ?? t.name}<small>{t.isTransfer ? "Transfer" : ((t.categoryId && catOf.get(t.categoryId)?.name) || "Needs a category")}, {utc(t.postedDate, { month: "short", day: "numeric" })}</small></span>
+                  <span className={t.amount > 0 ? "tabular cm-gain" : "tabular"}>{formatCents(t.amount, { signed: true })}</span>
                 </li>
               ))}
             </ul>
@@ -86,6 +89,7 @@ export default async function SpendingPage() {
               <ul className="cm-soon">
                 {bills.map((e) => (
                   <li key={`${e.date}${e.sourceId}${e.label}`}>
+                    <EventMark kind={e.kind} />
                     <span>{e.label}<small>{shortDay(e.date)}</small></span>
                     <span className="tabular">{formatCents(e.amount, { signed: true })}</span>
                   </li>
@@ -108,12 +112,15 @@ function CategoryRow({ row: r }: { row: CategoryMonths }) {
   const over = r.budget != null && r.spent > r.budget;
   return (
     <li>
-      <Link href={`/spending/${r.id}`} className="cm-cat">
-        <span><b>{r.name}</b><span className="tabular">{formatCents(r.spent)}</span></span>
-        {r.budget != null && <Meter value={r.spent} of={r.budget} />}
-        <span>
-          <small className="tabular">{r.budget == null ? "No budget" : `${formatCents(Math.abs(r.budget - r.spent))} ${over ? "over" : "left of"} ${formatCents(r.budget)}`}</small>
-          {r.room && r.spent > r.room.usual * 1.05 && <small>More than usual</small>}
+      <Link href={`/spending/${r.id}`} className="cm-cat" style={categoryTone(r.colorSlot)}>
+        <CategoryAvatar categoryName={r.name} colorSlot={r.colorSlot} size={36} />
+        <span className="cm-cat-body">
+          <span><b>{r.name}</b><span className="tabular">{formatCents(r.spent)}</span></span>
+          {r.budget != null && <Meter value={r.spent} of={r.budget} />}
+          <span>
+            <small className={over ? "tabular cm-over" : "tabular"}>{r.budget == null ? "No budget" : `${formatCents(Math.abs(r.budget - r.spent))} ${over ? "over" : "left of"} ${formatCents(r.budget)}`}</small>
+            {r.room && r.spent > r.room.usual * 1.05 && <small className="cm-late">More than usual</small>}
+          </span>
         </span>
       </Link>
     </li>

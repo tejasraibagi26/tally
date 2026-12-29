@@ -15,6 +15,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.38.3",
+    date: "2026-12-29",
+    changes: [
+      { kind: "improved", text: "The new look has more color: each category has its own color and icon, charts have a warm second color, and money in is green." },
+      { kind: "fixed", text: "Transportation shows a car, not a dumbbell." },
+    ],
+  },
+  {
     version: "2.38.2",
     date: "2026-12-29",
     changes: [

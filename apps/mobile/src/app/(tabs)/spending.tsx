@@ -2,13 +2,15 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { Href } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ListChecks, Plus } from "lucide-react-native";
+import { ListChecks, Plus, Tag, WandSparkles } from "lucide-react-native";
 import { formatCents } from "@tally/core/money";
 import { monthLastDay } from "@tally/core/budgetMath";
 import type { CategoryMonths } from "@tally/core/spendingRoom";
 import { AddTransactionSheet } from "@/components/AddTransactionSheet";
 import { MoneyInOut } from "@/components/calm/MonthBars";
 import { CalmPage, Headline, Line, Meter, More, Note, Notice, Panel, Row, monthDay, monthName, shortDay } from "@/components/calm/ui";
+import { CategoryMark, EventMark, Mark, useCategoryColor } from "@/components/calm/tone";
+import { CategoryAvatar } from "@/components/transactions/CategoryAvatar";
 import { NativeIconButton } from "@/components/ui/NativeIconButton";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -94,6 +96,8 @@ export default function SpendingScreen() {
             {page.items.slice(0, 6).map((t) => (
               <Line
                 key={t.id}
+                lead={<CategoryAvatar categoryName={t.categoryName} pfcDetailed={t.pfcDetailed} colorSlot={t.categoryColorSlot} isTransfer={t.isTransfer ?? false} uncategorized={!t.categoryName} size={36} />}
+                gain={t.amount > 0}
                 onPress={() => router.push(`/(tabs)/transactions/${t.id}`)}
                 name={t.merchantName ?? t.name}
                 note={`${t.isTransfer ? "Transfer" : (t.categoryName ?? "Needs a category")}, ${monthDay(t.postedDate)}`}
@@ -104,15 +108,15 @@ export default function SpendingScreen() {
         )}
         {bills.length > 0 && (
           <Panel title="Going out soon" action={<More href="/subscriptions">All bills</More>}>
-            {bills.map((e) => <Line key={`${e.date}${e.sourceId}${e.label}`} name={e.label} note={shortDay(e.date)} amount={formatCents(e.amount, { signed: true })} />)}
+            {bills.map((e) => <Line key={`${e.date}${e.sourceId}${e.label}`} lead={<EventMark kind={e.kind} />} name={e.label} note={shortDay(e.date)} amount={formatCents(e.amount, { signed: true })} />)}
           </Panel>
         )}
         {cash.data?.months.some((m) => m.income || m.spend) && (
           <Panel title="Money in and out"><MoneyInOut months={cash.data.months} /></Panel>
         )}
         <Panel title="Keep it tidy">
-          <Row first href="/tags" name="Tags" note="Group spending your own way, like a trip" />
-          <Row href="/rules" name="Rules" note="Sort transactions automatically" />
+          <Row first lead={<Mark icon={Tag} hue="pink" />} href="/tags" name="Tags" note="Group spending your own way, like a trip" />
+          <Row lead={<Mark icon={WandSparkles} hue="violet" />} href="/rules" name="Rules" note="Sort transactions automatically" />
         </Panel>
       </CalmPage>
       <AddTransactionSheet visible={adding} onClose={() => setAdding(false)} />
@@ -124,6 +128,7 @@ function CategoryRow({ row: r, first }: { row: CategoryMonths; first: boolean })
   const router = useRouter();
   const colors = useThemeColors();
   const rf = useRF();
+  const color = useCategoryColor()(r.id);
   const over = r.budget != null && r.spent > r.budget;
   const state = r.budget == null ? "No budget" : `${formatCents(Math.abs(r.budget - r.spent))} ${over ? "over" : "left of"} ${formatCents(r.budget)}`;
   const more = r.room != null && r.spent > r.room.usual * 1.05;
@@ -132,17 +137,20 @@ function CategoryRow({ row: r, first }: { row: CategoryMonths; first: boolean })
       onPress={() => router.push(`/category/${r.id}` as Href)}
       accessibilityRole="button"
       accessibilityLabel={`${r.name}, ${formatCents(r.spent)} spent, ${state}${more ? ", more than usual" : ""}`}
-      className="gap-2 py-3.5 active:opacity-60"
+      className="flex-row items-center gap-3 py-3.5 active:opacity-60"
       style={{ borderTopWidth: first ? 0 : 1, borderTopColor: colors.border }}
     >
-      <View className="flex-row justify-between gap-3">
-        <Text className="font-ui-semibold text-text flex-1" style={{ fontSize: rf(16) }}>{r.name}</Text>
-        <Text className="font-ui-semibold text-text" style={{ fontSize: rf(16), fontVariant: ["tabular-nums"] }}>{formatCents(r.spent)}</Text>
-      </View>
-      {r.budget != null && <Meter parts={[r.spent]} of={r.budget} />}
-      <View className="flex-row flex-wrap justify-between" style={{ columnGap: 12 }}>
-        <Text className="font-ui text-text-3" style={{ fontSize: rf(14), fontVariant: ["tabular-nums"] }}>{state}</Text>
-        {more && <Text className="font-ui text-text-3" style={{ fontSize: rf(14) }}>More than usual</Text>}
+      <CategoryMark id={r.id} name={r.name} />
+      <View className="flex-1 gap-2">
+        <View className="flex-row justify-between gap-3">
+          <Text className="font-ui-semibold text-text flex-1" style={{ fontSize: rf(16) }}>{r.name}</Text>
+          <Text className="font-ui-semibold text-text" style={{ fontSize: rf(16), fontVariant: ["tabular-nums"] }}>{formatCents(r.spent)}</Text>
+        </View>
+        {r.budget != null && <Meter parts={[r.spent]} of={r.budget} color={over ? colors.negative : color} />}
+        <View className="flex-row flex-wrap justify-between" style={{ columnGap: 12 }}>
+          <Text className={`font-ui ${over ? "text-negative" : "text-text-3"}`} style={{ fontSize: rf(14), fontVariant: ["tabular-nums"] }}>{state}</Text>
+          {more && <Text className="font-ui text-warning" style={{ fontSize: rf(14) }}>More than usual</Text>}
+        </View>
       </View>
     </Pressable>
   );

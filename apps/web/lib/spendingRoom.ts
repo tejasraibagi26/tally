@@ -23,7 +23,7 @@ export async function categoryMonths(userId: string): Promise<CategoryMonths[]> 
   const list = Array.from({ length: MONTHS }, (_, i) => shiftMonth(current, i - MONTHS + 1));
   const [rollup, cats, budgetRows, [first], ...spends] = await Promise.all([
     categoryRollupMap(userId),
-    db.select({ id: uc.id, name: uc.name, kind: uc.kind }).from(uc).where(or(isNull(uc.userId), eq(uc.userId, userId))),
+    db.select({ id: uc.id, name: uc.name, kind: uc.kind, colorSlot: uc.colorSlot }).from(uc).where(or(isNull(uc.userId), eq(uc.userId, userId))),
     db
       .select({ categoryId: schema.budgets.categoryId, month: schema.budgets.month, amount: schema.budgets.amount })
       .from(schema.budgets)
@@ -36,13 +36,14 @@ export async function categoryMonths(userId: string): Promise<CategoryMonths[]> 
   const start = first?.date ?? current;
   const firstFull = start.slice(8) <= "03" ? `${start.slice(0, 7)}-01` : shiftMonth(`${start.slice(0, 7)}-01`, 1);
 
-  const build = (id: string, name: string, spendIn: (m: Map<string, number>) => number, line?: (typeof lines)[number]): CategoryMonths => {
+  const build = (id: string, name: string, colorSlot: number, spendIn: (m: Map<string, number>) => number, line?: (typeof lines)[number]): CategoryMonths => {
     const months = list.map((month, i) => ({ month, spend: spendIn(spends[i]!) })).filter((m) => m.month >= firstFull || m.month === current);
     const full = months.slice(0, -1);
     const room = savingRoom(full.map((m) => m.spend));
     return {
       id,
       name,
+      colorSlot,
       spent: months.at(-1)!.spend,
       budget: line ? line.amount + line.rolloverFromPrior : null,
       amounts: { last: amountIn(id, shiftMonth(current, -1)), now: amountIn(id, current), next: amountIn(id, shiftMonth(current, 1)) },
@@ -54,9 +55,9 @@ export async function categoryMonths(userId: string): Promise<CategoryMonths[]> 
 
   const covered = new Set(lines.flatMap((l) => rollup.get(l.categoryId) ?? [l.categoryId]));
   return [
-    ...lines.map((l) => build(l.categoryId, l.categoryName, (m) => rolledUpSpend(m, rollup, l.categoryId), l)),
+    ...lines.map((l) => build(l.categoryId, l.categoryName, l.colorSlot, (m) => rolledUpSpend(m, rollup, l.categoryId), l)),
     ...cats
       .filter((c) => c.kind === "expense" && !covered.has(c.id) && spends.some((m) => (m.get(c.id) ?? 0) > 0))
-      .map((c) => build(c.id, c.name, (m) => m.get(c.id) ?? 0)),
+      .map((c) => build(c.id, c.name, c.colorSlot, (m) => m.get(c.id) ?? 0)),
   ].sort((a, b) => b.spent - a.spent || a.name.localeCompare(b.name));
 }

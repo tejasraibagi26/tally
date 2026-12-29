@@ -30,6 +30,7 @@ import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
 import { SixMonths } from "./MonthBars";
 import { PathChart } from "./PathChart";
+import { CategoryMark, EventMark, useCategoryColor } from "./tone";
 import { CalmPage, Lead, Line, Meter, More, Note, Notice, Panel, Row, Strong, Sub, monthName, monthYear, shortDay, shortMonth, shortMonthYear, usePrivateCents } from "./ui";
 
 const SOURCES = ["goal-path", "goal", "spending-room", "budgets", "safe-to-spend", "forecast", "accounts"];
@@ -115,7 +116,7 @@ function Heading({ path, summary, planned }: { path: GoalPath; summary?: GoalSum
       {say(p.status === "ended" ? "Your goal date has passed." : arrives ? `You’re heading for ${monthYear(arrives)}.` : p.pace == null ? "Your date is on its way." : p.pace > 0 ? "This goal is a long way off." : "You’re not getting closer yet.")}
       {move && p.pace != null && (
         <Note className="mt-2.5">
-          <Strong>{move.span} {move.later ? "later" : "sooner"} than it looked a month ago.</Strong>{" "}
+          <Strong tone={move.later ? "text-warning" : "text-positive"}>{move.span} {move.later ? "later" : "sooner"} than it looked a month ago.</Strong>{" "}
           {move.cause === "pace"
             ? `Your usual month is now ${money(p.pace)}, ${move.later ? "down" : "up"} from ${money(move.paceThen)}.`
             : move.added < 0
@@ -138,7 +139,7 @@ function Heading({ path, summary, planned }: { path: GoalPath; summary?: GoalSum
       </Note>
       {withPlan && (!arrives || withPlan < arrives) && (
         <Note className="mt-2.5">
-          <Strong>With the budgets you set for next month, it’s {monthYear(withPlan)}{planMove && `, ${planMove.span} sooner`}.</Strong> They free up {formatCents(planned)} a month.
+          <Strong tone="text-positive">With the budgets you set for next month, it’s {monthYear(withPlan)}{planMove && `, ${planMove.span} sooner`}.</Strong> They free up {formatCents(planned)} a month.
         </Note>
       )}
       <PathChart path={path} />
@@ -200,7 +201,7 @@ function ThisMonth({ path }: { path: GoalPath }) {
       {soon.length > 0 && (
         <>
           <Sub>Coming up</Sub>
-          {soon.map((e) => <Line key={`${e.date}${e.sourceId}${e.label}`} name={e.label} note={shortDay(e.date)} amount={e.amount > 0 ? money(e.amount, true) : formatCents(e.amount, { signed: true })} />)}
+          {soon.map((e) => <Line key={`${e.date}${e.sourceId}${e.label}`} lead={<EventMark kind={e.kind} />} gain={e.amount > 0} name={e.label} note={shortDay(e.date)} amount={e.amount > 0 ? money(e.amount, true) : formatCents(e.amount, { signed: true })} />)}
           <View className="mt-1"><More href="/forecast">Everything coming up</More></View>
         </>
       )}
@@ -241,6 +242,7 @@ function SavePanel({ rows, month }: { rows: CategoryMonths[]; month: string }) {
               key={c.id}
               first={i === 0}
               href={`/category/${c.id}`}
+              lead={<CategoryMark id={c.id} name={c.name} />}
               name={c.name}
               note={`Usually ${formatCents(c.room.usual)}, ${formatCents(c.room.low)} in ${shortMonth(c.room.lowMonth)}`}
               extra={<Spark row={c} />}
@@ -258,9 +260,9 @@ function SavePanel({ rows, month }: { rows: CategoryMonths[]; month: string }) {
           {changes.map((c, i) => {
             const left = c.budget != null ? c.budget - c.spent : 0;
             return isPlannedCut(c) ? (
-              <Row key={c.id} first={i === 0} href={`/category/${c.id}`} name={c.name} note={`${formatCents(c.amounts.next!)} from ${shortDay(next)}`} amount="Planned" />
+              <Row key={c.id} first={i === 0} href={`/category/${c.id}`} lead={<CategoryMark id={c.id} name={c.name} />} name={c.name} note={`${formatCents(c.amounts.next!)} from ${shortDay(next)}`} amount="Planned" />
             ) : (
-              <Row key={c.id} first={i === 0} href={`/category/${c.id}`} name={c.name} note={`${formatCents(c.spent)} spent of ${formatCents(c.budget!)}`} amount={`${formatCents(Math.abs(left))} ${left < 0 ? "over" : "left"}`} />
+              <Row key={c.id} first={i === 0} href={`/category/${c.id}`} lead={<CategoryMark id={c.id} name={c.name} />} name={c.name} note={`${formatCents(c.spent)} spent of ${formatCents(c.budget!)}`} amount={`${formatCents(Math.abs(left))} ${left < 0 ? "over" : "left"}`} />
             );
           })}
         </>
@@ -270,11 +272,11 @@ function SavePanel({ rows, month }: { rows: CategoryMonths[]; month: string }) {
 }
 
 function Spark({ row }: { row: CategoryMonths }) {
-  const colors = useThemeColors();
+  const color = useCategoryColor()(row.id);
   const top = Math.max(...row.months.map((m) => m.spend), 1);
   return (
     <View className="flex-row items-end" style={{ width: 40, height: 28, gap: 2 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      {row.months.map((m) => <View key={m.month} className="flex-1" style={{ height: `${Math.max(6, (m.spend / top) * 100)}%`, borderRadius: 1.5, backgroundColor: colors["chart-2"] }} />)}
+      {row.months.map((m) => <View key={m.month} className="flex-1" style={{ height: `${Math.max(6, (m.spend / top) * 100)}%`, borderRadius: 1.5, backgroundColor: color }} />)}
     </View>
   );
 }

@@ -9,6 +9,11 @@ describe("categoryIconKey", () => {
     expect(categoryIconKey("Paycheck", null)).toBe("banknote");
   });
 
+  it("doesn't read \"sport\" in transportation", () => {
+    expect(categoryIconKey("Transportation", null)).toBe("car");
+    expect(categoryIconKey("Sports", null)).toBe("dumbbell");
+  });
+
   it("falls back to Plaid's category when the name says nothing", () => {
     expect(categoryIconKey("Misc", "TRANSPORTATION_PUBLIC_TRANSIT_SUBWAY")).toBe("train");
     expect(categoryIconKey(null, "MEDICAL_PHARMACIES_AND_SUPPLEMENTS")).toBe("pill");

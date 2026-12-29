@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { CalendarCheck } from "lucide-react-native";
+import { CalendarCheck, CalendarRange, Flag, Palmtree } from "lucide-react-native";
 import { FIRE_DEFAULTS, fireNumber, realReturn, yearsToFire } from "@tally/core/fireMath";
 import { timeliness } from "@tally/core/goalPath";
 import { formatCents } from "@tally/core/money";
 import { featuredReviewYear } from "@tally/core/yearReview";
 import { CalmPage, Lead, More, Note, Notice, Panel, monthYear, shortDay, usePrivateCents } from "@/components/calm/ui";
+import { Mark } from "@/components/calm/tone";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useGoalPath } from "@/lib/queries/calm";
@@ -46,7 +47,7 @@ export default function PlanScreen() {
       ) : (
         <>
           {forecast.isPending ? card : (
-            <Panel title="The next 60 days">
+            <Panel title="The next 60 days" lead={<Mark icon={CalendarRange} hue="blue" />}>
               {!f ? (
                 <Note className="mt-2 mb-1">This didn’t load. Pull down to try again.</Note>
               ) : f.openingCash !== 0 || f.events.length > 0 ? (
@@ -61,7 +62,7 @@ export default function PlanScreen() {
             </Panel>
           )}
           {path.isPending ? card : (
-            <Panel title="Your goal">
+            <Panel title="Your goal" lead={<Mark icon={Flag} hue="violet" />}>
               {aim ? (
                 <>
                   <Lead>{money(aim.goal.targetCents)}</Lead>
@@ -76,7 +77,7 @@ export default function PlanScreen() {
             </Panel>
           )}
           {defaults.isPending || settings.isPending ? card : (
-            <Panel title="Early retirement">
+            <Panel title="Early retirement" lead={<Mark icon={Palmtree} hue="amber" />}>
               <Retirement defaults={defaults.data} settings={settings.data} year={Number(today.slice(0, 4))} />
               <More href="/goals?view=retirement">Early retirement</More>
             </Panel>
