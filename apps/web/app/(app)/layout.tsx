@@ -13,7 +13,8 @@ import { MOCK_MODE } from "@/lib/config";
 import { DemoBanner } from "@/components/demo/DemoBanner";
 import { DemoReadOnlyNotice } from "@/components/demo/DemoReadOnlyNotice";
 import { monthRange } from "@tally/core/budgetMath";
-import { currentMonthFor } from "@/lib/userTimezone";
+import { featuredReviewYear } from "@tally/core/yearReview";
+import { currentMonthFor, todayFor } from "@/lib/userTimezone";
 import { itemStatusToBadge } from "@/lib/freshness";
 import { connectionState } from "@tally/core/connectionState";
 
@@ -87,7 +88,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
         <MobileNav user={navUser} counts={navCounts} mockMode={MOCK_MODE} calm={calm} />
         <div className="flex-1 flex flex-col min-w-0 min-h-0">
-          {calm && <CalmPages />}
+          {calm && <CalmPages reviewYear={featuredReviewYear(await todayFor(userId))} />}
           <main className="flex-1 min-w-0 overflow-y-auto">{children}</main>
           {calm && <CalmTabs counts={navCounts} />}
         </div>

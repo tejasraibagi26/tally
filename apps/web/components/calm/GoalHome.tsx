@@ -5,6 +5,7 @@ import { monthSummary } from "@tally/core/budgetView";
 import { monthLastDay, shiftMonth } from "@tally/core/budgetMath";
 import { spendAllowance } from "@tally/core/spendAllowance";
 import { featuredReviewYear } from "@tally/core/yearReview";
+import { CalendarCheck } from "lucide-react";
 import Link from "next/link";
 import { getBudgetsForMonth } from "@/lib/budgets";
 import { forecastFor } from "@/lib/forecast";
@@ -44,6 +45,7 @@ export async function GoalHome({ userId, broken }: { userId: string; broken: str
           {broken.length === 1 ? `${broken[0]} needs you` : `${broken.length} banks need you`}
         </Notice>
       )}
+      {reviewYear != null && <Notice href={`/year-in-review?year=${reviewYear}`} action="See it" icon={CalendarCheck}>Your {reviewYear} in review is ready</Notice>}
       <div className="cm-cols">
         <Heading path={path} planned={plannedSaving(categories)} />
 
@@ -97,7 +99,6 @@ export async function GoalHome({ userId, broken }: { userId: string; broken: str
 
         <SavePanel rows={categories} month={month} />
       </div>
-      {reviewYear != null && <More href={`/year-in-review?year=${reviewYear}`}>Your {reviewYear} in review</More>}
     </div>
   );
 }

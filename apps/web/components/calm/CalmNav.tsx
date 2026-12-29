@@ -8,7 +8,7 @@ import type { NavCounts } from "@/components/nav/SideNav";
 import { cn } from "@/lib/cn";
 
 /** The calm look's four sections. Every page of the app sits in one of them. */
-const SECTIONS: { href: string; label: string; icon: LucideIcon; pages: { href: string; label: string }[] }[] = [
+const SECTIONS: { href: string; label: string; icon: LucideIcon; pages: { href: string; label: string }[]; seasonal?: string }[] = [
   { href: "/overview", label: "Goal", icon: Flag, pages: [] },
   {
     href: "/spending",
@@ -40,8 +40,10 @@ const SECTIONS: { href: string; label: string; icon: LucideIcon; pages: { href: 
       { href: "/forecast", label: "Forecast" },
       { href: "/goals", label: "Goal settings" },
       { href: "/goals?view=retirement", label: "Early retirement" },
-      { href: "/year-in-review", label: "Year in review" },
     ],
+    // January only, so it isn't a page listed here: the sidebar has its
+    // sticker (SideNav), a phone its place in the strip (CalmPages).
+    seasonal: "/year-in-review",
   },
 ];
 
@@ -50,7 +52,7 @@ function usePlace() {
   const pathname = usePathname() ?? "";
   const retirement = useSearchParams()?.get("view") === "retirement";
   const isAt = (href: string) => (href.startsWith("/goals") ? pathname.startsWith("/goals") && href.includes("retirement") === retirement : pathname === href || pathname.startsWith(`${href}/`));
-  const section = SECTIONS.find((s) => isAt(s.href) || s.pages.some((p) => isAt(p.href)));
+  const section = SECTIONS.find((s) => isAt(s.href) || s.pages.some((p) => isAt(p.href)) || (s.seasonal != null && isAt(s.seasonal)));
   return { isAt, section };
 }
 
@@ -96,8 +98,8 @@ export function CalmTabs({ counts }: { counts: NavCounts }) {
   );
 }
 
-/** On a phone, the pages of the section being looked at, in a row along the top. */
-export function CalmPages() {
+/** On a phone, the pages of the section being looked at, in a row along the top. `reviewYear` is January's year in review (featuredReviewYear). */
+export function CalmPages({ reviewYear }: { reviewYear: number | null }) {
   const { isAt, section } = usePlace();
   const strip = useRef<HTMLElement>(null);
   const pathname = usePathname();
@@ -106,9 +108,11 @@ export function CalmPages() {
     if (on && strip.current) strip.current.scrollLeft = on.offsetLeft - 20;
   }, [pathname]);
   if (!section?.pages.length) return null;
+  const pages = [{ href: section.href, label: "Summary" }, ...section.pages];
+  if (section.seasonal && reviewYear != null) pages.push({ href: section.seasonal, label: `${reviewYear} in review` });
   return (
     <nav ref={strip} className="cm-strip" aria-label={section.label}>
-      {[{ href: section.href, label: "Summary" }, ...section.pages].map((p) => (
+      {pages.map((p) => (
         <Link key={p.href} href={p.href} aria-current={isAt(p.href) ? "page" : undefined}>{p.label}</Link>
       ))}
     </nav>

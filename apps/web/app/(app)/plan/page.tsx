@@ -6,6 +6,7 @@ import { forecastFor } from "@/lib/forecast";
 import { fireInputs } from "@/lib/fire";
 import { FIRE_DEFAULTS, fireNumber, realReturn, yearsToFire } from "@tally/core/fireMath";
 import { timeliness } from "@tally/core/goalPath";
+import { featuredReviewYear } from "@tally/core/yearReview";
 import { formatCents } from "@tally/core/money";
 import { More, Panel, Private, monthYear, shortDay } from "@/components/calm/ui";
 
@@ -28,6 +29,7 @@ export default async function PlanPage() {
   });
   const hasFire = fire.accounts.length > 0 && target > 0;
   const year = Number(today.slice(0, 4));
+  const reviewYear = featuredReviewYear(today);
 
   return (
     <div className="ui-page cm">
@@ -69,7 +71,7 @@ export default async function PlanPage() {
           <More href="/goals?view=retirement">Early retirement</More>
         </Panel>
       </div>
-      <ul className="cm-list mt-8"><li><More href="/year-in-review">Year in review</More></li></ul>
+      {reviewYear != null && <ul className="cm-list mt-8"><li><More href={`/year-in-review?year=${reviewYear}`}>Your {reviewYear} in review</More></li></ul>}
     </div>
   );
 }

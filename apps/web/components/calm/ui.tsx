@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, TriangleAlert } from "lucide-react";
+import { ChevronLeft, ChevronRight, TriangleAlert, type LucideIcon } from "lucide-react";
 import { formatCents } from "@tally/core/money";
 import { cn } from "@/lib/cn";
 
@@ -65,10 +65,10 @@ export function Back({ href, children }: { href: string; children: React.ReactNo
 }
 
 /** The one line at the top of a page when something needs the user. */
-export function Notice({ href, action, children }: { href: string; action: string; children: React.ReactNode }) {
+export function Notice({ href, action, icon: Icon = TriangleAlert, children }: { href: string; action: string; icon?: LucideIcon; children: React.ReactNode }) {
   return (
     <Link href={href} className="cm-notice">
-      <TriangleAlert size={18} aria-hidden="true" />
+      <Icon size={18} aria-hidden="true" />
       <span>{children}</span>
       <b>{action}</b>
     </Link>

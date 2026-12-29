@@ -341,3 +341,17 @@
   /* The way onwards sits on the card's bottom edge, level with its neighbour's. */
   [data-look="calm"] .cm-cols > .cm-panel > .cm-more:last-child { margin-top: auto; padding-top: 12px; }
 }
+
+/* A shorter window: closer rows, so January's year in review sticker
+   (SideNav) doesn't push the last pages out of sight. */
+@media (min-width: 1024px) and (max-height: 940px) {
+  [data-look="calm"] nav:has(a[href^="/year-in-review"]) .cm-nav > div { margin-bottom: 2px; }
+  [data-look="calm"] nav:has(a[href^="/year-in-review"]) .cm-nav a { min-height: 27px; }
+  [data-look="calm"] nav:has(a[href^="/year-in-review"]) .cm-nav a.main { min-height: 30px; }
+}
+/* Shorter still, a small laptop: closer rows all year. */
+@media (min-width: 1024px) and (max-height: 860px) {
+  [data-look="calm"] .cm-nav > div { margin-bottom: 2px; }
+  [data-look="calm"] .cm-nav a { min-height: 27px; }
+  [data-look="calm"] .cm-nav a.main { min-height: 30px; }
+}

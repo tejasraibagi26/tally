@@ -793,8 +793,11 @@
  * Settings > Display (lib/look.ts): its own themes (app/calm.css), a goal-first
  * home, Spending and Plan pages, and four sections in the menu
  * (components/calm).
+ *
+ * 2.38.1: in the calm look, Year in review shows in January only
+ * (featuredReviewYear), as it does everywhere else.
  */
-export const APP_VERSION = "2.38.0";
+export const APP_VERSION = "2.38.1";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

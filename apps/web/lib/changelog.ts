@@ -15,6 +15,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.38.1",
+    date: "2026-12-29",
+    changes: [
+      { kind: "fixed", text: "In the new look, Year in review shows up in January, once the year is over, and not the rest of the year." },
+    ],
+  },
+  {
     version: "2.38.0",
     date: "2026-12-29",
     changes: [
