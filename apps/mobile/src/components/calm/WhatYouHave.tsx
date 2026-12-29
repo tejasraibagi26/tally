@@ -1,5 +1,4 @@
 import { View } from "react-native";
-import { CreditCard, Landmark, TrendingUp } from "lucide-react-native";
 import { AccountsSummary } from "@/components/accounts/AccountsSummary";
 import { NetWorthHero } from "@/components/overview/NetWorthHero";
 import { Card } from "@/components/ui/Card";
@@ -23,9 +22,9 @@ export function WhatYouHave({ net, assets, liabilities, onScrub }: { net: number
       <AccountsSummary net={net} assets={assets} liabilities={liabilities} calm />
       <Panel title="Look closer">
         <View>
-          <Row first lead={<Mark icon={TrendingUp} hue="green" />} href="/investments" name="Investments" note="What you hold and how it’s doing" />
-          <Row lead={<Mark icon={CreditCard} hue="blue" />} href="/cards" name="Credit cards" note="Balances, limits and due dates" />
-          <Row lead={<Mark icon={Landmark} hue="violet" />} href="/loans" name="Loans" note="What’s left and when it’s paid off" />
+          <Row first lead={<Mark icon="trend-up" hue="green" />} href="/investments" name="Investments" note="What you hold and how it’s doing" />
+          <Row lead={<Mark icon="credit-card" hue="blue" />} href="/cards" name="Credit cards" note="Balances, limits and due dates" />
+          <Row lead={<Mark icon="landmark" hue="violet" />} href="/loans" name="Loans" note="What’s left and when it’s paid off" />
         </View>
       </Panel>
     </>

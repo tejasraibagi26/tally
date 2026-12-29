@@ -304,6 +304,11 @@
 [data-look="calm"] .cm-bars i { display: block; margin: 6px 12%; border-radius: 5px; background: color-mix(in srgb, var(--c) 35%, transparent); }
 [data-look="calm"] .cm-bars .best { background: var(--c); }
 
+/* Icons: solid ones here, outlined ones in the other looks. */
+.cat-solid { display: none; }
+[data-look="calm"] .cat-solid { display: block; }
+[data-look="calm"] .cat-line { display: none; }
+
 /* Menu: four sections with their pages in the sidebar, four tabs on a phone. */
 [data-look="calm"] .cm-nav > div { display: flex; flex-direction: column; margin-bottom: 10px; }
 [data-look="calm"] .cm-nav a { display: flex; align-items: center; min-height: 32px; padding: 0 10px 0 38px; border-radius: 10px; font-size: 15px; color: var(--text-2); }

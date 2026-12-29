@@ -2,6 +2,8 @@ import { Platform } from "react-native";
 import { Tabs } from "expo-router";
 import { NativeTabs } from "expo-router/unstable-native-tabs";
 import { ArrowLeftRight, CalendarRange, ChartPie, Flag, House, Landmark, type LucideIcon } from "lucide-react-native";
+import type { SolidIconKey } from "@tally/core/solidIcons";
+import { SolidIcon } from "@/components/ui/SolidIcon";
 import { AndroidTabBar } from "@/components/AndroidTabBar";
 import { useCalmLook } from "@/lib/look";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -13,6 +15,8 @@ interface Tab {
   name: string;
   title: string;
   icon: LucideIcon;
+  /** Android's, for the tab you're on; iOS has its own in `sf`. */
+  solid?: SolidIconKey;
   sf: Extract<React.ComponentProps<typeof Icon>, { sf?: unknown }>["sf"];
 }
 
@@ -29,10 +33,10 @@ const CLASSIC: Tab[] = [
 // iOS can't navigate to a tab that isn't in the bar, so there they are
 // pushed screens (app/all-transactions.tsx, lib/useAppRouter.ts).
 const CALM: Tab[] = [
-  { name: "index", title: "Goal", icon: Flag, sf: { default: "flag", selected: "flag.fill" } },
-  { name: "spending", title: "Spending", icon: ArrowLeftRight, sf: "arrow.left.arrow.right" },
-  ACCOUNTS,
-  { name: "plan", title: "Plan", icon: CalendarRange, sf: "calendar" },
+  { name: "index", title: "Goal", icon: Flag, solid: "flag", sf: { default: "flag", selected: "flag.fill" } },
+  { name: "spending", title: "Spending", icon: ArrowLeftRight, solid: "arrow-left-right", sf: { default: "arrow.left.arrow.right", selected: "arrow.left.arrow.right.circle.fill" } },
+  { ...ACCOUNTS, solid: "landmark" },
+  { name: "plan", title: "Plan", icon: CalendarRange, solid: "calendar", sf: { default: "calendar", selected: "calendar.circle.fill" } },
 ];
 
 // iOS keeps the system tab bar (UITabBarController -- the floating "Liquid
@@ -54,8 +58,8 @@ function AndroidTabsLayout({ tabs }: { tabs: Tab[] }) {
         return <AndroidTabBar {...props} state={{ ...props.state, routes, index }} />;
       }}
     >
-      {tabs.map(({ name, title, icon: TabIcon }) => (
-        <Tabs.Screen key={name} name={name} options={{ title, tabBarIcon: ({ color, size }) => <TabIcon color={color} size={size} strokeWidth={1.9} /> }} />
+      {tabs.map(({ name, title, icon: TabIcon, solid }) => (
+        <Tabs.Screen key={name} name={name} options={{ title, tabBarIcon: ({ focused, color, size }) => (focused && solid ? <SolidIcon name={solid} color={color} size={size} /> : <TabIcon color={color} size={size} strokeWidth={1.9} />) }} />
       ))}
     </Tabs>
   );

@@ -8,7 +8,6 @@ import { FIRE_DEFAULTS, fireNumber, realReturn, yearsToFire } from "@tally/core/
 import { timeliness } from "@tally/core/goalPath";
 import { featuredReviewYear } from "@tally/core/yearReview";
 import { formatCents } from "@tally/core/money";
-import { CalendarRange, Flag, Palmtree } from "lucide-react";
 import { Mark } from "@/components/calm/tone";
 import { More, Panel, Private, monthYear, shortDay } from "@/components/calm/ui";
 
@@ -37,7 +36,7 @@ export default async function PlanPage() {
     <div className="ui-page cm">
       <h1 className="cm-title">Plan</h1>
       <div className="cm-cols three">
-        <Panel title="The next 60 days" icon={<Mark icon={CalendarRange} hue="blue" />}>
+        <Panel title="The next 60 days" icon={<Mark icon="calendar" hue="blue" />}>
           {forecast.openingCash !== 0 || forecast.events.length > 0 ? (
             <>
               <p className="cm-lead tabular">{formatCents(forecast.lowest.amount)}</p>
@@ -48,7 +47,7 @@ export default async function PlanPage() {
           )}
           <More href="/forecast">Forecast</More>
         </Panel>
-        <Panel title="Your goal" icon={<Mark icon={Flag} hue="violet" />}>
+        <Panel title="Your goal" icon={<Mark icon="flag" hue="violet" />}>
           {aim ? (
             <>
               <p className="cm-lead"><Private cents={aim.goal.targetCents} /></p>
@@ -61,7 +60,7 @@ export default async function PlanPage() {
           )}
           <More href="/goals">{aim ? "Goal settings" : "Set your goal"}</More>
         </Panel>
-        <Panel title="Early retirement" icon={<Mark icon={Palmtree} hue="amber" />}>
+        <Panel title="Early retirement" icon={<Mark icon="palm-tree" hue="amber" />}>
           {hasFire && (alreadyThere || years != null) ? (
             <>
               <p className="cm-lead tabular">{alreadyThere ? "You could stop now" : year + Math.round(years!)}</p>

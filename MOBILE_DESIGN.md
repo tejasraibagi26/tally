@@ -598,3 +598,4 @@ Off by default: Settings, "Try the new look" (`lib/look.ts`, kept on the phone).
 - **Theme:** `theme/calm.ts`. Light cards have a line, dark cards a fill, on the same grid. Give any new card `Card`, or `border-card border-ink`; without one it disappears on the white canvas.
 - **Screens:** `components/calm/`. Chart labels stop growing at `LABEL_MAX`.
 - **Colour (v2.36.1):** says what something is, never decoration. A category keeps its own colour and icon everywhere (`CategoryMark`, `useCategoryColor`); other rows use `Mark` or `EventMark` (`components/calm/tone.tsx`, with a web copy). Violet is the goal, your own saving and anything you can press; amber (`chart-2`) is the second series. Over budget turns the meter red.
+- **Icons (v2.36.2):** categories and row marks are solid (`SolidIcon`, paths in `@tally/core/solidIcons`, from Phosphor). The tab you're on is solid, the rest outlined. Buttons keep Lucide outlines.

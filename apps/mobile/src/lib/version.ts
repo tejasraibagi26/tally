@@ -683,8 +683,10 @@ import Constants from "expo-constants";
  *
  * 2.36.1: colour in the new look (components/calm/tone.tsx): categories keep
  * their own colour and icon on every screen, and `chart-2` is amber.
+ *
+ * 2.36.2: solid icons in the new look (@tally/core/solidIcons).
  */
-export const APP_VERSION = "2.36.1";
+export const APP_VERSION = "2.36.2";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

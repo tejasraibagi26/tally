@@ -1,7 +1,8 @@
 import { View } from "react-native";
 import { useColorScheme } from "nativewind";
-import { ArrowDownLeft, CreditCard, Landmark, Receipt, type LucideIcon } from "lucide-react-native";
 import type { ForecastEvent } from "@tally/core/forecast";
+import type { SolidIconKey } from "@tally/core/solidIcons";
+import { SolidIcon } from "@/components/ui/SolidIcon";
 import { CategoryAvatar } from "@/components/transactions/CategoryAvatar";
 import { currentMonthParam, useBudgets } from "@/lib/queries/budgets";
 import { useCategories } from "@/lib/queries/categories";
@@ -44,21 +45,21 @@ export function CategoryMark({ id, name, size = 36 }: { id: string; name: string
 }
 
 /** An icon on a soft circle of its colour, like a category's. */
-export function Mark({ icon: Icon, hue, size = 36 }: { icon: LucideIcon; hue: Hue; size?: number }) {
+export function Mark({ icon, hue, size = 36 }: { icon: SolidIconKey; hue: Hue; size?: number }) {
   const { colorScheme } = useColorScheme();
   const color = useSeries()[SLOT[hue]]!;
   return (
     <View className="items-center justify-center" style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: withAlpha(color, colorScheme === "dark" ? 0.22 : 0.15) }} accessibilityElementsHidden importantForAccessibility="no">
-      <Icon size={Math.round(size * 0.5)} color={color} strokeWidth={2} />
+      <SolidIcon name={icon} size={Math.round(size * 0.56)} color={color} />
     </View>
   );
 }
 
-const EVENT: Record<ForecastEvent["kind"], { icon: LucideIcon; hue: Hue }> = {
-  income: { icon: ArrowDownLeft, hue: "green" },
-  bill: { icon: Receipt, hue: "orange" },
-  card: { icon: CreditCard, hue: "blue" },
-  loan: { icon: Landmark, hue: "violet" },
+const EVENT: Record<ForecastEvent["kind"], { icon: SolidIconKey; hue: Hue }> = {
+  income: { icon: "arrow-down-left", hue: "green" },
+  bill: { icon: "receipt", hue: "orange" },
+  card: { icon: "credit-card", hue: "blue" },
+  loan: { icon: "landmark", hue: "violet" },
 };
 
 export function EventMark({ kind }: { kind: ForecastEvent["kind"] }) {

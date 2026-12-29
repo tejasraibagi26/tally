@@ -39,6 +39,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { transactionIconKey, type CategoryIconKey } from "@tally/core/categoryIcon";
+import { SolidIcon } from "@/components/ui/SolidIcon";
 import { cn } from "@/lib/cn";
 
 /*
@@ -75,7 +76,8 @@ export function CategoryAvatar({
   size?: number;
   className?: string;
 }) {
-  const Icon = ICONS[transactionIconKey({ categoryName, pfcDetailed, isTransfer, uncategorized })];
+  const key = transactionIconKey({ categoryName, pfcDetailed, isTransfer, uncategorized });
+  const Icon = ICONS[key];
   const tone = isTransfer ? "var(--text-3)" : uncategorized ? "var(--warning)" : colorSlot ? `var(--series-${colorSlot})` : "var(--text-3)";
   return (
     <span
@@ -83,7 +85,9 @@ export function CategoryAvatar({
       className={cn("flex-none inline-flex items-center justify-center rounded-full", className)}
       style={{ width: size, height: size, color: tone, background: `color-mix(in srgb, ${tone} var(--cat-tint, 15%), transparent)` }}
     >
-      <Icon size={Math.round(size * 0.5)} strokeWidth={2} />
+      {/* Solid in the new look, outlined otherwise; app/calm.css shows one. */}
+      <Icon size={Math.round(size * 0.5)} strokeWidth={2} className="cat-line" />
+      <SolidIcon name={key} size={Math.round(size * 0.56)} className="cat-solid" />
     </span>
   );
 }

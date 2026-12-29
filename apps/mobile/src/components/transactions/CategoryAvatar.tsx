@@ -41,6 +41,8 @@ import {
   type LucideIcon,
 } from "lucide-react-native";
 import { transactionIconKey, type CategoryIconKey } from "@tally/core/categoryIcon";
+import { SolidIcon } from "@/components/ui/SolidIcon";
+import { useCalmLook } from "@/lib/look";
 import { chartSeries, withAlpha } from "@/theme/colors";
 import { useThemeColors } from "@/theme/useThemeColors";
 
@@ -80,7 +82,9 @@ export function CategoryAvatar({
   const { colorScheme } = useColorScheme();
   const dark = colorScheme === "dark";
   const series = dark ? chartSeries.dark : chartSeries.light;
-  const Icon = ICONS[transactionIconKey({ categoryName, pfcDetailed, isTransfer, uncategorized })];
+  const calm = useCalmLook();
+  const key = transactionIconKey({ categoryName, pfcDetailed, isTransfer, uncategorized });
+  const Icon = ICONS[key];
   const tone = isTransfer
     ? colors["text-3"]!
     : uncategorized
@@ -97,7 +101,7 @@ export function CategoryAvatar({
       accessibilityElementsHidden
       importantForAccessibility="no"
     >
-      <Icon size={Math.round(size * 0.5)} color={tone} strokeWidth={2} />
+      {calm ? <SolidIcon name={key} size={Math.round(size * 0.56)} color={tone} /> : <Icon size={Math.round(size * 0.5)} color={tone} strokeWidth={2} />}
     </View>
   );
 }

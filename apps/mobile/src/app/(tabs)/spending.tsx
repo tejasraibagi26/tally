@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { Href } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ListChecks, Plus, Tag, WandSparkles } from "lucide-react-native";
+import { ListChecks, Plus } from "lucide-react-native";
 import { formatCents } from "@tally/core/money";
 import { monthLastDay } from "@tally/core/budgetMath";
 import type { CategoryMonths } from "@tally/core/spendingRoom";
@@ -115,8 +115,8 @@ export default function SpendingScreen() {
           <Panel title="Money in and out"><MoneyInOut months={cash.data.months} /></Panel>
         )}
         <Panel title="Keep it tidy">
-          <Row first lead={<Mark icon={Tag} hue="pink" />} href="/tags" name="Tags" note="Group spending your own way, like a trip" />
-          <Row lead={<Mark icon={WandSparkles} hue="violet" />} href="/rules" name="Rules" note="Sort transactions automatically" />
+          <Row first lead={<Mark icon="tag" hue="pink" />} href="/tags" name="Tags" note="Group spending your own way, like a trip" />
+          <Row lead={<Mark icon="magic-wand" hue="violet" />} href="/rules" name="Rules" note="Sort transactions automatically" />
         </Panel>
       </CalmPage>
       <AddTransactionSheet visible={adding} onClose={() => setAdding(false)} />

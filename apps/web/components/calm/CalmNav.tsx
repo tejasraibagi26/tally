@@ -4,16 +4,19 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { ArrowLeftRight, CalendarRange, Flag, Landmark, type LucideIcon } from "lucide-react";
+import type { SolidIconKey } from "@tally/core/solidIcons";
+import { SolidIcon } from "@/components/ui/SolidIcon";
 import type { NavCounts } from "@/components/nav/SideNav";
 import { cn } from "@/lib/cn";
 
 /** The calm look's four sections. Every page of the app sits in one of them. */
-const SECTIONS: { href: string; label: string; icon: LucideIcon; pages: { href: string; label: string }[]; seasonal?: string }[] = [
-  { href: "/overview", label: "Goal", icon: Flag, pages: [] },
+const SECTIONS: { href: string; label: string; icon: LucideIcon; solid: SolidIconKey; pages: { href: string; label: string }[]; seasonal?: string }[] = [
+  { href: "/overview", label: "Goal", icon: Flag, solid: "flag", pages: [] },
   {
     href: "/spending",
     label: "Spending",
     icon: ArrowLeftRight,
+    solid: "arrow-left-right",
     pages: [
       { href: "/transactions", label: "Transactions" },
       { href: "/budgets", label: "Budgets" },
@@ -26,6 +29,7 @@ const SECTIONS: { href: string; label: string; icon: LucideIcon; pages: { href: 
     href: "/accounts",
     label: "Accounts",
     icon: Landmark,
+    solid: "landmark",
     pages: [
       { href: "/investments", label: "Investments" },
       { href: "/cards", label: "Credit cards" },
@@ -36,6 +40,7 @@ const SECTIONS: { href: string; label: string; icon: LucideIcon; pages: { href: 
     href: "/plan",
     label: "Plan",
     icon: CalendarRange,
+    solid: "calendar",
     pages: [
       { href: "/forecast", label: "Forecast" },
       { href: "/goals", label: "Goal settings" },
@@ -46,6 +51,11 @@ const SECTIONS: { href: string; label: string; icon: LucideIcon; pages: { href: 
     seasonal: "/year-in-review",
   },
 ];
+
+/** Solid for the section you're in, outlined for the rest. */
+function NavIcon({ section, on, size }: { section: (typeof SECTIONS)[number]; on: boolean; size: number }) {
+  return on ? <SolidIcon name={section.solid} size={size} /> : <section.icon size={size} strokeWidth={1.75} aria-hidden="true" />;
+}
 
 /** The page being looked at and the section it's in; neither on Settings. */
 function usePlace() {
@@ -64,13 +74,13 @@ function Alert({ counts }: { counts: NavCounts }) {
 
 /** The sidebar's links: the four sections, with their pages under them. */
 export function CalmNavList({ counts }: { counts: NavCounts }) {
-  const { isAt } = usePlace();
+  const { isAt, section } = usePlace();
   return (
     <div className="cm-nav">
       {SECTIONS.map((s) => (
         <div key={s.href}>
           <Link href={s.href} className="main" aria-current={isAt(s.href) ? "page" : undefined}>
-            <s.icon size={18} strokeWidth={1.75} aria-hidden="true" /> {s.label}
+            <NavIcon section={s} on={section === s} size={18} /> {s.label}
             {s.href === "/accounts" && <Alert counts={counts} />}
           </Link>
           {s.pages.map((p) => (
@@ -89,7 +99,7 @@ export function CalmTabs({ counts }: { counts: NavCounts }) {
     <nav className="cm-tabs" aria-label="Main">
       {SECTIONS.map((s) => (
         <Link key={s.href} href={s.href} className={cn(section === s && "in")} aria-current={section === s ? "true" : undefined}>
-          <s.icon size={22} strokeWidth={1.75} aria-hidden="true" />
+          <NavIcon section={s} on={section === s} size={22} />
           {s.label}
           {s.href === "/accounts" && <Alert counts={counts} />}
         </Link>

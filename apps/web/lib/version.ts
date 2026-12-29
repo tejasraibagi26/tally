@@ -797,7 +797,7 @@
  * 2.38.1: in the calm look, Year in review shows in January only
  * (featuredReviewYear), as it does everywhere else.
  */
-export const APP_VERSION = "2.38.3";
+export const APP_VERSION = "2.38.4";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build
