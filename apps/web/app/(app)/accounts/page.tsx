@@ -18,6 +18,11 @@ import { SyncFailureToast } from "@/components/plaid/SyncFailureToast";
 import { AccountsView } from "@/components/accounts/AccountsView";
 import { ConnectionHealth, type HealthLevel } from "@/components/accounts/ConnectionHealth";
 import type { ConnectionView } from "@/components/accounts/types";
+import { NetWorthRangeCard } from "@/components/goalview/NetWorthRangeCard";
+import { netWorthTrend } from "@/lib/networth";
+import { todayFor } from "@/lib/userTimezone";
+import { calmLook } from "@/lib/lookServer";
+import { cn } from "@/lib/cn";
 import { MOCK_MODE } from "@/lib/config";
 import { itemStatusToBadge } from "@/lib/freshness";
 import { toNetWorthCurrency, NET_WORTH_CURRENCY } from "@tally/core/fx";
@@ -154,10 +159,16 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
     }))
     .sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name));
 
+  // The calm look: net worth lives here, since its home is about the goal.
+  const calm = (await calmLook()) && items.length > 0;
+  const [trend, today] = calm ? await Promise.all([netWorthTrend(userId, 365), todayFor(userId)]) : [null, null];
+
   return (
     <div className="ui-page flex flex-col gap-6">
       <PageHeader
-        title="Accounts & connections"
+        title={calm ? "What you have" : "Accounts & connections"}
+        figure={calm ? <span className="money">{formatCents(totalAssets - totalLiabilities)}</span> : undefined}
+        figureContext={calm ? `net worth in ${NET_WORTH_CURRENCY}` : undefined}
         meta={[
           `${accounts.length} account${accounts.length === 1 ? "" : "s"}`,
           items.length > 0 && `${items.length} bank${items.length === 1 ? "" : "s"}`,
@@ -203,10 +214,11 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
         <>
           {/* gap-px over a border-colored ground draws the dividers, so they stay
               single lines however the four cells wrap (1, 2 or 4 columns). */}
-          <Card className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1.4fr] gap-px bg-border overflow-hidden">
-            <Figure label={`Net worth (${NET_WORTH_CURRENCY})`} value={formatCents(totalAssets - totalLiabilities)} />
-            <Figure label="Assets" value={formatCents(totalAssets)} className="text-positive" />
-            <Figure label="Debts" value={formatCents(totalLiabilities)} className="text-negative" />
+          {trend && today && <NetWorthRangeCard points={trend} netWorth={totalAssets - totalLiabilities} today={today} />}
+          <Card className={cn("grid grid-cols-1 sm:grid-cols-2 gap-px bg-border overflow-hidden", calm ? "lg:grid-cols-3" : "lg:grid-cols-[1.2fr_1fr_1fr_1.4fr]")}>
+            {!calm && <Figure label={`Net worth (${NET_WORTH_CURRENCY})`} value={formatCents(totalAssets - totalLiabilities)} />}
+            <Figure label={calm ? "What you own" : "Assets"} value={formatCents(totalAssets)} className="ui-balance text-positive" />
+            <Figure label={calm ? "What you owe" : "Debts"} value={formatCents(totalLiabilities)} className="ui-balance text-negative" />
             <ConnectionHealth banks={healthBanks} />
           </Card>
 

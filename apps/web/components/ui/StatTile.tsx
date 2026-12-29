@@ -31,7 +31,7 @@ export function StatTile({
       {delta && (
         <span
           className={cn(
-            "inline-flex items-center gap-1 text-xs font-medium w-fit px-1.5 py-0.5 rounded-full",
+            "ui-delta inline-flex items-center gap-1 text-xs font-medium w-fit px-1.5 py-0.5 rounded-full",
             delta.direction === delta.goodDirection ? "text-positive bg-positive-subtle" : "text-negative bg-negative-subtle",
           )}
         >

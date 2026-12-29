@@ -1,5 +1,8 @@
 /** Pure FIRE (Financial Independence, Retire Early) math. All money values are integer cents; rates are decimals (0.04, not 4). */
 
+/** The planner's starting assumptions, until someone changes them. */
+export const FIRE_DEFAULTS = { swr: 0.04, expectedReturn: 0.07, inflation: 0.02 };
+
 export function fireNumber(annualExpenses: number, swr: number): number {
   return annualExpenses / swr;
 }

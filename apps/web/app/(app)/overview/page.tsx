@@ -34,6 +34,8 @@ import { SavingLedger } from "@/components/goalview/SavingLedger";
 import { GoalCosts } from "@/components/goalview/GoalCosts";
 import { NetWorthRangeCard } from "@/components/goalview/NetWorthRangeCard";
 import { getUserTimezone } from "@/lib/userTimezone";
+import { calmLook } from "@/lib/lookServer";
+import { GoalHome } from "@/components/calm/GoalHome";
 import { todayInZone } from "@tally/core/zonedDate";
 import { monthSummary } from "@tally/core/budgetView";
 import { greetingFor, leftToSpendLine, onPaceDays } from "@tally/core/popView";
@@ -95,6 +97,18 @@ export default async function OverviewPage() {
           />
         </Card>
       </div>
+    );
+  }
+
+  // The calm look (lib/look.ts) has its own home, built around the goal.
+  if (await calmLook()) {
+    const [introSeen, seen, goal] = await Promise.all([goalsIntroSeen(userId), seenAnnouncements(userId), goalSummary(userId)]);
+    return (
+      <>
+        <GoalHome userId={userId} broken={items.filter((i) => i.status !== "healthy").map((i) => i.institutionName ?? "A bank")} />
+        <GoalIntroModal show={!introSeen && !goal} />
+        <ForecastIntroModal show={!seen.includes("forecast") && (introSeen || !!goal)} />
+      </>
     );
   }
 

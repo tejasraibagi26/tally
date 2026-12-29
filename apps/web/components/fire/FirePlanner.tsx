@@ -6,7 +6,7 @@ import { Info } from "lucide-react";
 import { ComposedChart, Area, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine, ReferenceDot, CartesianGrid } from "recharts";
 import { EdgeTick } from "@/components/charts/EdgeTick";
 import { formatCents, formatPercent } from "@tally/core/money";
-import {
+import { FIRE_DEFAULTS,
   ageAsOf,
   fireMilestones,
   fireNumber,
@@ -23,7 +23,6 @@ import { RangeSlider } from "@/components/ui/RangeSlider";
 import { SaveStatus } from "@/components/ui/SaveStatus";
 import type { FireAccount, FireSettingsView } from "@/lib/fire";
 
-const DEFAULTS = { swr: 0.04, expectedReturn: 0.07, inflation: 0.02 };
 /** Retirement age the not-reachable state solves for when no better target exists. */
 const TARGET_AGE = 55;
 const SAVE_DEBOUNCE_MS = 800;
@@ -68,9 +67,9 @@ export function FirePlanner({
   birthDate: string | null;
   today: string;
 }) {
-  const [swr, setSwr] = useState(saved?.swr ?? DEFAULTS.swr);
-  const [marketReturn, setMarketReturn] = useState(saved?.expectedReturn ?? DEFAULTS.expectedReturn);
-  const [inflation, setInflation] = useState(saved?.inflation ?? DEFAULTS.inflation);
+  const [swr, setSwr] = useState(saved?.swr ?? FIRE_DEFAULTS.swr);
+  const [marketReturn, setMarketReturn] = useState(saved?.expectedReturn ?? FIRE_DEFAULTS.expectedReturn);
+  const [inflation, setInflation] = useState(saved?.inflation ?? FIRE_DEFAULTS.inflation);
   const [expenses, setExpenses] = useState(saved?.annualExpensesOverride ?? defaultAnnualExpenses);
   const [saving, setSaving] = useState(saved?.monthlyContributionOverride ?? defaultMonthlyContribution);
   const [excluded, setExcluded] = useState<ReadonlySet<string>>(new Set(saved?.excludedAccountIds ?? []));
@@ -128,9 +127,9 @@ export function FirePlanner({
   }, [swr, marketReturn, inflation, expenses, saving, excluded, defaultAnnualExpenses, defaultMonthlyContribution]);
 
   function resetAll() {
-    setSwr(DEFAULTS.swr);
-    setMarketReturn(DEFAULTS.expectedReturn);
-    setInflation(DEFAULTS.inflation);
+    setSwr(FIRE_DEFAULTS.swr);
+    setMarketReturn(FIRE_DEFAULTS.expectedReturn);
+    setInflation(FIRE_DEFAULTS.inflation);
     setExpenses(defaultAnnualExpenses);
     setSaving(defaultMonthlyContribution);
     setExcluded(new Set());

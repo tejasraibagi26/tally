@@ -43,6 +43,7 @@
     "./tagView": "./src/tagView.ts",
     "./appLinks": "./src/appLinks.ts",
     "./categoryIcon": "./src/categoryIcon.ts",
+    "./goalPath": "./src/goalPath.ts",
     "./goalCost": "./src/goalCost.ts",
     "./budgetRunway": "./src/budgetRunway.ts",
     "./budgetStatus": "./src/budgetStatus.ts"

@@ -12,7 +12,7 @@ export { monthRange, shiftMonth, computeRemaining };
  * utilities") can roll up spend tagged to its children ("Internet and
  * cable", "Telephone", ...) without requiring a separate budget per child.
  */
-async function categoryRollupMap(userId: string): Promise<Map<string, string[]>> {
+export async function categoryRollupMap(userId: string): Promise<Map<string, string[]>> {
   const uc = userCategories(userId);
   const cats = await db
     .select({ id: uc.id, parentId: uc.parentId })
@@ -37,7 +37,7 @@ async function categoryRollupMap(userId: string): Promise<Map<string, string[]>>
   return rollup;
 }
 
-function rolledUpSpend(spend: Map<string, number>, rollup: Map<string, string[]>, categoryId: string): number {
+export function rolledUpSpend(spend: Map<string, number>, rollup: Map<string, string[]>, categoryId: string): number {
   const ids = rollup.get(categoryId) ?? [categoryId];
   return ids.reduce((sum, id) => sum + (spend.get(id) ?? 0), 0);
 }
@@ -66,9 +66,16 @@ async function ensureMonthSeeded(userId: string, month: string): Promise<void> {
     .limit(1);
   if (already) return;
 
-  const priorMonth = shiftMonth(month, -1);
+  await copyRecurringBudgets(userId, shiftMonth(month, -1), month);
+}
+
+/** The database, or a transaction on it. */
+type Db = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+/** Copies a month's budgets into another, leaving any already there alone. */
+async function copyRecurringBudgets(userId: string, from: string, to: string, on: Db = db): Promise<void> {
   // One-time budgets belong to their own month only.
-  const priorRows = await db
+  const rows = await on
     .select({
       categoryId: schema.budgets.categoryId,
       amount: schema.budgets.amount,
@@ -76,22 +83,69 @@ async function ensureMonthSeeded(userId: string, month: string): Promise<void> {
       isFixedAmount: schema.budgets.isFixedAmount,
     })
     .from(schema.budgets)
-    .where(and(eq(schema.budgets.userId, userId), eq(schema.budgets.month, priorMonth), eq(schema.budgets.isOneTime, false)));
-  if (priorRows.length === 0) return;
+    .where(and(eq(schema.budgets.userId, userId), eq(schema.budgets.month, from), eq(schema.budgets.isOneTime, false)));
+  if (rows.length === 0) return;
 
-  await db
+  await on
     .insert(schema.budgets)
-    .values(
-      priorRows.map((r) => ({
-        userId,
-        month,
-        categoryId: r.categoryId,
-        amount: r.amount,
-        rolloverEnabled: r.rolloverEnabled,
-        isFixedAmount: r.isFixedAmount,
-      })),
-    )
+    .values(rows.map((r) => ({ userId, month: to, ...r })))
     .onConflictDoNothing();
+}
+
+const monthRows = (userId: string, month: string, on: Db = db) =>
+  on.query.budgets.findMany({ where: and(eq(schema.budgets.userId, userId), eq(schema.budgets.month, month)) });
+
+export interface PlannedBudget {
+  month: string;
+  /** The category's budget for that month before this change; null when it had none. */
+  previous: number | null;
+  /** This change is what filled next month in. */
+  seeded: boolean;
+}
+
+/**
+ * Sets one category's budget for next month. A month with any budget in it is
+ * never filled in from the month before (ensureMonthSeeded), so saving this
+ * one row alone would lose every other budget on the 1st. An empty next month
+ * is filled in first.
+ */
+export async function planNextMonthBudget(userId: string, categoryId: string, amount: number): Promise<PlannedBudget> {
+  const current = await currentMonthFor(userId);
+  const month = shiftMonth(current, 1);
+  await ensureMonthSeeded(userId, current);
+  // All or nothing: a copied month without the change, or the reverse, would both be wrong.
+  return db.transaction(async (tx) => {
+    const seeded = (await monthRows(userId, month, tx)).length === 0;
+    if (seeded) await copyRecurringBudgets(userId, current, month, tx);
+    const before = (await monthRows(userId, month, tx)).find((r) => r.categoryId === categoryId);
+    await tx
+      .insert(schema.budgets)
+      .values({ userId, month, categoryId, amount })
+      .onConflictDoUpdate({ target: [schema.budgets.userId, schema.budgets.month, schema.budgets.categoryId], set: { amount } });
+    return { month, previous: before?.amount ?? null, seeded };
+  });
+}
+
+/**
+ * Undoes planNextMonthBudget. When it had filled next month in, that goes too,
+ * so later changes to this month still carry over -- unless something else in
+ * next month has been changed since.
+ */
+export async function undoPlannedBudget(userId: string, categoryId: string, { month, previous, seeded }: PlannedBudget): Promise<void> {
+  await db.transaction(async (tx) => {
+    const row = and(eq(schema.budgets.userId, userId), eq(schema.budgets.month, month), eq(schema.budgets.categoryId, categoryId));
+    if (previous == null) await tx.delete(schema.budgets).where(row);
+    else await tx.update(schema.budgets).set({ amount: previous }).where(row);
+    if (!seeded) return;
+
+    const key = (r: { categoryId: string; amount: number; rolloverEnabled: boolean; isFixedAmount: boolean; isOneTime: boolean }) =>
+      [r.categoryId, r.amount, r.rolloverEnabled, r.isFixedAmount, r.isOneTime].join();
+    const [now, next] = await Promise.all([monthRows(userId, shiftMonth(month, -1), tx), monthRows(userId, month, tx)]);
+    const source = new Set(now.filter((r) => !r.isOneTime).map(key));
+    if (next.length === source.size && next.every((r) => source.has(key(r)))) {
+      await tx.delete(schema.budgets).where(and(eq(schema.budgets.userId, userId), eq(schema.budgets.month, month)));
+    }
+  });
 }
 
 /** True for a transaction that has split lines -- its spend belongs to the lines' categories, not its own. */

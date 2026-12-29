@@ -20,6 +20,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { CalmNavList } from "@/components/calm/CalmNav";
 import { featuredReviewYear } from "@tally/core/yearReview";
 import { LogoMark } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -192,11 +193,14 @@ export function SideNav({
   user,
   counts,
   mockMode,
+  calm,
   onClose,
 }: {
   user: { name: string | null; email: string };
   counts: NavCounts;
   mockMode: boolean;
+  /** The calm look's four sections in place of the groups below (components/calm/CalmNav.tsx). */
+  calm?: boolean;
   /** Present only when rendered inside the mobile drawer (components/nav/MobileNav.tsx) — shows a close button. */
   onClose?: () => void;
 }) {
@@ -221,7 +225,8 @@ export function SideNav({
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto">
-        {navGroups(counts).map((group, i) => (
+        {calm && <CalmNavList counts={counts} />}
+        {!calm && navGroups(counts).map((group, i) => (
           <div key={group.label ?? "top"} className="flex flex-col gap-2.5">
             {i > 0 && <div className="h-px bg-border mx-2" />}
             <div className="flex flex-col gap-[2px]">

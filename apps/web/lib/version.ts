@@ -788,8 +788,13 @@
  *
  * 2.37.12: the homepage hero stacks on desktop, so its shots keep to the same
  * 1120px grid as the sections below instead of running past it.
+ *
+ * 2.38.0: a pilot of the calm look, off by default, turned on per browser in
+ * Settings > Display (lib/look.ts): its own themes (app/calm.css), a goal-first
+ * home, Spending and Plan pages, and four sections in the menu
+ * (components/calm).
  */
-export const APP_VERSION = "2.37.12";
+export const APP_VERSION = "2.38.0";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import localFont from "next/font/local";
 import "./globals.css";
+import "./calm.css";
 import { auth } from "@/lib/auth";
 import { prefersGoalView } from "@/lib/goalView";
+import { CALM } from "@/lib/look";
+import { calmLook } from "@/lib/lookServer";
 
 // Self-hosted (app/fonts, Latin subset, SIL OFL) rather than next/font/google:
 // fetching from Google at build time failed intermittently ("An error occurred
@@ -88,8 +91,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const session = await auth().catch(() => null);
   const userId = (session?.user as { id?: string } | undefined)?.id;
   const quiet = userId ? await prefersGoalView(userId).catch(() => true) : true;
+  // The calm look pilot (lib/look.ts): signed-in pages only, and it sits on
+  // top of the quiet skin, so it brings that along even for classic accounts.
+  const calm = !!userId && (await calmLook());
   return (
-    <html lang="en" data-theme="light" data-ui="pop" data-skin={quiet ? "quiet" : undefined} data-hide-amounts="false" suppressHydrationWarning>
+    <html lang="en" data-theme="light" data-ui="pop" data-skin={quiet || calm ? "quiet" : undefined} data-look={calm ? CALM : undefined} data-hide-amounts="false" suppressHydrationWarning>
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: PRIVACY_INIT_SCRIPT }} />

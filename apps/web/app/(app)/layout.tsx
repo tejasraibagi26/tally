@@ -7,6 +7,8 @@ import { SideNav } from "@/components/nav/SideNav";
 import { MobileNav } from "@/components/nav/MobileNav";
 import { Toaster } from "@/components/ui/Toaster";
 import { BootSplash } from "@/components/BootSplash";
+import { CalmPages, CalmTabs } from "@/components/calm/CalmNav";
+import { calmLook } from "@/lib/lookServer";
 import { MOCK_MODE } from "@/lib/config";
 import { DemoBanner } from "@/components/demo/DemoBanner";
 import { DemoReadOnlyNotice } from "@/components/demo/DemoReadOnlyNotice";
@@ -20,6 +22,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!session?.user) redirect("/login");
 
   const userId = (session.user as { id: string }).id;
+  const calm = await calmLook();
   const isDemo = (session.user as { demo?: boolean }).demo === true;
   // Matches the Transactions page's own default (unfiltered) view, which
   // defaults to the current month — this nav badge should read as "how many
@@ -80,11 +83,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {isDemo && <DemoBanner />}
       <div className="flex flex-col lg:flex-row flex-1 min-h-0">
         <div className="hidden lg:flex lg:flex-none">
-          <SideNav user={navUser} counts={navCounts} mockMode={MOCK_MODE} />
+          <SideNav user={navUser} counts={navCounts} mockMode={MOCK_MODE} calm={calm} />
         </div>
-        <MobileNav user={navUser} counts={navCounts} mockMode={MOCK_MODE} />
+        <MobileNav user={navUser} counts={navCounts} mockMode={MOCK_MODE} calm={calm} />
         <div className="flex-1 flex flex-col min-w-0 min-h-0">
+          {calm && <CalmPages />}
           <main className="flex-1 min-w-0 overflow-y-auto">{children}</main>
+          {calm && <CalmTabs counts={navCounts} />}
         </div>
       </div>
       {isDemo && <DemoReadOnlyNotice />}
