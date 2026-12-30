@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiGet, apiPatch } from "@/lib/api";
 import type { Forecast, ForecastRange } from "@tally/core/forecast";
 
@@ -23,6 +23,8 @@ export function useForecast(days?: ForecastRange) {
   return useQuery({
     queryKey: ["forecast", days ?? "saved"],
     queryFn: () => apiGet<ForecastResult>(days ? `/api/forecast?days=${days}` : "/api/forecast"),
+    // The last range stays up while the next one loads.
+    placeholderData: keepPreviousData,
   });
 }
 

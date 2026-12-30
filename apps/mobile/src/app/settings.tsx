@@ -22,6 +22,7 @@ import { TallyDialog, DialogError } from "@/components/ui/TallyDialog";
 import { Toast } from "@/components/ui/Toast";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
+import { IconCircle } from "@/components/ui/IconCircle";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { type AppearanceMode, applyAppearanceMode, getStoredAppearanceMode, storeAppearanceMode } from "@/theme/appearance";
 import { hairline } from "@/theme/colors";
@@ -87,11 +88,7 @@ function Row({
   const tint = destructive ? colors.negative! : colors["text-2"]!;
   const body = (
     <View className="flex-row items-center gap-3 px-3.5" style={[{ minHeight: 48 }, first ? null : { borderTopWidth: 1, borderTopColor: hairline(colors) }]}>
-      <View
-        style={{ width: 28, height: 28, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: destructive ? colors["negative-subtle"] : colors.sunken }}
-      >
-        {icon(tint)}
-      </View>
+      <IconCircle tone={destructive ? "negative" : undefined}>{icon(tint)}</IconCircle>
       <Text className={destructive ? "font-ui-medium text-negative flex-1" : "font-ui-medium text-text flex-1"} style={{ fontSize: rf(15) }} numberOfLines={1}>
         {label}
       </Text>

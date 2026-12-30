@@ -38,9 +38,13 @@ export function TransparentHeader({ options, back }: NativeStackHeaderProps) {
       style={{ paddingTop: insets.top, height: insets.top + ANDROID_HEADER_HEIGHT, paddingLeft: back ? 4 : 20, paddingRight: 12 }}
     >
       {back && <NativeBackButton />}
-      <Text className="font-ui-semibold text-text flex-1" style={{ fontSize: rf(20), marginLeft: back ? 6 : 0 }} numberOfLines={1}>
-        {title}
-      </Text>
+      {typeof options.headerTitle === "function" ? (
+        <View className="flex-1 items-center">{options.headerTitle({ children: options.title ?? "", tintColor: colors.text })}</View>
+      ) : (
+        <Text className="font-ui-semibold text-text flex-1" style={{ fontSize: rf(20), marginLeft: back ? 6 : 0 }} numberOfLines={1}>
+          {title}
+        </Text>
+      )}
       {options.headerRight?.({ tintColor: colors.brand, canGoBack: back != null })}
     </View>
   );

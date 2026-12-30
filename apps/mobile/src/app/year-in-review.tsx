@@ -13,7 +13,7 @@ import { MoneyText } from "@/components/ui/MoneyText";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 import { todayISO } from "@/lib/today";
 import { chartSeries } from "@/theme/colors";
 
@@ -48,14 +48,14 @@ export default function YearInReviewScreen() {
   const r = q.data;
   const { colorScheme } = useColorScheme();
   const series = chartSeries[colorScheme === "dark" ? "dark" : "light"];
-  const figure = { fontSize: rf(26), lineHeight: rf(30) };
+  const figure = { fontSize: rf(26), lineHeight: rf(30), letterSpacing: tight(26) };
 
   const heroBody = r && (
     <View className="gap-2">
       <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(12) }}>Net worth {r.inProgress ? "so far this year" : `in ${r.year}`}</Text>
       {r.netWorth ? (
         <>
-          <MoneyText cents={r.netWorth.change} signed className={`font-display ${r.netWorth.change >= 0 ? "text-text" : "text-negative"}`} style={{ fontSize: rf(40), lineHeight: rf(44) }} />
+          <MoneyText cents={r.netWorth.change} signed className={`font-display ${r.netWorth.change >= 0 ? "text-text" : "text-negative"}`} style={{ fontSize: rf(40), letterSpacing: tight(40), lineHeight: rf(44) }} />
           <Text className="font-ui text-text-2" style={{ fontSize: rf(14) }}>
             From <MoneyText cents={r.netWorth.start} className="text-text-2" style={{ fontSize: rf(14) }} /> {r.netWorth.fromJan1 ? "on Jan 1" : `on ${shortDate(r.netWorth.startDate)}, when tracking began,`} to <MoneyText cents={r.netWorth.now} className="text-text-2" style={{ fontSize: rf(14) }} />.
           </Text>

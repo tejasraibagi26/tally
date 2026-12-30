@@ -22,7 +22,7 @@ import { useSync, useRefreshItemBalances } from "@/lib/queries/plaid";
 import { usePlaidLink } from "@/lib/usePlaidLink";
 import { ago } from "@tally/core/connectionState";
 import { chartSeries, withAlpha } from "@/theme/colors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useColorScheme } from "nativewind";
 
@@ -211,7 +211,7 @@ export default function InvestmentsScreen() {
             <Text className="font-ui-medium text-text-3" style={label}>
               {scrubbed ? new Date(`${scrubbed.date}T00:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "Portfolio value"}
             </Text>
-            <MoneyText cents={scrubbed ? scrubbed.value : data.value} className="font-display text-text" style={{ fontSize: rf(36) }} />
+            <MoneyText cents={scrubbed ? scrubbed.value : data.value} className="font-display text-text" style={{ fontSize: rf(36), letterSpacing: tight(36) }} />
             {enough &&
               (scrubbed ? (
                 <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>

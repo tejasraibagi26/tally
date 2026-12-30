@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { CalendarCheck } from "lucide-react-native";
 import { FIRE_DEFAULTS, fireNumber, realReturn, yearsToFire } from "@tally/core/fireMath";
 import { timeliness } from "@tally/core/goalPath";
 import { formatCents } from "@tally/core/money";
@@ -41,7 +40,7 @@ export default function PlanScreen() {
 
   return (
     <CalmPage title="Plan" refreshing={refreshing} onRefresh={refresh}>
-      {reviewYear != null && <Notice href={`/year-in-review?year=${reviewYear}`} action="See it" icon={CalendarCheck}>{`Your ${reviewYear} in review is ready`}</Notice>}
+      {reviewYear != null && <Notice href={`/year-in-review?year=${reviewYear}`} action="See it" lead={<Mark icon="calendar-check" hue="green" />}>{`Your ${reviewYear} in review is ready`}</Notice>}
       {failed ? (
         <NotLoaded onRetry={refresh} />
       ) : (

@@ -1,7 +1,7 @@
 import { useRef, type ReactNode } from "react";
 import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { useScrollToTop, type Href } from "expo-router";
-import { ChevronRight, Ellipsis, Eye, EyeOff, type LucideIcon } from "lucide-react-native";
+import { ChevronRight, Ellipsis, Eye, EyeOff } from "lucide-react-native";
 import { formatCents } from "@tally/core/money";
 import { Card } from "@/components/ui/Card";
 import { NativeIconButton } from "@/components/ui/NativeIconButton";
@@ -12,7 +12,7 @@ import { useRouter } from "@/lib/useAppRouter";
 import { useTabBarBottomClearance } from "@/lib/useTabBarBottomClearance";
 import { useTabContentTop } from "@/lib/tabScreen";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 
 /* Shared pieces of the new look's own screens: web's components/calm/ui.tsx. */
 
@@ -95,7 +95,7 @@ export function Panel({ title, action, lead, children }: { title: string; lead?:
 export function Lead({ children, unit }: { children: ReactNode; unit?: string }) {
   const rf = useRF();
   return (
-    <Text className="font-display text-text mt-2" numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: rf(30), lineHeight: rf(37), letterSpacing: -0.6, fontVariant: ["tabular-nums"] }}>
+    <Text className="font-display text-text mt-2" numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: rf(30), lineHeight: rf(37), letterSpacing: tight(30), fontVariant: ["tabular-nums"] }}>
       {children}
       {unit && <Text className="font-ui text-text-3" style={{ fontSize: rf(15), letterSpacing: 0 }}> {unit}</Text>}
     </Text>
@@ -108,7 +108,7 @@ export function Headline({ label, children }: { label: string; children: ReactNo
   return (
     <View className="mt-1">
       <Text className="font-ui text-text-3" style={{ fontSize: rf(15) }}>{label}</Text>
-      <Text className="font-display text-text" numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: rf(44), lineHeight: rf(54), letterSpacing: -1.2, fontVariant: ["tabular-nums"] }}>{children}</Text>
+      <Text className="font-display text-text" numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: rf(44), lineHeight: rf(54), letterSpacing: tight(44), fontVariant: ["tabular-nums"] }}>{children}</Text>
     </View>
   );
 }
@@ -186,13 +186,12 @@ export function Line({ name, note, amount, lead, gain = false, onPress }: { name
 }
 
 /** The one line at the top of a page when something needs the user. */
-export function Notice({ href, action, icon: Icon, children }: { href: string; action: string; icon: LucideIcon; children: string }) {
+export function Notice({ href, action, lead, children }: { href: string; action: string; lead: ReactNode; children: string }) {
   const router = useRouter();
-  const colors = useThemeColors();
   const rf = useRF();
   return (
-    <Pressable onPress={() => router.push(href as Href)} accessibilityRole="button" accessibilityLabel={`${children}. ${action}`} className="flex-row items-center gap-2.5 active:opacity-60" style={{ minHeight: 44 }}>
-      <Icon size={18} color={colors.brand} strokeWidth={1.75} />
+    <Pressable onPress={() => router.push(href as Href)} accessibilityRole="button" accessibilityLabel={`${children}. ${action}`} className="flex-row items-center gap-3 active:opacity-60" style={{ minHeight: 44 }}>
+      {lead}
       <Text className="font-ui text-text-2 flex-1" style={{ fontSize: rf(15) }}>{children}</Text>
       <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(15) }}>{action}</Text>
     </Pressable>

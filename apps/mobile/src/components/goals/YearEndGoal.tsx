@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { View, Text, ScrollView, TextInput, Pressable, Alert } from "react-native";
+import { View, Text, TextInput, Pressable, Alert } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useRouter } from "@/lib/useAppRouter";
 import { ChevronRight, Info, Target } from "lucide-react-native";
@@ -38,27 +38,25 @@ function parseCents(s: string) {
  * the More sheet). Mobile's counterpart of web's /goals. Reworked in mobile
  * v2.15.1: the goal and its pace lead, then where to find the money, then
  * the goal's own settings as rows -- the target edits in a sheet, removing
- * it asks first. Without a goal, one card sets it. The screen's header and
- * tabs sit above, so nothing here pads for the header.
+ * it asks first. Without a goal, one card sets it. The screen
+ * (app/goals.tsx) owns the header, the tabs and the scroll.
  */
-export function YearEndGoal() {
+export function YearEndGoal({ onLock }: { onLock: (locked: boolean) => void }) {
   const goal = useGoal();
   const [howOpen, setHowOpen] = useState(false);
   const g = goal.data?.goal ?? null;
 
   return (
-    <View className="flex-1">
+    <View>
       {goal.isLoading ? (
-        <View className="px-5 gap-4">
+        <View className="gap-4">
           <Skeleton style={{ height: 190, borderRadius: 12 }} />
           <Skeleton style={{ height: 240, borderRadius: 12 }} />
         </View>
       ) : goal.isError && !goal.data ? (
-        <View className="px-5">
-          <NotLoaded onRetry={goal.refetch} />
-        </View>
+        <NotLoaded onRetry={goal.refetch} />
       ) : g ? (
-        <WithGoal onHow={() => setHowOpen(true)} />
+        <WithGoal onHow={() => setHowOpen(true)} onLock={onLock} />
       ) : (
         <SetGoal onHow={() => setHowOpen(true)} />
       )}
@@ -111,7 +109,7 @@ function SetGoal({ onHow }: { onHow: () => void }) {
   }
 
   return (
-    <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 12, paddingBottom: 40 }}>
+    <View className="gap-3">
       <Card className="p-5 gap-4">
         <View className="w-12 h-12 rounded-control bg-brand-subtle items-center justify-center border-button border-ink">
           <Target size={24} color={colors.brand} strokeWidth={1.75} />
@@ -145,12 +143,12 @@ function SetGoal({ onHow }: { onHow: () => void }) {
         <PillButton label="Set goal" onPress={submit} loading={save.isPending} disabled={!amount.trim()} />
       </Card>
       <HowLink onPress={onHow} />
-    </ScrollView>
+    </View>
   );
 }
 
 /** A goal is set: the verdict, the pace, where to find it, then its settings. */
-function WithGoal({ onHow }: { onHow: () => void }) {
+function WithGoal({ onHow, onLock }: { onHow: () => void; /** A finger on the chart locks the page so dragging along the line reads it instead of scrolling. */ onLock: (locked: boolean) => void }) {
   const router = useRouter();
   const colors = useThemeColors();
   const rf = useRF();
@@ -159,8 +157,6 @@ function WithGoal({ onHow }: { onHow: () => void }) {
   const trend = useNetWorthTrend();
   const save = useSaveGoal();
   const remove = useRemoveGoal();
-  // A finger on the chart locks the page so dragging along the line reads it instead of scrolling.
-  const [scrubbing, setScrubbing] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [nextOpen, setNextOpen] = useState(false);
   const [draft, setDraft] = useState("");
@@ -215,7 +211,7 @@ function WithGoal({ onHow }: { onHow: () => void }) {
 
   return (
     <>
-      <ScrollView className="flex-1" scrollEnabled={!scrubbing} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 16, paddingBottom: 40 }}>
+      <View className="gap-4">
         <GoalCard summary={goal.data} showCurrent linked={false} />
 
         {p && points.length > 1 && (
@@ -225,7 +221,7 @@ function WithGoal({ onHow }: { onHow: () => void }) {
               <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>Pace is net worth&apos;s average change over the last 3 full months.</Text>
             </View>
             {/* Edge to edge of the card: the card has no side padding here. */}
-            <GoalChart points={points} projected={p.projected} deadline={g.deadline} target={g.targetCents} onScrubbingChange={setScrubbing} />
+            <GoalChart points={points} projected={p.projected} deadline={g.deadline} target={g.targetCents} onScrubbingChange={onLock} />
           </Card>
         )}
 
@@ -267,7 +263,7 @@ function WithGoal({ onHow }: { onHow: () => void }) {
           <GoalRow label="Remove goal" tone="negative" onPress={remove.isPending ? undefined : confirmRemove} />
         </Card>
         <HowLink onPress={onHow} />
-      </ScrollView>
+      </View>
 
       <FormSheet
         visible={editOpen}

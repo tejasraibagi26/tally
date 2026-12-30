@@ -18,7 +18,7 @@ import { useLiabilities } from "@/lib/queries/liabilities";
 import { cardRows, nextPayment, shortDate, type CardRowData } from "@/lib/cards";
 import { usePrivacy } from "@/lib/PrivacyContext";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 import { hairline } from "@/theme/colors";
 
 /**
@@ -140,7 +140,7 @@ export default function CardsScreen() {
               <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(12) }}>
                 You owe across {rows.length} card{rows.length === 1 ? "" : "s"}
               </Text>
-              <Text className="font-display text-text" style={{ fontSize: rf(40), lineHeight: rf(44), fontVariant: ["tabular-nums"] }}>
+              <Text className="font-display text-text" style={{ fontSize: rf(40), letterSpacing: tight(40), lineHeight: rf(44), fontVariant: ["tabular-nums"] }}>
                 {hidden ? "$•••••" : formatCents(owed)}
               </Text>
               {util?.utilization != null && health && (

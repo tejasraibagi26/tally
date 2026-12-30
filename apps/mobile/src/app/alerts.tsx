@@ -3,6 +3,7 @@ import { SkeletonList } from "@/components/ui/Skeleton";
 import { View, Text, ScrollView, TextInput, Switch, KeyboardAvoidingView, Platform } from "react-native";
 import { PieChart, Receipt, Repeat, Landmark, Target, PiggyBank, TrendingDown, type LucideIcon } from "lucide-react-native";
 import { Card } from "@/components/ui/Card";
+import { IconCircle } from "@/components/ui/IconCircle";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -42,7 +43,7 @@ function HistoryRow({ alert, isLast }: { alert: AlertHistoryItem; isLast: boolea
   const failed = alert.email?.status === "failed";
   return (
     <View className="flex-row items-start gap-3 py-3.5" style={!isLast ? { borderBottomWidth: 1, borderBottomColor: hairline(colors) } : undefined}>
-      <Icon size={17} color={colors["text-3"]} strokeWidth={1.75} style={{ marginTop: 2 }} />
+      <IconCircle><Icon size={15} color={colors["text-2"]} strokeWidth={2} /></IconCircle>
       <View className="flex-1 gap-0.5 min-w-0">
         <Text className="font-ui-medium text-text" style={{ fontSize: rf(15) }}>{alert.title}</Text>
         <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>{alert.body}</Text>
@@ -142,7 +143,7 @@ export default function AlertsScreen() {
                   className="flex-row items-center gap-3 py-4"
                   style={i < TYPES.length - 1 ? { borderBottomWidth: 1, borderBottomColor: hairline(colors) } : undefined}
                 >
-                  <Icon size={18} color={colors["text-2"]} strokeWidth={1.75} />
+                  <IconCircle><Icon size={15} color={colors["text-2"]} strokeWidth={2} /></IconCircle>
                   <View className="flex-1 gap-0.5">
                     <Text className="font-ui-medium text-text" style={{ fontSize: rf(15) }}>{label}</Text>
                     <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>{description}</Text>

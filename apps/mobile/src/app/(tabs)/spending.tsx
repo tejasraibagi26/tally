@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { Href } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ListChecks, Plus } from "lucide-react-native";
+import { Plus } from "lucide-react-native";
 import { formatCents } from "@tally/core/money";
 import { monthLastDay } from "@tally/core/budgetMath";
 import type { CategoryMonths } from "@tally/core/spendingRoom";
@@ -61,7 +61,7 @@ export default function SpendingScreen() {
   return (
     <>
       <CalmPage title="Spending" refreshing={refreshing} onRefresh={refresh} actions={<NativeIconButton icon={Plus} label="Add transaction" onPress={() => setAdding(true)} />}>
-        {toReview > 0 && <Notice href="/transactions/review" action="Review" icon={ListChecks}>{`${toReview} new transaction${toReview === 1 ? "" : "s"} to check`}</Notice>}
+        {toReview > 0 && <Notice href="/transactions/review" action="Review" lead={<Mark icon="list-checks" hue="orange" />}>{`${toReview} new transaction${toReview === 1 ? "" : "s"} to check`}</Notice>}
         {room.data && cash.data ? (
           <>
             <View>

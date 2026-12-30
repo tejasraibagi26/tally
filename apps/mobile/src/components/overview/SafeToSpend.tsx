@@ -13,7 +13,7 @@ import { MoneyText } from "@/components/ui/MoneyText";
 import { Sheet } from "@/components/ui/Sheet";
 import { useStickerShadow } from "@/components/ui/Card";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 import { hairline } from "@/theme/colors";
 
 /*
@@ -99,7 +99,7 @@ export function SafeToSpendCard({
           <ChevronRight size={17} color={colors["text-3"]} strokeWidth={1.75} />
         </View>
         <View className="flex-row items-baseline flex-wrap" style={{ columnGap: 10 }}>
-          <MoneyText cents={s.amount} className={`font-display ${short ? "text-negative" : "text-text"}`} style={{ fontSize: rf(30), lineHeight: rf(34) }} />
+          <MoneyText cents={s.amount} className={`font-display ${short ? "text-negative" : "text-text"}`} style={{ fontSize: rf(30), letterSpacing: tight(30), lineHeight: rf(34) }} />
         </View>
         <Text className="font-ui text-text-2" style={{ fontSize: rf(14), lineHeight: rf(19) }}>
           {line.before}
@@ -156,7 +156,7 @@ export function SpendCard({ budget, s, initiallyOpen = false }: { budget: MonthS
           <ChevronRight size={17} color={colors["text-3"]} strokeWidth={1.75} />
         </View>
         <View className="flex-row items-baseline flex-wrap" style={{ columnGap: 6 }}>
-          <Text className={`font-display ${short ? "text-negative" : "text-text"}`} style={{ fontSize: rf(36), lineHeight: rf(39), fontVariant: ["tabular-nums"] }}>{amount}</Text>
+          <Text className={`font-display ${short ? "text-negative" : "text-text"}`} style={{ fontSize: rf(36), letterSpacing: tight(36), lineHeight: rf(39), fontVariant: ["tabular-nums"] }}>{amount}</Text>
           {!short && <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(15) }}>a day</Text>}
         </View>
         <View className="gap-0.5">
@@ -223,7 +223,7 @@ export function SafeToSpendSheet({ s: next, onClose, forecastLink }: { s: SafeTo
         <ScrollView className="px-5" contentContainerStyle={{ paddingTop: 4, paddingBottom: 8, gap: 10 }}>
           <View className="gap-1">
             <Text className="font-ui-semibold text-text-3" style={{ fontSize: rf(14) }}>Safe to spend</Text>
-            <MoneyText cents={s.amount} className={`font-display ${s.amount < 0 ? "text-negative" : "text-text"}`} style={{ fontSize: rf(36), lineHeight: rf(42) }} />
+            <MoneyText cents={s.amount} className={`font-display ${s.amount < 0 ? "text-negative" : "text-text"}`} style={{ fontSize: rf(36), letterSpacing: tight(36), lineHeight: rf(42) }} />
             <Text className="font-ui text-text-2" style={{ fontSize: rf(14) }}>
               Today – {shortDate(s.window.end)} · {s.window.days} day{s.window.days === 1 ? "" : "s"}
               {s.perDay != null ? ` · ~${fmt(Math.floor(s.perDay / 100) * 100)} a day` : ""}

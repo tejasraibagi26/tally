@@ -9,7 +9,7 @@ import { todayISO } from "@/lib/today";
 import { TallyMarks } from "@/components/ui/TallyMarks";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useStickerShadow } from "@/components/ui/Card";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 
 /*
  * Overview's Pop pieces (mobile's copy of web's
@@ -57,7 +57,7 @@ export function OnPaceCard({ streak, dailyPace }: { streak: number; dailyPace: n
           {/* One group at most: the number beside it carries the count, and more
               groups squeeze the line onto two rows as the month goes on. */}
           {streak > 0 && <TallyMarks count={streak} max={5} height={24} color={ink} accent={colors.brand!} />}
-          <Text className="font-display" style={{ color: ink, fontSize: rf(26), lineHeight: rf(32), fontVariant: ["tabular-nums"] }}>{streak}</Text>
+          <Text className="font-display" style={{ color: ink, fontSize: rf(26), letterSpacing: tight(26), lineHeight: rf(32), fontVariant: ["tabular-nums"] }}>{streak}</Text>
           <Text className="font-ui-semibold flex-1" style={{ color: ink, fontSize: rf(13) }}>
             of {finishedDays(today)} {finishedDays(today) === 1 ? "day" : "days"} under your {formatCents(dailyPace)} pace
           </Text>

@@ -18,7 +18,7 @@ import { chartSeries } from "@/theme/colors";
 import { StatusBarFade } from "@/components/ui/StatusBarFade";
 import { useTabBarBottomClearance } from "@/lib/useTabBarBottomClearance";
 import { useTabContentTop } from "@/lib/tabScreen";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 import { AddBudgetSheet } from "@/components/AddBudgetSheet";
 import { TabHeader } from "@/components/ui/TabHeader";
 import { GoalBudgetLine } from "@/components/overview/GoalCard";
@@ -161,7 +161,7 @@ export default function BudgetsScreen() {
               {ctx.phase === "past" ? (
                 <>
                   <Text className="font-ui-medium text-text-3" style={label}>{monthLabel(month).split(" ")[0]} · finished</Text>
-                  <Text className="font-display" style={{ fontSize: rf(36), color: summary.left < 0 ? colors.negative : colors.positive }}>
+                  <Text className="font-display" style={{ fontSize: rf(36), letterSpacing: tight(36), color: summary.left < 0 ? colors.negative : colors.positive }}>
                     {fmtBudget(Math.abs(summary.left))} {summary.left < 0 ? "over" : "under"}
                   </Text>
                   <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>
@@ -172,7 +172,7 @@ export default function BudgetsScreen() {
               ) : (
                 <>
                   <Text className="font-ui-medium text-text-3" style={label}>{summary.left < 0 ? "Over budget" : "Left to spend"}</Text>
-                  <Text className="font-display" style={{ fontSize: rf(36), color: summary.left < 0 ? colors.negative : colors.text }}>{fmtBudget(Math.abs(summary.left))}</Text>
+                  <Text className="font-display" style={{ fontSize: rf(36), letterSpacing: tight(36), color: summary.left < 0 ? colors.negative : colors.text }}>{fmtBudget(Math.abs(summary.left))}</Text>
                   <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>
                     {summary.perDay != null ? `About ${formatWholeDollars(Math.floor(summary.perDay / 100) * 100)} a day for ${summary.daysLeft} days · ` : ""}
                     {fmtBudget(summary.spent)} of {fmtBudget(summary.budgeted)}

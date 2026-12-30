@@ -15,7 +15,7 @@ import { useTransactions } from "@/lib/queries/transactions";
 import { cardRows, shortDate, type CardRowData } from "@/lib/cards";
 import { usePrivacy } from "@/lib/PrivacyContext";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 import { hairline } from "@/theme/colors";
 import { todayISO } from "@/lib/today";
 
@@ -105,7 +105,7 @@ function Header({ row, hidden }: { row: CardRowData; hidden: boolean }) {
         </View>
       </View>
       <View className="gap-1.5">
-        <Text className="font-display" style={{ fontSize: rf(40), lineHeight: rf(44), fontVariant: ["tabular-nums"], color: c.currentBalance < 0 ? colors.positive : colors.text }}>
+        <Text className="font-display" style={{ fontSize: rf(40), letterSpacing: tight(40), lineHeight: rf(44), fontVariant: ["tabular-nums"], color: c.currentBalance < 0 ? colors.positive : colors.text }}>
           {hidden ? "$•••••" : c.currentBalance < 0 ? `${formatCents(-c.currentBalance)} credit` : formatCents(c.currentBalance)}
         </Text>
         <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>
@@ -290,7 +290,7 @@ function LimitSheet({ row, visible, onClose }: { row: CardRowData; visible: bool
           {row.card.mask ? ` ····${row.card.mask}` : ""} · {row.card.creditLimitIsManual ? "a limit you set" : `${row.bankName} didn't report a limit`}
         </Text>
         <View className="flex-row items-center rounded-control border-field border-field-line px-4" style={{ backgroundColor: colors["surface-2"], height: 56 }}>
-          <Text className="font-display text-text-3" style={{ fontSize: rf(26) }}>$</Text>
+          <Text className="font-display text-text-3" style={{ fontSize: rf(26), letterSpacing: tight(26) }}>$</Text>
           <TextInput
             value={text}
             onChangeText={(t) => setText(t.replace(/[^0-9.]/g, ""))}
@@ -299,7 +299,7 @@ function LimitSheet({ row, visible, onClose }: { row: CardRowData; visible: bool
             placeholder="0"
             placeholderTextColor={colors["text-3"]}
             className="flex-1 font-display text-text"
-            style={{ fontSize: rf(26), paddingVertical: 0, marginLeft: 4 }}
+            style={{ fontSize: rf(26), letterSpacing: tight(26), paddingVertical: 0, marginLeft: 4 }}
             accessibilityLabel="Credit limit in dollars"
           />
         </View>

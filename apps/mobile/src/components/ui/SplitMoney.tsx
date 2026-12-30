@@ -1,7 +1,7 @@
 import { Text } from "react-native";
 import { formatCents } from "@tally/core/money";
 import { usePrivacy } from "@/lib/PrivacyContext";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 
 /**
  * A display-size amount (Bricolage, like every number) whose cents render at a smaller, muted size
@@ -32,13 +32,13 @@ export function SplitMoney({
   return (
     <Text
       className="font-display text-text"
-      style={{ fontSize: rf(size), lineHeight: rf(lineHeight), fontVariant: ["tabular-nums"] }}
+      style={{ fontSize: rf(size), letterSpacing: tight(size), lineHeight: rf(lineHeight), fontVariant: ["tabular-nums"] }}
       numberOfLines={1}
       adjustsFontSizeToFit
       accessibilityLabel={masked ? "Amount hidden" : accessibilityLabel ?? text}
     >
       {masked ? "••••••" : whole}
-      {!masked && <Text className="font-display text-text-3" style={{ fontSize: rf(centsSize) }}>{frac}</Text>}
+      {!masked && <Text className="font-display text-text-3" style={{ fontSize: rf(centsSize), letterSpacing: tight(centsSize) }}>{frac}</Text>}
     </Text>
   );
 }

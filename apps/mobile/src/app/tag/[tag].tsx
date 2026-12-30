@@ -10,7 +10,7 @@ import { MerchantAvatar } from "@/components/transactions/MerchantAvatar";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 import { chartSeries } from "@/theme/colors";
 import { useTag } from "@/lib/queries/tags";
 
@@ -45,7 +45,7 @@ export default function TagScreen() {
     }
   }
   const bars = span.length > 0 ? span : (s?.byDay ?? []);
-  const figure = { fontSize: rf(26), lineHeight: rf(30), fontVariant: ["tabular-nums" as const] };
+  const figure = { fontSize: rf(26), letterSpacing: tight(26), lineHeight: rf(30), fontVariant: ["tabular-nums" as const] };
 
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
@@ -65,7 +65,7 @@ export default function TagScreen() {
             </Text>
             <Card className="p-5 gap-1.5">
               <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(12) }}>Total</Text>
-              <Text className="font-display text-text" style={{ fontSize: rf(36), lineHeight: rf(42), fontVariant: ["tabular-nums"] }}>{formatCents(s.spend)}</Text>
+              <Text className="font-display text-text" style={{ fontSize: rf(36), letterSpacing: tight(36), lineHeight: rf(42), fontVariant: ["tabular-nums"] }}>{formatCents(s.spend)}</Text>
               {s.income > 0 && <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>{formatCents(s.income)} came back in</Text>}
             </Card>
             <View className="flex-row gap-3">

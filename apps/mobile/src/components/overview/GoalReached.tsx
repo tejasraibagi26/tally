@@ -7,7 +7,7 @@ import { useSkipReachedGoal, type GoalSummary } from "@/lib/queries/goals";
 import { usePrivacy } from "@/lib/PrivacyContext";
 import { todayISO } from "@/lib/today";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 
 export interface ReachedTones {
   text: string;
@@ -68,7 +68,7 @@ export function GoalReached({ summary, tones, showNow = true }: { summary: GoalS
         {/* The amount has a line to itself, so it never wraps on a narrow phone. */}
         <View className="flex-1">
           {!hidden && <Text className="font-ui-medium" style={{ fontSize: rf(14), lineHeight: rf(19), color: c.dim }}>You passed</Text>}
-          <Text className="font-display" style={{ fontSize: rf(26), lineHeight: rf(33), color: c.text }} numberOfLines={1} adjustsFontSizeToFit>{figure}</Text>
+          <Text className="font-display" style={{ fontSize: rf(26), letterSpacing: tight(26), lineHeight: rf(33), color: c.text }} numberOfLines={1} adjustsFontSizeToFit>{figure}</Text>
           {line && <Text className="font-ui" style={{ fontSize: rf(14), lineHeight: rf(20), color: c.dim, fontVariant: ["tabular-nums"] }}>{line}</Text>}
         </View>
       </View>

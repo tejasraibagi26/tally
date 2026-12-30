@@ -1,9 +1,14 @@
+import type { ComponentProps } from "react";
 import { View, Text, Pressable, Platform } from "react-native";
 import { useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Repeat, TrendingUp, TrendingDown, Settings, LogOut, ChevronRight, CreditCard, Banknote, Target, Tag, Wand2 } from "lucide-react-native";
+import { Repeat, TrendingUp, TrendingDown, Settings, LogOut, ChevronRight, CreditCard, Banknote, Target, Tag, Wand2, type LucideIcon } from "lucide-react-native";
 import { formatWholeDollars } from "@tally/core/money";
 import { billsMonthlyTotal } from "@tally/core/subscriptionMath";
+import type { SolidIconKey } from "@tally/core/solidIcons";
+import { Mark } from "@/components/calm/tone";
+import { IconCircle } from "@/components/ui/IconCircle";
+import { useCalmLook } from "@/lib/look";
 import { useAuth } from "@/lib/AuthContext";
 import { confirmSignOut } from "@/lib/confirmSignOut";
 import { GOAL_STATUS, usePrivateMoney } from "@/lib/goalCopy";
@@ -16,6 +21,21 @@ import { hairline, withAlpha } from "@/theme/colors";
 import { useRF } from "@/theme/responsiveFont";
 import { APP_VERSION, BUILD_SHA } from "@/lib/version";
 import { SHEET_CARD, SHEET_WASH } from "@/components/ui/nativeBlur";
+
+/** In a circle, like the same places on the tabs. The negative margin keeps the rows at the height lib/moreSheet.ts counts on. */
+function RowIcon({ icon: Icon, solid, hue }: { icon: LucideIcon; solid: SolidIconKey; hue: ComponentProps<typeof Mark>["hue"] }) {
+  const colors = useThemeColors();
+  const calm = useCalmLook();
+  return (
+    <View style={{ marginVertical: -4.5 }}>
+      {calm ? (
+        <Mark icon={solid} hue={hue} size={28} />
+      ) : (
+        <IconCircle tone={hue === "red" ? "negative" : undefined}><Icon size={15} color={hue === "red" ? colors.negative : colors["text-2"]} strokeWidth={2} /></IconCircle>
+      )}
+    </View>
+  );
+}
 
 function Row({
   icon,
@@ -98,27 +118,27 @@ export default function MoreScreen() {
       <View className="gap-2">
         <Text className="font-ui-medium text-text-3 px-1" style={caption}>Your money</Text>
         <View className={ios ? "rounded-card border border-border overflow-hidden" : "rounded-card bg-surface-2 border border-border overflow-hidden"} style={card}>
-          <Row icon={<TrendingDown size={19} color={colors["text-2"]} strokeWidth={1.75} />} label="Forecast" onPress={() => go("/forecast" as Href)} colors={colors} />
+          <Row icon={<RowIcon icon={TrendingDown} solid="calendar" hue="blue" />} label="Forecast" onPress={() => go("/forecast" as Href)} colors={colors} />
           <View style={soft}>
-            <Row icon={<Repeat size={19} color={colors["text-2"]} strokeWidth={1.75} />} label="Bills" value={bills > 0 ? `${formatWholeDollars(bills)} a month` : null} onPress={() => go("/subscriptions")} colors={colors} />
+            <Row icon={<RowIcon icon={Repeat} solid="receipt" hue="orange" />} label="Bills" value={bills > 0 ? `${formatWholeDollars(bills)} a month` : null} onPress={() => go("/subscriptions")} colors={colors} />
           </View>
           <View style={soft}>
-            <Row icon={<Tag size={19} color={colors["text-2"]} strokeWidth={1.75} />} label="Tags" onPress={() => go("/tags" as Href)} colors={colors} />
+            <Row icon={<RowIcon icon={Tag} solid="tag" hue="pink" />} label="Tags" onPress={() => go("/tags" as Href)} colors={colors} />
           </View>
           <View style={soft}>
-            <Row icon={<Wand2 size={19} color={colors["text-2"]} strokeWidth={1.75} />} label="Rules" onPress={() => go("/rules" as Href)} colors={colors} />
+            <Row icon={<RowIcon icon={Wand2} solid="magic-wand" hue="violet" />} label="Rules" onPress={() => go("/rules" as Href)} colors={colors} />
           </View>
           <View style={soft}>
-            <Row icon={<TrendingUp size={19} color={colors["text-2"]} strokeWidth={1.75} />} label="Investments" value={holdings && holdings.holdings.length > 0 ? formatWholeDollars(holdings.value, money) : null} onPress={() => go("/investments")} colors={colors} />
+            <Row icon={<RowIcon icon={TrendingUp} solid="trend-up" hue="green" />} label="Investments" value={holdings && holdings.holdings.length > 0 ? formatWholeDollars(holdings.value, money) : null} onPress={() => go("/investments")} colors={colors} />
           </View>
           <View style={soft}>
-            <Row icon={<CreditCard size={19} color={colors["text-2"]} strokeWidth={1.75} />} label="Credit cards" value={utilization != null ? `${Math.round(utilization * 100)}% used` : null} onPress={() => go("/cards" as Href)} colors={colors} />
+            <Row icon={<RowIcon icon={CreditCard} solid="credit-card" hue="blue" />} label="Credit cards" value={utilization != null ? `${Math.round(utilization * 100)}% used` : null} onPress={() => go("/cards" as Href)} colors={colors} />
           </View>
           <View style={soft}>
-            <Row icon={<Banknote size={19} color={colors["text-2"]} strokeWidth={1.75} />} label="Loans" onPress={() => go("/loans" as Href)} colors={colors} />
+            <Row icon={<RowIcon icon={Banknote} solid="landmark" hue="violet" />} label="Loans" onPress={() => go("/loans" as Href)} colors={colors} />
           </View>
           <View style={soft}>
-            <Row icon={<Target size={19} color={colors["text-2"]} strokeWidth={1.75} />} label="Goals" value={goal && goal.status !== "unknown" ? GOAL_STATUS[goal.status].label : null} onPress={() => go("/goals" as Href)} colors={colors} />
+            <Row icon={<RowIcon icon={Target} solid="flag" hue="violet" />} label="Goals" value={goal && goal.status !== "unknown" ? GOAL_STATUS[goal.status].label : null} onPress={() => go("/goals" as Href)} colors={colors} />
           </View>
         </View>
       </View>
@@ -126,9 +146,9 @@ export default function MoreScreen() {
       <View className="gap-2 mt-5">
         <Text className="font-ui-medium text-text-3 px-1" style={caption}>Account</Text>
         <View className={ios ? "rounded-card border border-border overflow-hidden" : "rounded-card bg-surface-2 border border-border overflow-hidden"} style={card}>
-          <Row icon={<Settings size={19} color={colors["text-2"]} strokeWidth={1.75} />} label="Settings" onPress={() => go("/settings")} colors={colors} />
+          <Row icon={<RowIcon icon={Settings} solid="gear" hue="grey" />} label="Settings" onPress={() => go("/settings")} colors={colors} />
           <View style={soft}>
-            <Row icon={<LogOut size={19} color={colors.negative} strokeWidth={1.75} />} label="Sign out" destructive onPress={() => confirmSignOut(logout)} colors={colors} />
+            <Row icon={<RowIcon icon={LogOut} solid="sign-out" hue="red" />} label="Sign out" destructive onPress={() => confirmSignOut(logout)} colors={colors} />
           </View>
         </View>
       </View>

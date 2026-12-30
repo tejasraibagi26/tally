@@ -23,7 +23,7 @@ import { TransactionFiltersSheet, type TransactionFilters } from "@/components/T
 import { AddTransactionSheet } from "@/components/AddTransactionSheet";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { hairline } from "@/theme/colors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 import { StatusBarFade } from "@/components/ui/StatusBarFade";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { SyncBanner } from "@/components/accounts/AccountsSummary";
@@ -295,7 +295,7 @@ export default function TransactionsScreen() {
           <View className="pb-4">
             <TabHeader
               title="Transactions"
-              figure={summary ? <MoneyText cents={summary.spend} mask={false} className="font-display text-text" style={{ fontSize: rf(36), lineHeight: rf(40) }} /> : undefined}
+              figure={summary ? <MoneyText cents={summary.spend} mask={false} className="font-display text-text" style={{ fontSize: rf(36), letterSpacing: tight(36), lineHeight: rf(40) }} /> : undefined}
               figureContext={summary ? `spent across ${total} transaction${total === 1 ? "" : "s"} ${periodLabel}` : undefined}
               meta={[hasSynced(syncTimes) && <SyncFreshness key="sync" syncedAt={syncTimes} />, listCurrency !== DEFAULT_CURRENCY && `Transactions in ${listCurrency}`]}
               actions={

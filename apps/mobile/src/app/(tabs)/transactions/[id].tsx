@@ -31,7 +31,7 @@ import { MerchantAvatar } from "@/components/transactions/MerchantAvatar";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Toast } from "@/components/ui/Toast";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 import { withAlpha, hairline, chartSeries } from "@/theme/colors";
 import { SHEET_WASH } from "@/components/ui/nativeBlur";
 
@@ -513,9 +513,9 @@ function Header({
         </View>
       </View>
       <View className="flex-row items-end justify-between gap-3">
-        <Text className="font-display" style={{ color, fontSize: rf(40), lineHeight: rf(44), fontVariant: ["tabular-nums"] }} accessibilityLabel={text}>
+        <Text className="font-display" style={{ color, fontSize: rf(40), letterSpacing: tight(40), lineHeight: rf(44), fontVariant: ["tabular-nums"] }} accessibilityLabel={text}>
           {dot === -1 ? text : text.slice(0, dot)}
-          {dot !== -1 && <Text style={{ fontSize: rf(22), color: colors["text-3"] }}>{text.slice(dot)}</Text>}
+          {dot !== -1 && <Text style={{ fontSize: rf(22), letterSpacing: tight(22), color: colors["text-3"] }}>{text.slice(dot)}</Text>}
         </Text>
         <Pressable
           onPress={() => onReviewed(!reviewed)}

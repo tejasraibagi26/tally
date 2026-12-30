@@ -11,7 +11,7 @@ import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { useLoans, type LoanSummary } from "@/lib/queries/loans";
 import { usePrivacy } from "@/lib/PrivacyContext";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 import { hairline } from "@/theme/colors";
 
 const SUBTYPE_LABEL: Record<string, string> = {
@@ -83,7 +83,7 @@ export default function LoansScreen() {
             <Card className="p-5 gap-1">
               <Text className="font-ui-semibold text-text-2" style={{ fontSize: rf(14) }}>You owe</Text>
               {[...totals].map(([currency, cents]) => (
-                <Text key={currency} className="font-display text-text" style={{ fontSize: rf(30), fontVariant: ["tabular-nums"] }}>
+                <Text key={currency} className="font-display text-text" style={{ fontSize: rf(30), letterSpacing: tight(30), fontVariant: ["tabular-nums"] }}>
                   {money(cents, currency)}
                 </Text>
               ))}

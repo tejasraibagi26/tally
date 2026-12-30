@@ -16,6 +16,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.37.0",
+    date: "2026-12-30",
+    changes: [
+      { kind: "improved", text: "The switches on Forecast and Goals, and every slider, are your phone's own controls." },
+      { kind: "improved", text: "Forecast and Goals have a large title. Scroll down and the switch moves up into the top bar." },
+      { kind: "improved", text: "Icons in lists always sit in a circle, and big numbers are set closer together." },
+    ],
+  },
+  {
     version: "2.36.2",
     date: "2026-12-29",
     changes: [{ kind: "improved", text: "The new look has solid icons for categories, and for the section you're in." }],

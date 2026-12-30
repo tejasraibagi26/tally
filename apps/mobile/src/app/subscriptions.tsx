@@ -14,7 +14,7 @@ import { Card } from "@/components/ui/Card";
 import { MoneyText } from "@/components/ui/MoneyText";
 import { useSubscriptions, useDeleteSubscription, useSetAmortizeMonthly, useDismissedSubscriptions, useRestoreSubscription, type RecurringStream } from "@/lib/queries/subscriptions";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 import { hairline } from "@/theme/colors";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
@@ -230,7 +230,7 @@ export default function SubscriptionsScreen() {
         <Card className="p-5 gap-1">
           <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(14) }}>Your bills</Text>
           <View className="flex-row items-baseline flex-wrap" style={{ columnGap: 6 }}>
-            <MoneyText cents={Math.round(monthlyTotal)} className="font-display text-text" mask={false} style={{ fontSize: rf(30), lineHeight: rf(37) }} />
+            <MoneyText cents={Math.round(monthlyTotal)} className="font-display text-text" mask={false} style={{ fontSize: rf(30), letterSpacing: tight(30), lineHeight: rf(37) }} />
             <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(15) }}>a month</Text>
           </View>
           <Text className="font-ui text-text-2" style={{ fontSize: rf(14), lineHeight: rf(19), fontVariant: ["tabular-nums"] }}>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SkeletonScreen } from "@/components/ui/Skeleton";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { View, Text, ScrollView, Pressable } from "react-native";
 import { useRouter, type Href } from "expo-router";
 import { AlertTriangle, Info } from "lucide-react-native";
@@ -7,17 +7,23 @@ import { formatCents } from "@tally/core/money";
 import { FORECAST_RANGES, type ForecastDay, type ForecastEvent, type ForecastRange } from "@tally/core/forecast";
 import { Card } from "@/components/ui/Card";
 import { NotLoaded } from "@/components/ui/NotLoaded";
+import { CompactBar, LargeTitle, useLargeTitle } from "@/components/ui/LargeTitle";
+import { NativeSegmented } from "@/components/ui/NativeSegmented";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { ForecastChart } from "@/components/charts/ForecastChart";
 import { ForecastHowItWorksDialog } from "@/components/forecast/ForecastHowItWorksDialog";
 import { MerchantAvatar } from "@/components/transactions/MerchantAvatar";
+import { EventMark } from "@/components/calm/tone";
+import { useCalmLook } from "@/lib/look";
 import { useForecast } from "@/lib/queries/forecast";
 import { useSafeToSpend } from "@/lib/queries/safeToSpend";
 import { SafeToSpendCard } from "@/components/overview/SafeToSpend";
 import { usePrivacy } from "@/lib/PrivacyContext";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 import { hairline } from "@/theme/colors";
+
+const RANGES = FORECAST_RANGES.map((days) => ({ value: String(days), label: `${days} days` }));
 
 const dayLabel = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
@@ -34,7 +40,8 @@ export default function ForecastScreen() {
   const router = useRouter();
   const colors = useThemeColors();
   const rf = useRF();
-  const contentTop = useScreenContentTop();
+  const contentTop = useScreenContentTop(6);
+  const { collapsed, scrollProps, onLayout } = useLargeTitle();
   const { hidden } = usePrivacy();
   const [range, setRange] = useState<ForecastRange | undefined>(undefined);
   const [howOpen, setHowOpen] = useState(false);
@@ -48,78 +55,38 @@ export default function ForecastScreen() {
   const h = f?.headline ?? null;
   const short = h?.kind === "shortfall";
 
-  if (forecast.isLoading) {
-    return (
-      <View className="flex-1 bg-canvas">
-        <SkeletonScreen top={contentTop} />
-      </View>
-    );
-  }
-
-  if (forecast.isError && !f) {
-    return (
-      <View className="flex-1 bg-canvas px-5" style={{ paddingTop: contentTop }}>
-          <NotLoaded onRetry={forecast.refetch} />
-      </View>
-    );
-  }
-
-  if (!f || (f.openingCash === 0 && f.assumptions.paycheques === 0)) {
-    return (
-      <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
-          <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}>
-          <Card className="p-5">
-            <Text className="font-display text-text" style={{ fontSize: rf(18) }}>Nothing to forecast yet</Text>
-            <Text className="font-ui text-text-2 mt-2" style={{ fontSize: rf(14), lineHeight: rf(20) }}>
-              Tally needs a chequing account to start from. Connect one and your bills, pay dates and card statements fill in the rest.
-            </Text>
-          </Card>
-        </ScrollView>
-      </View>
-    );
-  }
-
   // The ledger is long; mobile shows the near end and expands to the rest.
-  const visible = showAll ? f.events : f.events.slice(0, 12);
+  const visible = f ? (showAll ? f.events : f.events.slice(0, 12)) : [];
+  const empty = f != null && f.openingCash === 0 && f.assumptions.paycheques === 0;
+  const selected = range ?? f?.range;
+  const ranges = (compact: boolean) =>
+    selected != null && !empty ? (
+      <NativeSegmented options={RANGES} value={String(selected)} onChange={(v) => setRange(Number(v) as ForecastRange)} label="Days ahead" compact={compact} />
+    ) : null;
 
-  return (
-    // Padded outside the ScrollView, as every other pushed screen is: the
-    // header is transparent, so content padded inside the scroll slid up
-    // behind the title and back button.
-    <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
-      <ScrollView
-        className="flex-1"
-        scrollEnabled={!scrubbing}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40, gap: 12 }}
-      >
-
-        <View className="flex-row items-center justify-between">
-          <View className="flex-row gap-1.5">
-            {FORECAST_RANGES.map((days) => {
-              const on = days === f.range;
-              return (
-                <Pressable
-                  key={days}
-                  onPress={() => setRange(days)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: on }}
-                  accessibilityLabel={`${days} days`}
-                  className={`rounded-full border-button px-3 py-1 ${on ? "bg-brand border-ink" : "bg-surface border-ink"}`}
-                >
-                  <Text className="font-ui-semibold" style={{ fontSize: rf(13), color: on ? colors["on-brand"] : colors.text, fontVariant: ["tabular-nums"] }}>
-                    {days}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-          <Pressable onPress={() => setHowOpen(true)} hitSlop={10} accessibilityRole="button" className="flex-row items-center gap-1.5 active:opacity-70">
-            <Info size={15} color={colors["text-2"]} strokeWidth={2} />
-            <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(13) }}>How it works</Text>
-          </Pressable>
+  const body = () => {
+    if (forecast.isLoading) {
+      return (
+        <View className="gap-3" accessibilityLabel="Loading" accessibilityRole="progressbar">
+          <Skeleton style={{ height: 150, borderRadius: 12 }} />
+          <Skeleton style={{ height: 130, borderRadius: 12 }} />
+          <Skeleton style={{ height: 260, borderRadius: 12 }} />
         </View>
-
+      );
+    }
+    if (!f) return <NotLoaded onRetry={forecast.refetch} />;
+    if (empty) {
+      return (
+        <Card className="p-5">
+          <Text className="font-display text-text" style={{ fontSize: rf(18) }}>Nothing to forecast yet</Text>
+          <Text className="font-ui text-text-2 mt-2" style={{ fontSize: rf(14), lineHeight: rf(20) }}>
+            Tally needs a chequing account to start from. Connect one and your bills, pay dates and card statements fill in the rest.
+          </Text>
+        </Card>
+      );
+    }
+    return (
+      <View style={{ gap: 12, opacity: forecast.isPlaceholderData ? 0.5 : 1 }}>
         {/* What's safe until payday: the near-term answer, before the curve. */}
         {safe.data && safe.data.cash.length > 0 && <SafeToSpendCard s={safe.data} forecastLink={false} />}
 
@@ -139,7 +106,7 @@ export default function ForecastScreen() {
               </Text>
               <Text
                 className="font-display mt-1"
-                style={{ fontSize: rf(30), color: h.amount < 0 ? colors.negative : colors.text, fontVariant: ["tabular-nums"] }}
+                style={{ fontSize: rf(30), letterSpacing: tight(30), color: h.amount < 0 ? colors.negative : colors.text, fontVariant: ["tabular-nums"] }}
               >
                 {money(h.amount)}
               </Text>
@@ -220,6 +187,36 @@ export default function ForecastScreen() {
             <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13) }}>Manage bills</Text>
           </Pressable>
         </Card>
+      </View>
+    );
+  };
+
+  return (
+    // Padded outside the ScrollView, as every other pushed screen is: the
+    // header is transparent, so content padded inside the scroll slid up
+    // behind the back button.
+    <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
+      <CompactBar visible={collapsed} width={230}>{ranges(true)}</CompactBar>
+      <ScrollView
+        {...scrollProps}
+        className="flex-1"
+        scrollEnabled={!scrubbing}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40, gap: 16 }}
+      >
+        <LargeTitle
+          title="Forecast"
+          onLayout={onLayout}
+          action={
+            <Pressable onPress={() => setHowOpen(true)} hitSlop={10} accessibilityRole="button" className="flex-row items-center gap-1.5 active:opacity-70">
+              <Info size={15} color={colors["text-2"]} strokeWidth={2} />
+              <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(13) }}>How it works</Text>
+            </Pressable>
+          }
+        >
+          {ranges(false)}
+        </LargeTitle>
+        {body()}
       </ScrollView>
       <ForecastHowItWorksDialog open={howOpen} onClose={() => setHowOpen(false)} />
     </View>
@@ -263,6 +260,7 @@ function Ledger({
   money: (c: number) => string;
 }) {
   const router = useRouter();
+  const calm = useCalmLook();
   const colors = useThemeColors();
   const rf = useRF();
   const balanceOn = new Map(days.map((d) => [d.date, d.balance]));
@@ -322,7 +320,7 @@ function Ledger({
                   className="flex-row items-center gap-2.5 py-1.5 active:opacity-70"
                 >
                   <View style={{ opacity: e.affectsCash ? 1 : 0.6 }}>
-                    <MerchantAvatar name={e.label} size={28} radius={8} fontSize={12} />
+                    {calm ? <EventMark kind={e.kind} size={28} /> : <MerchantAvatar name={e.label} size={28} radius={14} fontSize={12} />}
                   </View>
                   <View className="flex-1">
                     <View className="flex-row items-center gap-1.5">

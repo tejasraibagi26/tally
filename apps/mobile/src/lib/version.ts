@@ -685,8 +685,14 @@ import Constants from "expo-constants";
  * their own colour and icon on every screen, and `chart-2` is amber.
  *
  * 2.36.2: solid icons in the new look (@tally/core/solidIcons).
+ *
+ * 2.37.0: the system's own controls (components/ui/NativeSegmented and
+ * AppSlider, via nativeControls.ts; drawn versions remain for builds without
+ * ExpoUI). Forecast and Goals open on a LargeTitle that scrolls away, and
+ * their switch moves into the top bar. Every row's leading icon sits in a
+ * circle (IconCircle, or calm/tone Mark). Big figures use `tight` tracking.
  */
-export const APP_VERSION = "2.36.2";
+export const APP_VERSION = "2.37.0";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

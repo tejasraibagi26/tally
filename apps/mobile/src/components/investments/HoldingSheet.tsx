@@ -7,7 +7,7 @@ import { ActivityItem, Ticker, formatQuantity, shortDate } from "@/components/in
 import type { HoldingRow, InvestmentTransactionRow } from "@/lib/queries/investments";
 import { hairline } from "@/theme/colors";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 
 /** One position across accounts: value and gain, cost per share, split by account, and its activity. */
 export function HoldingSheet({
@@ -58,7 +58,7 @@ export function HoldingSheet({
           <View className="flex-row items-end justify-between">
             <View className="gap-1">
               <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(12) }}>Value</Text>
-              <MoneyText cents={p.value} mask={false} className="font-display text-text" style={{ fontSize: rf(30) }} />
+              <MoneyText cents={p.value} mask={false} className="font-display text-text" style={{ fontSize: rf(30), letterSpacing: tight(30) }} />
             </View>
             {p.gain && (
               <Text className="font-ui-semibold" style={{ color: gainColor, fontSize: rf(15), fontVariant: ["tabular-nums"] }}>

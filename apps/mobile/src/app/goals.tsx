@@ -1,54 +1,59 @@
-import { useState } from "react";
-import { View, Text, Pressable } from "react-native";
+import { useRef, useState } from "react";
+import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
+import { CompactBar, LargeTitle, useLargeTitle } from "@/components/ui/LargeTitle";
+import { NativeSegmented } from "@/components/ui/NativeSegmented";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { YearEndGoal } from "@/components/goals/YearEndGoal";
 import { RetirementGoal } from "@/components/goals/RetirementGoal";
-import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
 
 type View_ = "year" | "retirement";
 
-const TABS: { view: View_; label: string }[] = [
-  { view: "year", label: "Year-end goal" },
-  { view: "retirement", label: "Retirement" },
+const TABS: { value: View_; label: string }[] = [
+  { value: "year", label: "Year-end goal" },
+  { value: "retirement", label: "Retirement" },
 ];
 
 /**
  * Goals: the year-end net worth goal and the early-retirement planner, a
  * tab each (mobile v2.12.0 folded Early retirement in; web's /goals does
  * the same). ?view=retirement opens the planner -- where tally:// links to
- * /fire land.
+ * /fire land. One scroll for both, so the native switch stays mounted and
+ * slides between them.
  */
 export default function GoalsScreen() {
-  const colors = useThemeColors();
-  const rf = useRF();
-  const contentTop = useScreenContentTop();
+  const contentTop = useScreenContentTop(6);
   const params = useLocalSearchParams<{ view?: string }>();
   const [view, setView] = useState<View_>(params.view === "retirement" ? "retirement" : "year");
+  // A finger on a chart or slider holds the page still.
+  const [locked, setLocked] = useState(false);
+  const { collapsed, scrollProps, onLayout } = useLargeTitle();
+  const scroll = useRef<ScrollView>(null);
+
+  function show(next: View_) {
+    if (next === view) return;
+    setLocked(false);
+    setView(next);
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }
+  const tabs = (compact: boolean) => <NativeSegmented options={TABS} value={view} onChange={show} label="Goal" compact={compact} />;
 
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
-      {/* One full-width switch in the ink outline (Pop's segmented control). */}
-      <View className="mx-5 mb-4 flex-row rounded-full border-button border-ink bg-surface p-1" accessibilityRole="tablist">
-        {TABS.map((t) => {
-          const on = t.view === view;
-          return (
-            <Pressable
-              key={t.view}
-              onPress={() => setView(t.view)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
-              className={`flex-1 h-9 rounded-full items-center justify-center ${on ? "bg-brand" : "active:opacity-70"}`}
-            >
-              <Text className="font-ui-semibold" numberOfLines={1} style={{ fontSize: rf(14), color: on ? colors["on-brand"] : colors["text-2"] }}>
-                {t.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-      {view === "retirement" ? <RetirementGoal /> : <YearEndGoal />}
+      <CompactBar visible={collapsed} width={250}>{tabs(true)}</CompactBar>
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
+        <ScrollView
+          ref={scroll}
+          {...scrollProps}
+          scrollEnabled={!locked}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40, gap: 16 }}
+        >
+          <LargeTitle title="Goals" onLayout={onLayout}>{tabs(false)}</LargeTitle>
+          {view === "retirement" ? <RetirementGoal onLock={setLocked} /> : <YearEndGoal onLock={setLocked} />}
+        </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }

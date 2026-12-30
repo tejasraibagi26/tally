@@ -24,3 +24,12 @@ export function useRF(): (size: number) => number {
   const scale = useResponsiveFontScale();
   return (size: number) => Math.round(size * scale * 10) / 10;
 }
+
+/**
+ * Letter spacing for a big figure (26 and up): tighter as it grows, so the
+ * wide tabular digits read as one number. Text nested inside inherits it --
+ * give smaller cents or units their own (`tight` of their size, or 0).
+ */
+export function tight(size: number): number {
+  return Math.round(size * -0.036 * 10) / 10;
+}

@@ -19,7 +19,7 @@ import { useTransactions } from "@/lib/queries/transactions";
 import { todayISO } from "@/lib/today";
 import { hairline } from "@/theme/colors";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 
 /** Where an account's own details live, for the kinds that have a screen. */
 function detailLink(type: string, id: string): { label: string; href: Href } | null {
@@ -86,7 +86,7 @@ export default function AccountScreen() {
                 <Text className="font-ui text-text-2" style={{ fontSize: rf(16) }}>The bank hasn&apos;t sent a balance.</Text>
               ) : (
                 <View className="flex-row items-baseline gap-2">
-                  <MoneyText cents={account.currentBalance} className="font-display text-text" style={{ fontSize: rf(36), lineHeight: rf(43) }} />
+                  <MoneyText cents={account.currentBalance} className="font-display text-text" style={{ fontSize: rf(36), letterSpacing: tight(36), lineHeight: rf(43) }} />
                   {account.currency !== data!.totals.currency && <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(14) }}>{account.currency}</Text>}
                 </View>
               )}

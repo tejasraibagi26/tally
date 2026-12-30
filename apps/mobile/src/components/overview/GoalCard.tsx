@@ -8,7 +8,7 @@ import { GoalReached } from "@/components/overview/GoalReached";
 import { GOAL_STATUS, daysLeftLabel, deadlineLabel, goalLine, usePrivateMoney } from "@/lib/goalCopy";
 import type { GoalSummary } from "@/lib/queries/goals";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 
 /**
  * The year-end goal on Overview (Tally Pop only; the caller checks). Taps
@@ -57,7 +57,7 @@ export function GoalCard({ summary, showCurrent = false, linked = true }: { summ
     <Pressable onPress={() => router.push("/goals" as Href)} disabled={!linked} accessibilityRole={linked ? "button" : undefined} accessibilityLabel={`Year-end goal, ${status.label}. ${goalLine(summary, money)}`}>
       <Card className="p-5 gap-3">
         <Text className="font-ui-semibold text-text-2" style={{ fontSize: rf(14) }}>Year-end goal</Text>
-        <Text className="font-display text-text" style={{ fontSize: rf(26), fontVariant: ["tabular-nums"] }}>
+        <Text className="font-display text-text" style={{ fontSize: rf(26), letterSpacing: tight(26), fontVariant: ["tabular-nums"] }}>
           {money(p.gap)}
         </Text>
         {/* Leads with what's left, not net worth again (Overview's card above has it). One size per line. */}

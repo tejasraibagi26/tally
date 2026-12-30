@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 import { useTags } from "@/lib/queries/tags";
 
 // Native port of web's app/(app)/tags/page.tsx: every tag, most recently
@@ -51,7 +51,7 @@ export default function TagsScreen() {
                   <Tag size={12} color={colors.brand} strokeWidth={2} />
                   <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(13) }}>{t.tag}</Text>
                 </View>
-                <Text className="font-display text-text" style={{ fontSize: rf(26), lineHeight: rf(30), fontVariant: ["tabular-nums"] }}>{formatCents(t.spend)}</Text>
+                <Text className="font-display text-text" style={{ fontSize: rf(26), letterSpacing: tight(26), lineHeight: rf(30), fontVariant: ["tabular-nums"] }}>{formatCents(t.spend)}</Text>
                 <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>
                   {t.count} transaction{t.count === 1 ? "" : "s"} · {range(t.firstDate, t.lastDate)}
                 </Text>

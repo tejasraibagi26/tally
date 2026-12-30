@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { CalendarCheck } from "lucide-react-native";
 import { formatCents } from "@tally/core/money";
 import { goalDaysLeft, isNearDeadline, monthlyNeed } from "@tally/core/goalMath";
 import { arrivalDate, checkpoints, dateMove, timeliness } from "@tally/core/goalPath";
@@ -30,7 +29,7 @@ import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
 import { SixMonths } from "./MonthBars";
 import { PathChart } from "./PathChart";
-import { CategoryMark, EventMark, useCategoryColor } from "./tone";
+import { CategoryMark, EventMark, Mark, useCategoryColor } from "./tone";
 import { CalmPage, Lead, Line, Meter, More, Note, Notice, Panel, Row, Strong, Sub, monthName, monthYear, shortDay, shortMonth, shortMonthYear, usePrivateCents } from "./ui";
 
 const SOURCES = ["goal-path", "goal", "spending-room", "budgets", "safe-to-spend", "forecast", "accounts"];
@@ -54,7 +53,7 @@ export function GoalHome() {
   return (
     <CalmPage title="Goal" refreshing={refreshing} onRefresh={refresh}>
       <BankAlerts institutions={accounts.data?.institutions ?? []} />
-      {reviewYear != null && <Notice href={`/year-in-review?year=${reviewYear}`} action="See it" icon={CalendarCheck}>{`Your ${reviewYear} in review is ready`}</Notice>}
+      {reviewYear != null && <Notice href={`/year-in-review?year=${reviewYear}`} action="See it" lead={<Mark icon="calendar-check" hue="green" />}>{`Your ${reviewYear} in review is ready`}</Notice>}
       {path.data ? (
         <>
           <Card className="p-5"><Heading path={path.data} summary={goal.data} planned={plannedSaving(categories.data ?? [])} /></Card>

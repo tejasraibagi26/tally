@@ -15,6 +15,8 @@ import { useThemeColors } from "@/theme/useThemeColors";
  */
 
 export type Hue = "green" | "orange" | "blue" | "amber" | "pink" | "violet";
+/** Not a kind of money: settings, and leaving. */
+type Plain = "grey" | "red";
 const SLOT: Record<Hue, number> = { green: 0, orange: 1, blue: 2, amber: 3, pink: 4, violet: 6 };
 
 function useSeries() {
@@ -45,9 +47,11 @@ export function CategoryMark({ id, name, size = 36 }: { id: string; name: string
 }
 
 /** An icon on a soft circle of its colour, like a category's. */
-export function Mark({ icon, hue, size = 36 }: { icon: SolidIconKey; hue: Hue; size?: number }) {
+export function Mark({ icon, hue, size = 36 }: { icon: SolidIconKey; hue: Hue | Plain; size?: number }) {
   const { colorScheme } = useColorScheme();
-  const color = useSeries()[SLOT[hue]]!;
+  const series = useSeries();
+  const colors = useThemeColors();
+  const color = hue === "grey" ? colors["text-2"]! : hue === "red" ? colors.negative! : series[SLOT[hue]]!;
   return (
     <View className="items-center justify-center" style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: withAlpha(color, colorScheme === "dark" ? 0.22 : 0.15) }} accessibilityElementsHidden importantForAccessibility="no">
       <SolidIcon name={icon} size={Math.round(size * 0.56)} color={color} />
@@ -62,7 +66,7 @@ const EVENT: Record<ForecastEvent["kind"], { icon: SolidIconKey; hue: Hue }> = {
   loan: { icon: "landmark", hue: "violet" },
 };
 
-export function EventMark({ kind }: { kind: ForecastEvent["kind"] }) {
+export function EventMark({ kind, size }: { kind: ForecastEvent["kind"]; size?: number }) {
   const { icon, hue } = EVENT[kind] ?? EVENT.bill;
-  return <Mark icon={icon} hue={hue} />;
+  return <Mark icon={icon} hue={hue} size={size} />;
 }

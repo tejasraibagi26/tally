@@ -135,7 +135,7 @@ function SpendLess({ row, usual, low, goal, onSlidingChange, onToast }: { row: C
     <>
       <Lead unit="a month">{formatCents(value)}</Lead>
       <View className="my-2">
-        <AppSlider value={value} onValueChange={setValue} min={0} max={max} step={STEP} onSlidingChange={onSlidingChange} accessibilityLabel={`${row.name} each month, ${formatCents(value)}`} />
+        <AppSlider value={value} onValueChange={setValue} min={0} max={max} step={STEP} onSlidingChange={onSlidingChange} accessibilityLabel={`${row.name} each month`} valueText={formatCents(value)} />
       </View>
       <View style={{ minHeight: rf(21) * 3 }} accessibilityLiveRegion="polite">
         <Note>

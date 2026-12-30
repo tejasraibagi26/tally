@@ -6,7 +6,7 @@ import { GoalReached } from "@/components/overview/GoalReached";
 import { GOAL_STATUS, daysLeftLabel, deadlineLabel, dippedLine, usePrivateMoney } from "@/lib/goalCopy";
 import type { GoalSummary } from "@/lib/queries/goals";
 import { usePrivacy } from "@/lib/PrivacyContext";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 
 // Mirrors apps/web/components/goalview/GoalStand.tsx: net worth leads, with
 // the goal that gives it a point. The bar runs from where the goal started
@@ -44,7 +44,7 @@ export function GoalStand({ netWorth, summary, deltaLine }: { netWorth: number; 
       <Text className="font-ui-semibold" style={{ fontSize: rf(13), color: ON_HERO_DIM }}>
         Net worth
       </Text>
-      <Text className="font-display" style={{ fontSize: rf(40), lineHeight: rf(44), color: ON_HERO }} numberOfLines={1} adjustsFontSizeToFit>
+      <Text className="font-display" style={{ fontSize: rf(40), letterSpacing: tight(40), lineHeight: rf(44), color: ON_HERO }} numberOfLines={1} adjustsFontSizeToFit>
         {money(netWorth)}
       </Text>
       {deltaLine && !hidden && (
