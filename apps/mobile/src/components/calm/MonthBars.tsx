@@ -4,7 +4,7 @@ import { Bleed } from "@/components/ui/Bleed";
 import type { PathMonth } from "@/lib/queries/calm";
 import type { CashFlowMonth } from "@/lib/queries/cashflow";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 import { formatCents } from "@tally/core/money";
 import { GUTTER, LABEL_MAX, monthName, shortMonth, usePrivateCents } from "./ui";
 
@@ -48,7 +48,7 @@ function Fact({ mark, name, amount, strong }: { mark?: "one" | "two" | "dash"; n
         mark && <View style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: mark === "one" ? colors.brand : colors["chart-2"] }} />
       )}
       <Text className={`flex-1 ${strong ? "font-ui-semibold text-text" : "font-ui text-text-3"}`} style={{ fontSize: rf(15) }}>{name}</Text>
-      <Text className={strong ? "font-ui-semibold text-text" : "font-ui text-text"} style={{ fontSize: rf(15), fontVariant: ["tabular-nums"] }}>{amount}</Text>
+      <Text className={strong ? "font-ui-semibold text-text" : "font-ui text-text"} style={{ fontSize: rf(15), letterSpacing: tight(15), fontVariant: ["tabular-nums"] }}>{amount}</Text>
     </View>
   );
 }

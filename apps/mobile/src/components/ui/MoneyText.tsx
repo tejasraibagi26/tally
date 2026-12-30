@@ -1,5 +1,6 @@
-import { Text, type TextProps } from "react-native";
+import { StyleSheet, Text, type TextProps } from "react-native";
 import { formatCents } from "@tally/core/money";
+import { tight } from "@/theme/responsiveFont";
 import { usePrivacy } from "@/lib/PrivacyContext";
 
 interface MoneyTextProps extends TextProps {
@@ -47,7 +48,7 @@ export function MoneyText({ cents, signed, abbreviate, className, style, mask = 
   return (
     <Text
       className={cls}
-      style={[{ fontVariant: ["tabular-nums"] }, style]}
+      style={[{ fontVariant: ["tabular-nums"], letterSpacing: tight(StyleSheet.flatten(style)?.fontSize ?? 14) }, style]}
       {...props}
     >
       {mask && hidden ? "••••••" : formatCents(cents, { signed, abbreviate })}

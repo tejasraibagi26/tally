@@ -1,13 +1,14 @@
 import { useState } from "react";
-import { View, Text, ScrollView, Pressable } from "react-native";
+import { View, Text, Pressable } from "react-native";
 import { Skeleton, SkeletonList } from "@/components/ui/Skeleton";
-import { Stack, useLocalSearchParams, type Href } from "expo-router";
+import { useLocalSearchParams, type Href } from "expo-router";
 import { useRouter } from "@/lib/useAppRouter";
 import { useColorScheme } from "nativewind";
 import { formatCents, formatPercent } from "@tally/core/money";
 import { Card } from "@/components/ui/Card";
 import { MerchantAvatar } from "@/components/transactions/MerchantAvatar";
 import { NotLoaded } from "@/components/ui/NotLoaded";
+import { TitledScroll } from "@/components/ui/LargeTitle";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { tight, useRF } from "@/theme/responsiveFont";
@@ -49,8 +50,7 @@ export default function TagScreen() {
 
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
-      <Stack.Screen options={{ title: tag }} />
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 14, paddingBottom: 40 }}>
+      <TitledScroll title={tag} className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 14, paddingBottom: 40 }}>
         {isError && !s ? (
           <NotLoaded onRetry={refetch} />
         ) : isLoading || !s ? (
@@ -151,7 +151,7 @@ export default function TagScreen() {
             )}
           </>
         )}
-      </ScrollView>
+      </TitledScroll>
     </View>
   );
 }

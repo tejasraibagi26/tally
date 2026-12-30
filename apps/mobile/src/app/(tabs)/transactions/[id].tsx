@@ -905,7 +905,7 @@ function SpreadView({ t, months, bottom, onBack, onDone }: { t: TransactionRow; 
           <Segmented options={TERMS.map((m) => `${m} mo`)} selected={TERMS.indexOf(term)} onSelect={(i) => setTerm(TERMS[i]!)} />
         </Group>
         <View className="rounded-control px-3.5 py-3" style={{ backgroundColor: colors["brand-subtle"], borderWidth: 1, borderColor: colors["brand-border"] }}>
-          <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(14), fontVariant: ["tabular-nums"] }}>
+          <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(14), letterSpacing: tight(14), fontVariant: ["tabular-nums"] }}>
             {formatCents(spreadMonthly(t.amount, term))} a month, {monthName(start)} to {monthName(end)}
           </Text>
           <Text className="font-ui text-text-2 mt-1" style={{ fontSize: rf(13), lineHeight: rf(17) }}>Each month's budget gets one share instead of the whole charge landing in one month.</Text>

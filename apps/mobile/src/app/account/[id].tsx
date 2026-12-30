@@ -1,12 +1,13 @@
 import { useState } from "react";
-import { ScrollView, Switch, Text, View } from "react-native";
-import { Stack, useLocalSearchParams, type Href } from "expo-router";
+import { Switch, Text, View } from "react-native";
+import { useLocalSearchParams, type Href } from "expo-router";
 import { useRouter } from "@/lib/useAppRouter";
 import { monthLastDay, shiftMonth } from "@tally/core/budgetMath";
 import { Card } from "@/components/ui/Card";
 import { FormSheet, SheetField, SheetInput } from "@/components/ui/FormSheet";
 import { MoneyText } from "@/components/ui/MoneyText";
 import { NotLoaded } from "@/components/ui/NotLoaded";
+import { TitledScroll } from "@/components/ui/LargeTitle";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { Skeleton, SkeletonList } from "@/components/ui/Skeleton";
 import { GoalRow } from "@/components/goals/parts";
@@ -67,8 +68,7 @@ export default function AccountScreen() {
 
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
-      <Stack.Screen options={{ headerTitle: account?.name ?? "Account" }} />
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 28, paddingBottom: 40 }}>
+      <TitledScroll title={account?.name ?? "Account"} className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 28, paddingBottom: 40 }}>
         {isError && !data ? (
           <NotLoaded onRetry={refetch} />
         ) : isLoading ? (
@@ -153,7 +153,7 @@ export default function AccountScreen() {
             </View>
           </>
         )}
-      </ScrollView>
+      </TitledScroll>
 
       <FormSheet
         visible={renaming}

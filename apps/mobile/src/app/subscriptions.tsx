@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { SkeletonList } from "@/components/ui/Skeleton";
-import { View, Text, ScrollView, Pressable, Alert } from "react-native";
+import { View, Text, Pressable, Alert } from "react-native";
 import { Stack } from "expo-router";
 import { AddBillSheet } from "@/components/AddBillSheet";
 import { FormSheet, SheetAmountInput, SheetField, SheetInput } from "@/components/ui/FormSheet";
@@ -17,6 +17,7 @@ import { useThemeColors } from "@/theme/useThemeColors";
 import { tight, useRF } from "@/theme/responsiveFont";
 import { hairline } from "@/theme/colors";
 import { NotLoaded } from "@/components/ui/NotLoaded";
+import { TitledScroll } from "@/components/ui/LargeTitle";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { Check, SplitSquareVertical, ChevronDown, ChevronRight } from "lucide-react-native";
 
@@ -225,7 +226,7 @@ export default function SubscriptionsScreen() {
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
     <Stack.Screen options={{ headerRight: () => <HeaderTextAction label="Add" onPress={() => setAddOpen(true)} />, unstable_headerRightItems: () => [{ type: "custom", element: <HeaderTextAction label="Add" onPress={() => setAddOpen(true)} />, hidesSharedBackground: true }] }} />
-    <ScrollView className="flex-1" showsVerticalScrollIndicator={false} bounces={false} overScrollMode="never" contentContainerStyle={{ paddingHorizontal: 20, gap: 20, paddingBottom: 40 }}>
+    <TitledScroll title="Bills" className="flex-1" showsVerticalScrollIndicator={false} bounces={false} overScrollMode="never" contentContainerStyle={{ paddingHorizontal: 20, gap: 20, paddingBottom: 40 }}>
       {data && bills.length > 0 && (
         <Card className="p-5 gap-1">
           <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(14) }}>Your bills</Text>
@@ -265,7 +266,7 @@ export default function SubscriptionsScreen() {
         </>
       )}
       <DismissedGroup />
-    </ScrollView>
+    </TitledScroll>
     <BillSheet stream={all.find((s) => s.id === openId) ?? null} onClose={() => setOpenId(null)} onRemove={confirmRemove} />
     <AddBillSheet visible={addOpen} onClose={() => setAddOpen(false)} />
     </View>

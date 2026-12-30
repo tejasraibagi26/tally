@@ -1,4 +1,4 @@
-import { View, Text, ScrollView, Pressable } from "react-native";
+import { View, Text, Pressable } from "react-native";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { useRouter, type Href } from "expo-router";
 import { Tag } from "lucide-react-native";
@@ -6,6 +6,7 @@ import { formatCents } from "@tally/core/money";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { NotLoaded } from "@/components/ui/NotLoaded";
+import { TitledScroll } from "@/components/ui/LargeTitle";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { tight, useRF } from "@/theme/responsiveFont";
@@ -29,7 +30,7 @@ export default function TagsScreen() {
 
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 12, paddingBottom: 40 }}>
+      <TitledScroll title="Tags" className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 12, paddingBottom: 40 }}>
         {isLoading ? (
           <SkeletonList rows={4} avatar={false} />
         ) : isError && !data ? (
@@ -59,7 +60,7 @@ export default function TagsScreen() {
             </Pressable>
           ))
         )}
-      </ScrollView>
+      </TitledScroll>
     </View>
   );
 }

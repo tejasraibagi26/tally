@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Text, useWindowDimensions, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { ScrollView, Text, useWindowDimensions, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewProps } from "react-native";
 import { Stack } from "expo-router";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 import { useRF } from "@/theme/responsiveFont";
@@ -7,18 +7,30 @@ import { useRF } from "@/theme/responsiveFont";
 /** The back button and its margin, kept clear on both sides of the bar. */
 const BAR_SIDE = 64;
 
+/** The one screen title, on tabs and pushed screens alike. */
+export function ScreenTitle({ children }: { children: string }) {
+  const rf = useRF();
+  return (
+    <Text className="font-display text-text flex-1" numberOfLines={2} maxFontSizeMultiplier={1.25} style={{ fontSize: rf(30), lineHeight: rf(36), letterSpacing: -0.8 }} accessibilityRole="header">
+      {children}
+    </Text>
+  );
+}
+
 /**
- * A pushed screen's large title, with the control that switches what the
- * screen shows under it. Both are part of the page and scroll away with it;
- * once they're gone, a compact copy of the control fades into the top bar.
+ * A pushed screen's title, with the control that switches what the screen
+ * shows under it. Both are part of the page and scroll away with it; once
+ * they're gone, the title (or a compact copy of the control) fades into the
+ * top bar.
  */
 export function useLargeTitle() {
   const [collapsed, setCollapsed] = useState(false);
-  const height = useRef(0);
+  // A line of title, until the real thing is measured.
+  const height = useRef(40);
   const onScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const y = e.nativeEvent.contentOffset.y;
     // Two marks, so resting on the edge doesn't flicker between them.
-    setCollapsed((was) => (height.current > 0 ? y > height.current - (was ? 24 : 8) : false));
+    setCollapsed((was) => y > height.current - (was ? 24 : 8));
   }, []);
   const onLayout = useCallback((e: LayoutChangeEvent) => {
     height.current = e.nativeEvent.layout.height;
@@ -26,14 +38,11 @@ export function useLargeTitle() {
   return { collapsed, scrollProps: { onScroll, scrollEventThrottle: 16 }, onLayout };
 }
 
-export function LargeTitle({ title, action, children, onLayout }: { title: string; action?: ReactNode; /** The switch under the title. */ children?: ReactNode; onLayout: (e: LayoutChangeEvent) => void }) {
-  const rf = useRF();
+export function LargeTitle({ title, action, children, onLayout }: { title: string; action?: ReactNode; /** The switch under the title. */ children?: ReactNode; onLayout?: (e: LayoutChangeEvent) => void }) {
   return (
     <View className="gap-3" onLayout={onLayout}>
       <View className="flex-row items-center justify-between gap-3">
-        <Text className="font-display text-text flex-1" numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: rf(36), lineHeight: rf(42), letterSpacing: -1 }} accessibilityRole="header">
-          {title}
-        </Text>
+        <ScreenTitle>{title}</ScreenTitle>
         {action}
       </View>
       {children}
@@ -41,9 +50,33 @@ export function LargeTitle({ title, action, children, onLayout }: { title: strin
   );
 }
 
+/** A pushed screen's ScrollView, opening on its title. */
+export function TitledScroll({ title, action, children, ...scroll }: ScrollViewProps & { title: string; action?: ReactNode }) {
+  const { collapsed, scrollProps, onLayout } = useLargeTitle();
+  return (
+    <>
+      <CompactTitle title={title} visible={collapsed} />
+      <ScrollView {...scroll} {...scrollProps}>
+        <LargeTitle title={title} action={action} onLayout={onLayout} />
+        {children}
+      </ScrollView>
+    </>
+  );
+}
+
 /** The top bar's side of it: nothing at rest, the compact control once the title has scrolled away. */
 export function CompactBar({ visible, width, children }: { visible: boolean; width: number; children: ReactNode }) {
   return <Stack.Screen options={{ headerTitle: () => <Fade visible={visible} width={width}>{children}</Fade> }} />;
+}
+
+/** The same with just the title, for a screen without a switch. */
+export function CompactTitle({ title, visible }: { title: string; visible: boolean }) {
+  const rf = useRF();
+  return (
+    <CompactBar visible={visible} width={220}>
+      <Text className="font-ui-semibold text-text text-center" numberOfLines={1} maxFontSizeMultiplier={1.25} style={{ fontSize: rf(16) }}>{title}</Text>
+    </CompactBar>
+  );
 }
 
 function Fade({ visible, width, children }: { visible: boolean; width: number; children: ReactNode }) {

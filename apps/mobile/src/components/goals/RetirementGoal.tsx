@@ -442,7 +442,7 @@ function Lever({
             hitSlop={8}
             accessibilityLabel={`${label}: ${display}. Tap to type a value`}
           >
-            <Text className="font-num-bold text-text" style={{ fontSize: rf(16), fontVariant: ["tabular-nums"] }}>{display}</Text>
+            <Text className="font-num-bold text-text" style={{ fontSize: rf(16), letterSpacing: tight(16), fontVariant: ["tabular-nums"] }}>{display}</Text>
           </Pressable>
         )}
       </View>

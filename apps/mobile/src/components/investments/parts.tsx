@@ -6,7 +6,7 @@ import { MoneyText } from "@/components/ui/MoneyText";
 import type { InvestmentTransactionRow } from "@/lib/queries/investments";
 import { hairline } from "@/theme/colors";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 
 export function formatQuantity(q: number): string {
   return Number.isInteger(q) ? q.toLocaleString() : q.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
@@ -108,7 +108,7 @@ export function ActivityItem({ tx, showTopBorder, showAccount = true }: { tx: In
         <Text className="font-ui-medium text-text" style={{ fontSize: rf(14) }} numberOfLines={1}>{d.title}</Text>
         <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }} numberOfLines={1}>{meta}</Text>
       </View>
-      <Text className="font-ui-semibold" style={{ color: tone, fontSize: rf(14), fontVariant: ["tabular-nums"] }}>
+      <Text className="font-ui-semibold" style={{ color: tone, fontSize: rf(14), letterSpacing: tight(14), fontVariant: ["tabular-nums"] }}>
         {formatCents(d.amount, { signed: d.signed })}
       </Text>
     </View>

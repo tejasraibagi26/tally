@@ -4,7 +4,7 @@ import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop, Text as SvgText } 
 import { formatCents } from "@tally/core/money";
 import { usePrivacy } from "@/lib/PrivacyContext";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 
 const HEIGHT = 190;
 const TOP = 26; // room for the target label above its line
@@ -113,7 +113,7 @@ export function GoalChart({
         <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>
           {shown ? `${shortDate(shown.date)} · ${shown.projected ? "projected" : "net worth"}` : ""}
         </Text>
-        <Text className="font-num-bold text-text" style={{ fontSize: rf(15), fontVariant: ["tabular-nums"] }}>{shown ? money(shown.value) : ""}</Text>
+        <Text className="font-num-bold text-text" style={{ fontSize: rf(15), letterSpacing: tight(15), fontVariant: ["tabular-nums"] }}>{shown ? money(shown.value) : ""}</Text>
       </View>
       <View
         style={{ height: HEIGHT }}

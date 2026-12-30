@@ -17,7 +17,7 @@ import { useRF } from "@/theme/responsiveFont";
 //   on-device test rendered a solid bar -- so Android draws its own.
 const ANDROID_HEADER_HEIGHT = 56;
 
-export function useScreenContentTop(extra = 12): number {
+export function useScreenContentTop(extra = 6): number {
   const insets = useSafeAreaInsets();
   return insets.top + (Platform.OS === "android" ? ANDROID_HEADER_HEIGHT : 44) + extra;
 }

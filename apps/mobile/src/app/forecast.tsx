@@ -40,7 +40,7 @@ export default function ForecastScreen() {
   const router = useRouter();
   const colors = useThemeColors();
   const rf = useRF();
-  const contentTop = useScreenContentTop(6);
+  const contentTop = useScreenContentTop();
   const { collapsed, scrollProps, onLayout } = useLargeTitle();
   const { hidden } = usePrivacy();
   const [range, setRange] = useState<ForecastRange | undefined>(undefined);
@@ -303,7 +303,7 @@ function Ledger({
               <Text className="font-ui-semibold" style={{ fontSize: rf(12), color: tileText }}>
                 {isToday ? "Today" : t.weekday}
               </Text>
-              <Text className="font-num-bold" style={{ fontSize: rf(18), marginTop: 1, color: isToday ? colors.brand : colors.text, fontVariant: ["tabular-nums"] }}>
+              <Text className="font-num-bold" style={{ fontSize: rf(18), letterSpacing: tight(18), marginTop: 1, color: isToday ? colors.brand : colors.text, fontVariant: ["tabular-nums"] }}>
                 {t.day}
               </Text>
               <Text className="font-ui-semibold" style={{ fontSize: rf(12), color: tileText }}>
@@ -362,7 +362,7 @@ function Ledger({
                     </View>
                   )}
                   <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>Balance after</Text>
-                  <Text className="font-num-bold" style={{ fontSize: rf(12), fontVariant: ["tabular-nums"], color: after < 0 ? colors.negative : colors.text }}>
+                  <Text className="font-num-bold" style={{ fontSize: rf(12), letterSpacing: tight(12), fontVariant: ["tabular-nums"], color: after < 0 ? colors.negative : colors.text }}>
                     {money(after)}
                   </Text>
                 </View>

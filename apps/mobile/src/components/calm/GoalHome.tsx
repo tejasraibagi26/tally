@@ -26,7 +26,7 @@ import { useSafeToSpend } from "@/lib/queries/safeToSpend";
 import { todayISO } from "@/lib/today";
 import { useRouter } from "@/lib/useAppRouter";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 import { SixMonths } from "./MonthBars";
 import { PathChart } from "./PathChart";
 import { CategoryMark, EventMark, Mark, useCategoryColor } from "./tone";
@@ -146,7 +146,7 @@ function Heading({ path, summary, planned }: { path: GoalPath; summary?: GoalSum
         {([["Today", p.current], ["Still to go", p.gap]] as const).map(([name, cents], i) => (
           <View key={name} className={i ? "items-end" : ""}>
             <Text className="font-ui text-text-3" style={{ fontSize: rf(14) }}>{name}</Text>
-            <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18), fontVariant: ["tabular-nums"] }}>{money(cents)}</Text>
+            <Text className="font-ui-semibold text-text" style={{ fontSize: rf(18), letterSpacing: tight(18), fontVariant: ["tabular-nums"] }}>{money(cents)}</Text>
           </View>
         ))}
       </View>

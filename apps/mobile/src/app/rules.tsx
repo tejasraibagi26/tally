@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Alert, Pressable, ScrollView, Switch, Text, View } from "react-native";
+import { Alert, Pressable, Switch, Text, View } from "react-native";
 import { ChevronRight, Wand2 } from "lucide-react-native";
 import { summarizeActions, summarizeMatch } from "@tally/core/ruleSummary";
 import { CategoryPickerSheet } from "@/components/CategoryPickerSheet";
@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FormSheet, SheetField, SheetInput, SheetPickerRow } from "@/components/ui/FormSheet";
 import { NotLoaded } from "@/components/ui/NotLoaded";
+import { TitledScroll } from "@/components/ui/LargeTitle";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { useAccounts } from "@/lib/queries/accounts";
@@ -37,7 +38,7 @@ export default function RulesScreen() {
 
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 16, paddingBottom: 40 }}>
+      <TitledScroll title="Rules" className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 16, paddingBottom: 40 }}>
         {isLoading ? (
           <SkeletonList rows={4} avatar={false} />
         ) : isError && !data ? (
@@ -76,7 +77,7 @@ export default function RulesScreen() {
             </Card>
           </>
         )}
-      </ScrollView>
+      </TitledScroll>
       <RuleSheet rule={rules.find((r) => r.id === openId) ?? null} onClose={() => setOpenId(null)} when={(r) => summarizeMatch(r.match, { accountName })} categoryName={categoryName} />
     </View>
   );

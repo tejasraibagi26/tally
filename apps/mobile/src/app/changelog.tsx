@@ -1,10 +1,11 @@
-import { View, Text, ScrollView } from "react-native";
+import { View, Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CHANGELOG, type ChangeKind } from "@/lib/changelog";
 import { APP_VERSION } from "@/lib/version";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
 import { hairline } from "@/theme/colors";
+import { TitledScroll } from "@/components/ui/LargeTitle";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 
 // Mobile port of web's /settings/changelog: reached only from the build
@@ -27,12 +28,12 @@ export default function ChangelogScreen() {
 
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
-      <ScrollView
+      <TitledScroll title="Changelog"
         className="flex-1"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 32 }}
       >
-        <Text className="font-ui text-text-2 mb-2" style={{ fontSize: rf(14) }}>
+        <Text className="font-ui text-text-2 mt-3 mb-2" style={{ fontSize: rf(14) }}>
           You&apos;re on v{APP_VERSION}.
         </Text>
         {CHANGELOG.map((entry, i) => (
@@ -65,7 +66,7 @@ export default function ChangelogScreen() {
             ))}
           </View>
         ))}
-      </ScrollView>
+      </TitledScroll>
     </View>
   );
 }

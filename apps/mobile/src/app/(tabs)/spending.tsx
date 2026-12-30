@@ -21,7 +21,7 @@ import { useTransactions } from "@/lib/queries/transactions";
 import { todayISO } from "@/lib/today";
 import { useRouter } from "@/lib/useAppRouter";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 
 const SHOWN = 6;
 const SOURCES = ["spending-room", "cashflow", "forecast", "transactions"];
@@ -144,7 +144,7 @@ function CategoryRow({ row: r, first }: { row: CategoryMonths; first: boolean })
       <View className="flex-1 gap-2">
         <View className="flex-row justify-between gap-3">
           <Text className="font-ui-semibold text-text flex-1" style={{ fontSize: rf(16) }}>{r.name}</Text>
-          <Text className="font-ui-semibold text-text" style={{ fontSize: rf(16), fontVariant: ["tabular-nums"] }}>{formatCents(r.spent)}</Text>
+          <Text className="font-ui-semibold text-text" style={{ fontSize: rf(16), letterSpacing: tight(16), fontVariant: ["tabular-nums"] }}>{formatCents(r.spent)}</Text>
         </View>
         {r.budget != null && <Meter parts={[r.spent]} of={r.budget} color={over ? colors.negative : color} />}
         <View className="flex-row flex-wrap justify-between" style={{ columnGap: 12 }}>

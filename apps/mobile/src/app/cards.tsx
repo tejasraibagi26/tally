@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { View, Text, ScrollView, Pressable, RefreshControl } from "react-native";
+import { View, Text, Pressable, RefreshControl } from "react-native";
 import { PillButton } from "@/components/ui/PillButton";
 import { Stack, useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -11,6 +11,7 @@ import { BusyIcon } from "@/components/ui/BusyIcon";
 import { Toast } from "@/components/ui/Toast";
 import { SyncBanner } from "@/components/accounts/AccountsSummary";
 import { useSync } from "@/lib/queries/plaid";
+import { TitledScroll } from "@/components/ui/LargeTitle";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { CardTile } from "@/components/cards/CardTile";
@@ -96,7 +97,7 @@ export default function CardsScreen() {
           unstable_headerRightItems: () => [{ type: "custom", element: syncAction, hidesSharedBackground: true }],
         }}
       />
-      <ScrollView
+      <TitledScroll title="Credit cards"
         className="flex-1"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 20, gap: 18, paddingBottom: 40 }}
@@ -164,7 +165,7 @@ export default function CardsScreen() {
             </Text>
           </>
         )}
-      </ScrollView>
+      </TitledScroll>
       <Toast message={toast} onHidden={hideToast} bottom={insets.bottom + 16} />
     </View>
   );
@@ -232,7 +233,7 @@ function CardRow({ row, first, hidden, onPress }: { row: CardRowData; first: boo
           </Text>
         </View>
         <View className="items-end">
-          <Text className={paid ? "font-num-semibold" : "font-num-bold"} style={{ fontSize: rf(15), fontVariant: ["tabular-nums"], color: c.currentBalance < 0 ? colors.positive : paid ? colors["text-2"] : colors.text }}>
+          <Text className={paid ? "font-num-semibold" : "font-num-bold"} style={{ fontSize: rf(15), letterSpacing: tight(15), fontVariant: ["tabular-nums"], color: c.currentBalance < 0 ? colors.positive : paid ? colors["text-2"] : colors.text }}>
             {hidden ? "•••••" : c.currentBalance < 0 ? `${formatCents(-c.currentBalance)}` : formatCents(c.currentBalance)}
           </Text>
           <Text className="font-ui" style={{ fontSize: rf(12), marginTop: 2, color: v.utilizationTone === "high" ? colors.warning : v.utilizationTone === "over" ? colors.negative : colors["text-3"] }}>{right}</Text>

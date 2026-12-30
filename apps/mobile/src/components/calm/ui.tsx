@@ -4,6 +4,7 @@ import { useScrollToTop, type Href } from "expo-router";
 import { ChevronRight, Ellipsis, Eye, EyeOff } from "lucide-react-native";
 import { formatCents } from "@tally/core/money";
 import { Card } from "@/components/ui/Card";
+import { ScreenTitle } from "@/components/ui/LargeTitle";
 import { NativeIconButton } from "@/components/ui/NativeIconButton";
 import { StatusBarFade } from "@/components/ui/StatusBarFade";
 import { usePrivacy } from "@/lib/PrivacyContext";
@@ -65,11 +66,10 @@ export function CalmPage({ title, actions, refreshing, onRefresh, scrollEnabled 
 
 export function CalmTop({ title, actions }: { title: string; actions?: ReactNode }) {
   const router = useRouter();
-  const rf = useRF();
   const { hidden, toggle } = usePrivacy();
   return (
     <View className="flex-row items-center gap-2">
-      <Text className="font-ui-semibold text-text flex-1" numberOfLines={1} maxFontSizeMultiplier={LABEL_MAX} style={{ fontSize: rf(18) }} accessibilityRole="header">{title}</Text>
+      <ScreenTitle>{title}</ScreenTitle>
       {actions}
       <NativeIconButton icon={hidden ? EyeOff : Eye} label={hidden ? "Show amounts" : "Hide amounts"} onPress={toggle} />
       <NativeIconButton icon={Ellipsis} iconSize={22} label="More" onPress={() => router.push("/more")} />
@@ -97,7 +97,7 @@ export function Lead({ children, unit }: { children: ReactNode; unit?: string })
   return (
     <Text className="font-display text-text mt-2" numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: rf(30), lineHeight: rf(37), letterSpacing: tight(30), fontVariant: ["tabular-nums"] }}>
       {children}
-      {unit && <Text className="font-ui text-text-3" style={{ fontSize: rf(15), letterSpacing: 0 }}> {unit}</Text>}
+      {unit && <Text className="font-ui text-text-3" style={{ fontSize: rf(15), letterSpacing: 0 }}>{`\u2002${unit}`}</Text>}
     </Text>
   );
 }
@@ -161,7 +161,7 @@ export function Row({ href, onPress, name, note, amount, unit, extra, lead, firs
       {extra}
       {amount && (
         <View className="items-end">
-          <Text className="font-ui-semibold text-text" style={{ fontSize: rf(16), fontVariant: ["tabular-nums"] }}>{amount}</Text>
+          <Text className="font-ui-semibold text-text" style={{ fontSize: rf(16), letterSpacing: tight(16), fontVariant: ["tabular-nums"] }}>{amount}</Text>
           {unit && <Text className="font-ui text-text-3 mt-0.5" style={{ fontSize: rf(14) }}>{unit}</Text>}
         </View>
       )}
@@ -180,7 +180,7 @@ export function Line({ name, note, amount, lead, gain = false, onPress }: { name
         <Text className="font-ui text-text" style={{ fontSize: rf(16) }} numberOfLines={2}>{name}</Text>
         <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }} numberOfLines={1}>{note}</Text>
       </View>
-      <Text className={`font-ui ${gain ? "text-positive" : "text-text"}`} style={{ fontSize: rf(16), fontVariant: ["tabular-nums"] }}>{amount}</Text>
+      <Text className={`font-ui ${gain ? "text-positive" : "text-text"}`} style={{ fontSize: rf(16), letterSpacing: tight(16), fontVariant: ["tabular-nums"] }}>{amount}</Text>
     </Pressable>
   );
 }

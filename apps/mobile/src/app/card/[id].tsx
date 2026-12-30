@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { View, Text, ScrollView, Pressable, TextInput, Alert } from "react-native";
-import { useLocalSearchParams, Stack, type Href } from "expo-router";
+import { View, Text, Pressable, TextInput, Alert } from "react-native";
+import { useLocalSearchParams, type Href } from "expo-router";
 import { useRouter } from "@/lib/useAppRouter";
 import { ChevronRight } from "lucide-react-native";
 import { formatCents, formatPercent } from "@tally/core/money";
 import { NotLoaded } from "@/components/ui/NotLoaded";
+import { TitledScroll } from "@/components/ui/LargeTitle";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Sheet } from "@/components/ui/Sheet";
@@ -45,8 +46,7 @@ export default function CardScreen() {
 
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
-      <Stack.Screen options={{ headerTitle: row?.displayName ?? "Card" }} />
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 26, paddingBottom: 40 }}>
+      <TitledScroll title={row?.displayName ?? "Card"} className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 26, paddingBottom: 40 }}>
         {isError && !data ? (
           <NotLoaded onRetry={refetch} />
         ) : isLoading || !row ? (
@@ -83,7 +83,7 @@ export default function CardScreen() {
             </Section>
           </>
         )}
-      </ScrollView>
+      </TitledScroll>
       {row && <LimitSheet row={row} visible={limitOpen} onClose={() => setLimitOpen(false)} />}
     </View>
   );
@@ -207,7 +207,7 @@ function Charges({ row, hidden }: { row: CardRowData; hidden: boolean }) {
                 <CategoryAvatar categoryName={t.categoryName} pfcDetailed={t.pfcDetailed} colorSlot={t.categoryColorSlot} isTransfer={t.isTransfer ?? false} uncategorized={!t.categoryId && !t.isTransfer} size={28} radius={8} />
                 <Text className="font-ui text-text flex-1" style={{ fontSize: rf(14) }} numberOfLines={1}>{name}</Text>
                 <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>{new Date(t.postedDate + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}</Text>
-                <Text className="font-num-semibold" style={{ fontSize: rf(14), fontVariant: ["tabular-nums"], color: t.amount > 0 ? colors.positive : colors.text, minWidth: 72, textAlign: "right" }}>
+                <Text className="font-num-semibold" style={{ fontSize: rf(14), letterSpacing: tight(14), fontVariant: ["tabular-nums"], color: t.amount > 0 ? colors.positive : colors.text, minWidth: 72, textAlign: "right" }}>
                   {hidden ? "•••" : formatCents(t.amount, { signed: true })}
                 </Text>
               </Pressable>
@@ -245,7 +245,7 @@ function Line({ label, value, first, strong, tone, onPress }: { label: string; v
     <Pressable onPress={onPress} disabled={!onPress} className="flex-row items-baseline justify-between gap-4 px-1" style={{ paddingVertical: 11, borderTopWidth: first ? 0 : 1, borderTopColor: hairline(colors) }}>
       <Text className="font-ui text-text-2" style={{ fontSize: rf(14) }}>{label}</Text>
       <View className="flex-row items-center gap-1 flex-shrink">
-        <Text className={strong ? "font-num-bold" : "font-num"} style={{ fontSize: rf(14), fontVariant: ["tabular-nums"], color: tone ?? (onPress ? colors.brand : colors.text), textAlign: "right" }}>{value}</Text>
+        <Text className={strong ? "font-num-bold" : "font-num"} style={{ fontSize: rf(14), letterSpacing: tight(14), fontVariant: ["tabular-nums"], color: tone ?? (onPress ? colors.brand : colors.text), textAlign: "right" }}>{value}</Text>
         {onPress && <ChevronRight size={14} color={colors.brand} strokeWidth={2} />}
       </View>
     </Pressable>

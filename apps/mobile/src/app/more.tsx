@@ -87,6 +87,7 @@ export default function MoreScreen() {
   const utilization = useLiabilities().data?.utilization?.utilization;
   const bills = billsMonthlyTotal(useSubscriptions().data?.streams ?? []).total;
   const soft = { borderTopWidth: 1, borderTopColor: hairline(colors) };
+  const calm = useCalmLook();
   const ios = Platform.OS === "ios";
   // On iOS the cards sit on the glass, a touch see-through (SHEET_CARD).
   const card = ios ? { backgroundColor: withAlpha(colors["surface-2"]!, SHEET_CARD) } : undefined;
@@ -138,7 +139,7 @@ export default function MoreScreen() {
             <Row icon={<RowIcon icon={Banknote} solid="landmark" hue="violet" />} label="Loans" onPress={() => go("/loans" as Href)} colors={colors} />
           </View>
           <View style={soft}>
-            <Row icon={<RowIcon icon={Target} solid="flag" hue="violet" />} label="Goals" value={goal && goal.status !== "unknown" ? GOAL_STATUS[goal.status].label : null} onPress={() => go("/goals" as Href)} colors={colors} />
+            <Row icon={<RowIcon icon={Target} solid="flag" hue="violet" />} label={calm ? "Your goal" : "Goals"} value={goal && goal.status !== "unknown" ? GOAL_STATUS[goal.status].label : null} onPress={() => go("/goals" as Href)} colors={colors} />
           </View>
         </View>
       </View>

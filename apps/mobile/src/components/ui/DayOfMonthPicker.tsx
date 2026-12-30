@@ -3,7 +3,7 @@ import { Pressable, Text, View } from "react-native";
 import { ChevronDown } from "lucide-react-native";
 import { Sheet } from "@/components/ui/Sheet";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 
 /** "18th", "Last day", "Not set": day 0 is the month's last day, null is unset. */
 export function dayOfMonthLabel(day: number | null): string {
@@ -43,7 +43,7 @@ export function DayOfMonthPicker({ value, onChange, disabled, label }: { value: 
           className="items-center justify-center rounded-control"
           style={{ height: 44, backgroundColor: on ? colors.brand : colors["surface-2"] }}
         >
-          <Text className={on ? "font-num-bold" : "font-num"} style={{ fontSize: rf(15), color: on ? colors["on-brand"] : colors.text, fontVariant: ["tabular-nums"] }}>{text}</Text>
+          <Text className={on ? "font-num-bold" : "font-num"} style={{ fontSize: rf(15), letterSpacing: tight(15), color: on ? colors["on-brand"] : colors.text, fontVariant: ["tabular-nums"] }}>{text}</Text>
         </Pressable>
       </View>
     );

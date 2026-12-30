@@ -3,7 +3,7 @@ import { Pressable, Text, View } from "react-native";
 import { ChevronRight } from "lucide-react-native";
 import { hairline } from "@/theme/colors";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 
 /** The small caps label over a group on the Goals tabs. */
 export function SectionLabel({ children, right }: { children: string; right?: ReactNode }) {
@@ -49,7 +49,7 @@ export function GoalRow({
         {label}
       </Text>
       {value != null && (
-        <Text className="font-ui-semibold text-text" style={{ fontSize: rf(15), fontVariant: ["tabular-nums"] }}>
+        <Text className="font-ui-semibold text-text" style={{ fontSize: rf(15), letterSpacing: tight(15), fontVariant: ["tabular-nums"] }}>
           {value}
         </Text>
       )}

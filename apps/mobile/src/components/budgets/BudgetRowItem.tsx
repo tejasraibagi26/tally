@@ -5,7 +5,7 @@ import type { BudgetLine } from "@/lib/queries/budgets";
 import { budgetFill } from "@/components/budgets/budgetFill";
 import { hairline } from "@/theme/colors";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 
 /** Budget figures always show cents, like every other amount in the app. */
 export function fmtBudget(c: number): string {
@@ -44,7 +44,7 @@ export function BudgetRowItem({ line, ctx, color, showTopBorder, onPress }: { li
             </View>
           )}
         </View>
-        <Text className="font-ui-semibold" style={{ fontSize: rf(13), color: s.labelTone === "default" ? colors.text : toneColorFor(colors, s.labelTone), fontVariant: ["tabular-nums"] }}>{s.label}</Text>
+        <Text className="font-ui-semibold" style={{ fontSize: rf(13), letterSpacing: tight(13), color: s.labelTone === "default" ? colors.text : toneColorFor(colors, s.labelTone), fontVariant: ["tabular-nums"] }}>{s.label}</Text>
       </View>
       <View className="h-2 rounded-full bg-sunken flex-row overflow-hidden">
         <View style={{ width: `${s.fillPct * 100}%`, backgroundColor: fill }} />

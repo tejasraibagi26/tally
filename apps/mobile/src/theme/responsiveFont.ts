@@ -26,10 +26,11 @@ export function useRF(): (size: number) => number {
 }
 
 /**
- * Letter spacing for a big figure (26 and up): tighter as it grows, so the
- * wide tabular digits read as one number. Text nested inside inherits it --
- * give smaller cents or units their own (`tight` of their size, or 0).
+ * Letter spacing for a number: tighter as it grows, so the wide tabular
+ * digits read as one figure. Text nested inside inherits it -- give smaller
+ * cents or units their own (`tight` of their size, or 0).
  */
 export function tight(size: number): number {
-  return Math.round(size * -0.036 * 10) / 10;
+  const em = size >= 26 ? 0.05 : size >= 18 ? 0.035 : 0.02;
+  return Math.round(size * -em * 100) / 100;
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { SkeletonList } from "@/components/ui/Skeleton";
-import { View, Text, ScrollView, Pressable, Alert } from "react-native";
+import { View, Text, Pressable, Alert } from "react-native";
 import { Stack } from "expo-router";
 import { Card } from "@/components/ui/Card";
 import { useApiTokens, useCreateApiToken, useDeleteApiToken, type ApiToken } from "@/lib/queries/apiTokens";
@@ -9,6 +9,7 @@ import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
 import { hairline } from "@/theme/colors";
 import { NotLoaded } from "@/components/ui/NotLoaded";
+import { TitledScroll } from "@/components/ui/LargeTitle";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { FormSheet, SheetField, SheetInput } from "@/components/ui/FormSheet";
 import { HeaderTextAction } from "@/components/ui/HeaderTextAction";
@@ -94,7 +95,7 @@ export default function ApiTokensScreen() {
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
       <Stack.Screen options={{ headerRight: () => <HeaderTextAction label="Add" onPress={openSheet} />, unstable_headerRightItems: () => [{ type: "custom", element: <HeaderTextAction label="Add" onPress={openSheet} />, hidesSharedBackground: true }] }} />
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false} bounces={false} overScrollMode="never" contentContainerStyle={{ paddingHorizontal: 20, gap: 20, paddingBottom: 40 }}>
+      <TitledScroll title="API tokens" className="flex-1" showsVerticalScrollIndicator={false} bounces={false} overScrollMode="never" contentContainerStyle={{ paddingHorizontal: 20, gap: 20, paddingBottom: 40 }}>
         <Card className="p-5 gap-2.5">
           <Text className="font-ui-semibold text-text-3" style={{ fontSize: rf(12) }}>Endpoint</Text>
           <Text selectable className="font-mono text-text bg-surface-2 rounded-control px-3 py-2.5" style={{ fontSize: rf(13) }}>{endpoint}</Text>
@@ -137,7 +138,7 @@ export default function ApiTokensScreen() {
             )}
           </>
         )}
-      </ScrollView>
+      </TitledScroll>
       <FormSheet
         visible={open}
         onClose={() => setOpen(false)}

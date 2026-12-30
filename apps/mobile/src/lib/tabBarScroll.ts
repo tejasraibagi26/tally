@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Platform, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { usePushedScroll } from "@/lib/tabScreen";
 
 /**
  * Android's floating tab bar (components/AndroidTabBar.tsx) tucks into a
@@ -33,11 +34,13 @@ export function subscribeTabBarCompact(listener: (compact: boolean) => void): ()
 type ScrollProps = { onScroll?: (e: NativeSyntheticEvent<NativeScrollEvent>) => void; scrollEventThrottle?: number };
 
 /**
- * Spread onto a tab screen's ScrollView / FlatList. A no-op on iOS (system
+ * Spread onto a tab screen's ScrollView / FlatList. Opened as a pushed screen
+ * (PushedTab), it reports to that screen's title instead. A no-op on iOS (system
  * tab bar), with TalkBack on, or at font scale 1.3+, where a bar that
  * changes size under you costs more than the room it gives back.
  */
 export function useTabBarScroll(): ScrollProps {
+  const pushed = usePushedScroll();
   const { fontScale } = useWindowDimensions();
   const [screenReader, setScreenReader] = useState(false);
   const lastY = useRef(0);
@@ -53,6 +56,7 @@ export function useTabBarScroll(): ScrollProps {
     };
   }, []);
 
+  if (pushed) return pushed;
   if (Platform.OS !== "android" || screenReader || fontScale >= 1.3) return {};
 
   return {

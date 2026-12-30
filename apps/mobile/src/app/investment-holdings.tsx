@@ -5,6 +5,7 @@ import { rollUpPositions, type Position } from "@tally/core/investments";
 import { Card } from "@/components/ui/Card";
 import { MoneyText } from "@/components/ui/MoneyText";
 import { NotLoaded } from "@/components/ui/NotLoaded";
+import { LargeTitle, TitledScroll } from "@/components/ui/LargeTitle";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { SimplePickerSheet } from "@/components/ui/SimplePickerSheet";
 import { PositionRow, Segmented } from "@/components/investments/parts";
@@ -52,8 +53,9 @@ export default function InvestmentHoldingsScreen() {
 
   if (data.isError) {
     return (
-      <View className="flex-1 bg-canvas px-5" style={{ paddingTop: contentTop }}>
-          <NotLoaded onRetry={data.refetch} />
+      <View className="flex-1 bg-canvas px-5 gap-4" style={{ paddingTop: contentTop }}>
+        <LargeTitle title="Holdings" />
+        <NotLoaded onRetry={data.refetch} />
       </View>
     );
   }
@@ -61,7 +63,7 @@ export default function InvestmentHoldingsScreen() {
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
       <Stack.Screen options={{ headerRight: () => sortAction, unstable_headerRightItems: () => [{ type: "custom", element: sortAction, hidesSharedBackground: true }] }} />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 14, paddingBottom: 40 }}>
+      <TitledScroll title="Holdings" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 14, paddingBottom: 40 }}>
         {accounts.length > 1 && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <Segmented options={[{ key: "all", label: "All" }, ...accounts.map(([id, name]) => ({ key: id, label: name }))]} value={account} onChange={setAccount} />
@@ -90,7 +92,7 @@ export default function InvestmentHoldingsScreen() {
             );
           })}
         </Card>
-      </ScrollView>
+      </TitledScroll>
 
       <SimplePickerSheet
         visible={sortOpen}

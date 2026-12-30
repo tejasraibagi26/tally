@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { SkeletonList } from "@/components/ui/Skeleton";
-import { View, Text, ScrollView, TextInput, Switch, KeyboardAvoidingView, Platform } from "react-native";
+import { View, Text, TextInput, Switch, KeyboardAvoidingView, Platform } from "react-native";
 import { PieChart, Receipt, Repeat, Landmark, Target, PiggyBank, TrendingDown, type LucideIcon } from "lucide-react-native";
 import { Card } from "@/components/ui/Card";
 import { IconCircle } from "@/components/ui/IconCircle";
 import { NotLoaded } from "@/components/ui/NotLoaded";
+import { TitledScroll } from "@/components/ui/LargeTitle";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
@@ -120,7 +121,7 @@ export default function AlertsScreen() {
 
   return (
     <KeyboardAvoidingView className="flex-1 bg-canvas" behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ paddingTop: contentTop }}>
-      <ScrollView
+      <TitledScroll title="Alerts"
         className="flex-1"
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -241,7 +242,7 @@ export default function AlertsScreen() {
             </Card>
           )}
         </View>
-      </ScrollView>
+      </TitledScroll>
     </KeyboardAvoidingView>
   );
 }

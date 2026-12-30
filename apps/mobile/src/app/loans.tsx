@@ -1,4 +1,4 @@
-import { View, Text, ScrollView, RefreshControl } from "react-native";
+import { View, Text, RefreshControl } from "react-native";
 import { SkeletonScreen } from "@/components/ui/Skeleton";
 import { AlertTriangle, Landmark } from "lucide-react-native";
 import { useRouter } from "expo-router";
@@ -7,6 +7,7 @@ import { PillButton } from "@/components/ui/PillButton";
 import { formatCents } from "@tally/core/money";
 import { Card } from "@/components/ui/Card";
 import { NotLoaded } from "@/components/ui/NotLoaded";
+import { LargeTitle, TitledScroll } from "@/components/ui/LargeTitle";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { useLoans, type LoanSummary } from "@/lib/queries/loans";
 import { usePrivacy } from "@/lib/PrivacyContext";
@@ -49,8 +50,9 @@ export default function LoansScreen() {
 
   if (isLoading) {
     return (
-      <View className="flex-1 bg-canvas">
-        <SkeletonScreen top={contentTop} />
+      <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
+        <View className="px-5"><LargeTitle title="Loans" /></View>
+        <SkeletonScreen />
       </View>
     );
   }
@@ -60,7 +62,7 @@ export default function LoansScreen() {
 
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
-      <ScrollView
+      <TitledScroll title="Loans"
         className="flex-1"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40, gap: 12 }}
@@ -103,7 +105,7 @@ export default function LoansScreen() {
                           {l.institutionName ? ` · ${l.institutionName}` : ""}
                         </Text>
                       </View>
-                      <Text className="font-num-bold text-text" style={{ fontSize: rf(15), fontVariant: ["tabular-nums"] }}>{money(l.balance, l.currency)}</Text>
+                      <Text className="font-num-bold text-text" style={{ fontSize: rf(15), letterSpacing: tight(15), fontVariant: ["tabular-nums"] }}>{money(l.balance, l.currency)}</Text>
                     </View>
                     {d ? (
                       <View className="flex-row flex-wrap" style={{ columnGap: 14, rowGap: 2 }}>
@@ -127,7 +129,7 @@ export default function LoansScreen() {
             </Card>
           </>
         )}
-      </ScrollView>
+      </TitledScroll>
     </View>
   );
 }

@@ -61,7 +61,7 @@ export function HoldingSheet({
               <MoneyText cents={p.value} mask={false} className="font-display text-text" style={{ fontSize: rf(30), letterSpacing: tight(30) }} />
             </View>
             {p.gain && (
-              <Text className="font-ui-semibold" style={{ color: gainColor, fontSize: rf(15), fontVariant: ["tabular-nums"] }}>
+              <Text className="font-ui-semibold" style={{ color: gainColor, fontSize: rf(15), letterSpacing: tight(15), fontVariant: ["tabular-nums"] }}>
                 {formatCents(p.gain.amount, { signed: true })} · {p.gain.amount < 0 ? "−" : "+"}
                 {formatPercent(Math.abs(p.gain.pct))}
               </Text>
@@ -72,7 +72,7 @@ export function HoldingSheet({
               {rows.map(([k, v]) => (
                 <View key={k} className="flex-row justify-between gap-3">
                   <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }}>{k}</Text>
-                  <Text className="font-num-semibold text-text" style={{ fontSize: rf(13), fontVariant: ["tabular-nums"] }}>{v}</Text>
+                  <Text className="font-num-semibold text-text" style={{ fontSize: rf(13), letterSpacing: tight(13), fontVariant: ["tabular-nums"] }}>{v}</Text>
                 </View>
               ))}
             </View>

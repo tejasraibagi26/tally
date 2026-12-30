@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { SkeletonList } from "@/components/ui/Skeleton";
-import { View, Text, ScrollView, TextInput, Switch, KeyboardAvoidingView, Platform } from "react-native";
+import { View, Text, TextInput, Switch, KeyboardAvoidingView, Platform } from "react-native";
 import { Card } from "@/components/ui/Card";
 import { NotLoaded } from "@/components/ui/NotLoaded";
+import { TitledScroll } from "@/components/ui/LargeTitle";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
@@ -100,7 +101,7 @@ export default function SafeToSpendScreen() {
 
   return (
     <KeyboardAvoidingView className="flex-1 bg-canvas" behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ paddingTop: contentTop }}>
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, gap: 20, paddingBottom: 40 }}>
+      <TitledScroll title="Safe to spend" className="flex-1" showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, gap: 20, paddingBottom: 40 }}>
         <Text className="font-ui text-text-2 px-1" style={{ fontSize: rf(14) }}>
           Which accounts count as spending money, and how much to always keep back.
         </Text>
@@ -146,7 +147,7 @@ export default function SafeToSpendScreen() {
             </Card>
           </>
         )}
-      </ScrollView>
+      </TitledScroll>
     </KeyboardAvoidingView>
   );
 }

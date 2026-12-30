@@ -691,8 +691,13 @@ import Constants from "expo-constants";
  * ExpoUI). Forecast and Goals open on a LargeTitle that scrolls away, and
  * their switch moves into the top bar. Every row's leading icon sits in a
  * circle (IconCircle, or calm/tone Mark). Big figures use `tight` tracking.
+ *
+ * 2.38.0: one title on every screen (ui/LargeTitle ScreenTitle, 30pt): tabs
+ * and pushed screens alike, on the page, moving into the top bar on scroll
+ * (TitledScroll). In the new look /goals and /goals?view=retirement are two
+ * screens, Your goal and Early retirement. `tight` covers every amount.
  */
-export const APP_VERSION = "2.37.0";
+export const APP_VERSION = "2.38.0";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

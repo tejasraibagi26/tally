@@ -222,7 +222,7 @@ export default function BudgetsScreen() {
                 <View className="px-5 py-3.5 gap-1 bg-sunken" style={{ borderTopWidth: 1, borderTopColor: colors.border }}>
                   <View className="flex-row justify-between">
                     <Text className="font-ui text-text-2" style={{ fontSize: rf(14) }}>Not budgeted</Text>
-                    <Text className="font-num-bold text-text" style={{ fontSize: rf(14), fontVariant: ["tabular-nums"] }}>{fmtBudget(unbudgetedTotal)}</Text>
+                    <Text className="font-num-bold text-text" style={{ fontSize: rf(14), letterSpacing: tight(14), fontVariant: ["tabular-nums"] }}>{fmtBudget(unbudgetedTotal)}</Text>
                   </View>
                   <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }} numberOfLines={1}>
                     {unbudgeted.slice(0, 3).map((u) => `${u.categoryName} ${fmtBudget(u.spend)}`).join(" · ")}

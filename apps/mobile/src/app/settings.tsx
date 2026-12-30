@@ -1,7 +1,7 @@
 import { useStickerShadow } from "@/components/ui/Card";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Skeleton, SkeletonList } from "@/components/ui/Skeleton";
-import { View, Text, ScrollView, Pressable, Switch, ActivityIndicator, Alert, TextInput } from "react-native";
+import { View, Text, Pressable, Switch, ActivityIndicator, Alert, TextInput } from "react-native";
 import { useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as LocalAuthentication from "expo-local-authentication";
@@ -21,6 +21,7 @@ import { SimplePickerSheet } from "@/components/ui/SimplePickerSheet";
 import { TallyDialog, DialogError } from "@/components/ui/TallyDialog";
 import { Toast } from "@/components/ui/Toast";
 import { NotLoaded } from "@/components/ui/NotLoaded";
+import { LargeTitle, TitledScroll } from "@/components/ui/LargeTitle";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { IconCircle } from "@/components/ui/IconCircle";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -273,7 +274,8 @@ export default function SettingsScreen() {
   if (isLoading || !profile) {
     return (
       <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
-          <View className="px-5 gap-5 pt-1">
+        <View className="px-5 gap-5">
+          <LargeTitle title="Settings" />
           {isError ? (
             <NotLoaded onRetry={refetch} />
           ) : (
@@ -294,10 +296,10 @@ export default function SettingsScreen() {
 
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
-      <ScrollView
+      <TitledScroll title="Settings"
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, gap: 22, paddingBottom: insets.bottom + 32 }}
+        contentContainerStyle={{ paddingHorizontal: 20, gap: 22, paddingBottom: insets.bottom + 32 }}
       >
         <Pressable
           onPress={() => setSheet("profile")}
@@ -399,7 +401,7 @@ export default function SettingsScreen() {
         <Pressable onPress={() => router.push("/changelog")} className="self-center py-1" accessibilityRole="link">
           <Text className="font-mono text-text-3" style={{ fontSize: rf(12) }}>v{APP_VERSION} · Changelog</Text>
         </Pressable>
-      </ScrollView>
+      </TitledScroll>
 
       <EditProfileSheet
         visible={sheet === "profile"}

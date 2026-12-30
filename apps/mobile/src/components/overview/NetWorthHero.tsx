@@ -11,7 +11,7 @@ import { todayISO } from "@/lib/today";
 import type { NetWorthPoint } from "@/lib/queries/overview";
 import { withAlpha } from "@/theme/colors";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 
 // Net worth chart height -- taller than the old 56px strip now that it runs
 // full-bleed, matching web's more immersive Overview chart.
@@ -247,7 +247,7 @@ export function NetWorthHero({
           ) : !loading && delta && deltaText ? (
             <View className="flex-row items-center gap-2.5">
               <View className="h-[26px] justify-center rounded-full px-2.5" style={{ backgroundColor: up ? colors["positive-subtle"] : colors["negative-subtle"] }}>
-                <Text className="font-num-semibold" style={{ fontSize: rf(13), color: up ? colors.positive : colors.negative, fontVariant: ["tabular-nums"] }}>{deltaText}</Text>
+                <Text className="font-num-semibold" style={{ fontSize: rf(13), letterSpacing: tight(13), color: up ? colors.positive : colors.negative, fontVariant: ["tabular-nums"] }}>{deltaText}</Text>
               </View>
               <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }}>{caption}</Text>
             </View>
@@ -270,7 +270,7 @@ export function NetWorthHero({
             ) : delta && deltaText ? (
               <View className="flex-row items-center gap-2.5">
                 <View className="h-[26px] justify-center rounded-full px-2.5" style={{ backgroundColor: up ? colors["positive-subtle"] : colors["negative-subtle"] }}>
-                  <Text className="font-num-semibold" style={{ fontSize: rf(13), color: up ? colors.positive : colors.negative, fontVariant: ["tabular-nums"] }}>{deltaText}</Text>
+                  <Text className="font-num-semibold" style={{ fontSize: rf(13), letterSpacing: tight(13), color: up ? colors.positive : colors.negative, fontVariant: ["tabular-nums"] }}>{deltaText}</Text>
                 </View>
                 <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }}>{caption}</Text>
               </View>

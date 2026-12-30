@@ -1,4 +1,4 @@
-import { View, Text, ScrollView, Pressable } from "react-native";
+import { View, Text, Pressable } from "react-native";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { useState } from "react";
@@ -11,6 +11,7 @@ import { apiGet } from "@/lib/api";
 import { Card } from "@/components/ui/Card";
 import { MoneyText } from "@/components/ui/MoneyText";
 import { NotLoaded } from "@/components/ui/NotLoaded";
+import { TitledScroll } from "@/components/ui/LargeTitle";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { tight, useRF } from "@/theme/responsiveFont";
@@ -68,25 +69,24 @@ export default function YearInReviewScreen() {
 
   const maxSpend = Math.max(1, ...(r?.months.map((m) => m.spend) ?? [1]));
 
+  const years = (
+    <View className="flex-row gap-4">
+      <Pressable onPress={() => setYear(year - 1)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Show ${year - 1}`} className="flex-row items-center gap-0.5">
+        <ChevronLeft size={16} color={colors.brand} strokeWidth={1.75} />
+        <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(14) }}>{year - 1}</Text>
+      </Pressable>
+      {year < lastYear && (
+        <Pressable onPress={() => setYear(year + 1)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Show ${year + 1}`} className="flex-row items-center gap-0.5">
+          <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(14) }}>{year + 1}</Text>
+          <ChevronRight size={16} color={colors.brand} strokeWidth={1.75} />
+        </Pressable>
+      )}
+    </View>
+  );
+
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 16, paddingBottom: 40 }}>
-        <View className="flex-row items-center justify-between px-1">
-          <Text className="font-display text-text" style={{ fontSize: rf(26) }}>{r ? `Your ${yearTitle(r)}` : `Your ${year}`}</Text>
-          <View className="flex-row gap-4">
-            <Pressable onPress={() => setYear(year - 1)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Show ${year - 1}`} className="flex-row items-center gap-0.5">
-              <ChevronLeft size={16} color={colors.brand} strokeWidth={1.75} />
-              <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(14) }}>{year - 1}</Text>
-            </Pressable>
-            {year < lastYear && (
-              <Pressable onPress={() => setYear(year + 1)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Show ${year + 1}`} className="flex-row items-center gap-0.5">
-                <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(14) }}>{year + 1}</Text>
-                <ChevronRight size={16} color={colors.brand} strokeWidth={1.75} />
-              </Pressable>
-            )}
-          </View>
-        </View>
-
+      <TitledScroll title={r ? `Your ${yearTitle(r)}` : `Your ${year}`} action={years} className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 16, paddingBottom: 40 }}>
         {q.isError && !r ? (
           <NotLoaded onRetry={q.refetch} />
         ) : q.isLoading || !r ? (
@@ -161,7 +161,7 @@ export default function YearInReviewScreen() {
                     <Text className="font-ui text-text" style={{ fontSize: rf(14) }} numberOfLines={1}>{m.label}</Text>
                     {m.count != null && <Text className="font-ui text-text-3" style={{ fontSize: rf(12) }}>{m.count} time{m.count === 1 ? "" : "s"}</Text>}
                   </View>
-                  <Text className="font-num text-text" style={{ fontSize: rf(14), fontVariant: ["tabular-nums"] }}>{formatCents(m.total)}</Text>
+                  <Text className="font-num text-text" style={{ fontSize: rf(14), letterSpacing: tight(14), fontVariant: ["tabular-nums"] }}>{formatCents(m.total)}</Text>
                 </View>
               ))}
             </Card>
@@ -182,7 +182,7 @@ export default function YearInReviewScreen() {
             </Tile>
           </>
         )}
-      </ScrollView>
+      </TitledScroll>
     </View>
   );
 }

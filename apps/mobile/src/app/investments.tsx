@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, Text, ScrollView, Pressable, RefreshControl } from "react-native";
+import { View, Text, Pressable, RefreshControl } from "react-native";
 import { PillButton } from "@/components/ui/PillButton";
 import { Stack, useRouter } from "expo-router";
 import { ChevronRight, RefreshCw, TrendingUp } from "lucide-react-native";
@@ -10,6 +10,7 @@ import type { ConnectionAction } from "@tally/core/connectionState";
 import { Card } from "@/components/ui/Card";
 import { MoneyText } from "@/components/ui/MoneyText";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { LargeTitle, TitledScroll } from "@/components/ui/LargeTitle";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { PortfolioChart } from "@/components/charts/PortfolioChart";
 import { Bleed } from "@/components/ui/Bleed";
@@ -107,9 +108,10 @@ export default function InvestmentsScreen() {
 
   if (data.isLoading) {
     return (
-      <View className="flex-1 bg-canvas px-5 gap-5" style={{ paddingTop: contentTop }}>
+      <View className="flex-1 bg-canvas px-5 gap-4" style={{ paddingTop: contentTop }}>
         {screenChrome}
-          <Card className="p-5 gap-3">
+        <LargeTitle title="Investments" />
+        <Card className="p-5 gap-3">
           <Skeleton style={{ height: 10, width: 100 }} />
           <Skeleton style={{ height: 32, width: 170 }} />
           <Skeleton style={{ height: 130 }} />
@@ -124,9 +126,10 @@ export default function InvestmentsScreen() {
 
   if (data.isError) {
     return (
-      <View className="flex-1 bg-canvas px-5" style={{ paddingTop: contentTop }}>
+      <View className="flex-1 bg-canvas px-5 gap-4" style={{ paddingTop: contentTop }}>
         {screenChrome}
-          <Card className="px-5 py-6 gap-3 items-start">
+        <LargeTitle title="Investments" />
+        <Card className="px-5 py-6 gap-3 items-start">
           <Text className="font-ui-semibold text-text" style={{ fontSize: rf(16) }}>{"Couldn't load your investments"}</Text>
           <Text className="font-ui text-text-2" style={{ fontSize: rf(14) }}>Check your connection and try again.</Text>
           <Pressable onPress={() => data.refetch()} className="h-10 rounded-full items-center justify-center px-5 bg-brand-subtle mt-1">
@@ -139,9 +142,10 @@ export default function InvestmentsScreen() {
 
   if (data.holdings.length === 0) {
     return (
-      <View className="flex-1 bg-canvas px-5" style={{ paddingTop: contentTop }}>
+      <View className="flex-1 bg-canvas px-5 gap-4" style={{ paddingTop: contentTop }}>
         {screenChrome}
-          <Card className="px-5 pt-6 pb-5 gap-4">
+        <LargeTitle title="Investments" />
+        <Card className="px-5 pt-6 pb-5 gap-4">
           <View className="w-12 h-12 rounded-full items-center justify-center bg-brand-subtle">
             <TrendingUp size={22} color={colors.brand} strokeWidth={1.75} />
           </View>
@@ -181,7 +185,7 @@ export default function InvestmentsScreen() {
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
       {screenChrome}
-      <ScrollView
+      <TitledScroll title="Investments"
         className="flex-1"
         scrollEnabled={!scrubbing}
         showsVerticalScrollIndicator={false}
@@ -324,16 +328,16 @@ export default function InvestmentsScreen() {
             <Card className="flex-row px-5 py-4">
               <View className="flex-1 gap-1">
                 <Text className="font-ui-medium text-text-3" style={label}>Income this year</Text>
-                <Text className="font-num-bold text-positive" style={{ fontSize: rf(15), fontVariant: ["tabular-nums"] }}>{formatCents(incomeYtd, { signed: true })}</Text>
+                <Text className="font-num-bold text-positive" style={{ fontSize: rf(15), letterSpacing: tight(15), fontVariant: ["tabular-nums"] }}>{formatCents(incomeYtd, { signed: true })}</Text>
               </View>
               <View className="flex-1 gap-1 items-end">
                 <Text className="font-ui-medium text-text-3" style={label}>Added this year</Text>
-                <Text className="font-num-bold text-text" style={{ fontSize: rf(15), fontVariant: ["tabular-nums"] }}>{formatCents(addedYtd, { signed: true })}</Text>
+                <Text className="font-num-bold text-text" style={{ fontSize: rf(15), letterSpacing: tight(15), fontVariant: ["tabular-nums"] }}>{formatCents(addedYtd, { signed: true })}</Text>
               </View>
             </Card>
           </>
         )}
-      </ScrollView>
+      </TitledScroll>
 
       <HoldingSheet
         position={open}

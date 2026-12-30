@@ -11,7 +11,7 @@ import { useReviewQueue, useReviewTransaction, type ReviewItem } from "@/lib/que
 import { chartSeries } from "@/theme/colors";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { TallyMarks } from "@/components/ui/TallyMarks";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 import { useColorScheme } from "nativewind";
 import { SheetError } from "@/components/ui/FormSheet";
 
@@ -214,7 +214,7 @@ export default function ReviewScreen() {
                   {current.isPending ? " · pending" : ""}
                 </Text>
               </View>
-              <Text className="font-display" style={{ fontSize: rf(20), color: current.amount > 0 ? colors.positive : colors.text, fontVariant: ["tabular-nums"] }}>
+              <Text className="font-display" style={{ fontSize: rf(20), letterSpacing: tight(20), color: current.amount > 0 ? colors.positive : colors.text, fontVariant: ["tabular-nums"] }}>
                 {formatCents(current.amount, { signed: true })}
               </Text>
             </View>

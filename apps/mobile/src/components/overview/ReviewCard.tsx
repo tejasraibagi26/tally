@@ -2,7 +2,7 @@ import { Text, Pressable, View } from "react-native";
 import { useRouter } from "@/lib/useAppRouter";
 import { ChevronRight } from "lucide-react-native";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 import { TallyMarks } from "@/components/ui/TallyMarks";
 
 /** A slim brand-colored call to action into the review queue; nothing renders at zero. */
@@ -23,7 +23,7 @@ export function ReviewCard({ count }: { count: number }) {
         <TallyMarks count={4} height={20} color={colors["on-brand"]!} accent={colors["on-brand"]!} />
       </View>
       <View className="flex-1">
-        <Text className="font-ui-semibold text-text" style={{ fontSize: rf(16), fontVariant: ["tabular-nums"] }} numberOfLines={1}>{count} to tally up</Text>
+        <Text className="font-ui-semibold text-text" style={{ fontSize: rf(16), letterSpacing: tight(16), fontVariant: ["tabular-nums"] }} numberOfLines={1}>{count} to tally up</Text>
         <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }} numberOfLines={1}>Takes about a minute</Text>
       </View>
       <ChevronRight size={18} color={colors.text} strokeWidth={1.75} />

@@ -24,7 +24,7 @@ import { useGoal, useRemoveGoal, useSaveGoal } from "@/lib/queries/goals";
 import { useNetWorthTrend } from "@/lib/queries/overview";
 import { hairline } from "@/theme/colors";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { useRF } from "@/theme/responsiveFont";
+import { tight, useRF } from "@/theme/responsiveFont";
 
 function fullDate(iso: string) {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -246,7 +246,7 @@ function WithGoal({ onHow, onLock }: { onHow: () => void; /** A finger on the ch
                     <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>usually {formatCents(c.avgMonthly)} a month</Text>
                   </View>
                   <View className="rounded-full bg-positive-subtle px-2.5 py-1">
-                    <Text className="font-ui-semibold text-positive" style={{ fontSize: rf(13), fontVariant: ["tabular-nums"] }}>save {formatCents(c.save)}/mo</Text>
+                    <Text className="font-ui-semibold text-positive" style={{ fontSize: rf(13), letterSpacing: tight(13), fontVariant: ["tabular-nums"] }}>save {formatCents(c.save)}/mo</Text>
                   </View>
                   <ChevronRight size={16} color={colors["text-3"]} strokeWidth={1.75} />
                 </Pressable>

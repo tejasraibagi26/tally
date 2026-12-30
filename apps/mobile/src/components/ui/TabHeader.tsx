@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { View, Text } from "react-native";
-import { usePushed } from "@/lib/tabScreen";
+import { ScreenTitle } from "@/components/ui/LargeTitle";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useRF } from "@/theme/responsiveFont";
 
@@ -31,7 +31,6 @@ export function TabHeader({
 }) {
   const colors = useThemeColors();
   const rf = useRF();
-  const pushed = usePushed();
   const metaItems = (meta ?? []).filter(Boolean);
   const metaRow = metaItems.length > 0 && (
     <View className="flex-row flex-wrap items-center" style={{ columnGap: 7, rowGap: 2 }}>
@@ -53,23 +52,17 @@ export function TabHeader({
   return (
     <View className="gap-1.5">
       <View className="flex-row items-center justify-between gap-3">
-        <View className="flex-1 gap-0.5 min-w-0">
-          {/* Titles in the display face (Bricolage). */}
-          {pushed ? (
-            // The screen's own header already says the title.
-            figure ?? metaRow
-          ) : (
-            <Text className="font-display text-text" style={{ letterSpacing: small ? -0.3 : -0.8, fontSize: rf(small ? 20 : 30) }} numberOfLines={2} accessibilityRole="header">
-              {title}
-            </Text>
-          )}
-        </View>
+        {small ? (
+          <Text className="font-display text-text flex-1" style={{ letterSpacing: -0.3, fontSize: rf(20) }} numberOfLines={2} accessibilityRole="header">{title}</Text>
+        ) : (
+          <ScreenTitle>{title}</ScreenTitle>
+        )}
         {actions && <View className="flex-row items-center gap-2">{actions}</View>}
       </View>
 
       {figure != null && (
         <View className="gap-0.5 pt-1">
-          {!pushed && figure}
+          {figure}
           {figureContext && (
             <Text className="font-ui text-text-2" style={{ fontSize: rf(13), fontVariant: ["tabular-nums"] }}>
               {figureContext}
@@ -78,7 +71,7 @@ export function TabHeader({
         </View>
       )}
 
-      {(!pushed || figure != null) && metaRow}
+      {metaRow}
     </View>
   );
 }

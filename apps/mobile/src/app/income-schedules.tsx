@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { SkeletonList } from "@/components/ui/Skeleton";
-import { View, Text, ScrollView, Pressable, Alert } from "react-native";
+import { View, Text, Pressable, Alert } from "react-native";
 import { Stack } from "expo-router";
 import { Card } from "@/components/ui/Card";
 import { MoneyText } from "@/components/ui/MoneyText";
@@ -21,6 +21,7 @@ import { hairline } from "@/theme/colors";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { FormSheet, SheetAmountInput, SheetField, SheetInput, SheetPickerRow } from "@/components/ui/FormSheet";
 import { HeaderTextAction } from "@/components/ui/HeaderTextAction";
+import { TitledScroll } from "@/components/ui/LargeTitle";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { NextPaychequeCard } from "@/components/settings/NextPaychequeCard";
 
@@ -153,7 +154,7 @@ export default function IncomeSchedulesScreen() {
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
       <Stack.Screen options={{ headerRight: () => <HeaderTextAction label="Add" onPress={openSheet} />, unstable_headerRightItems: () => [{ type: "custom", element: <HeaderTextAction label="Add" onPress={openSheet} />, hidesSharedBackground: true }] }} />
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false} bounces={false} overScrollMode="never" contentContainerStyle={{ paddingHorizontal: 20, gap: 20, paddingBottom: 40 }}>
+      <TitledScroll title="Income" className="flex-1" showsVerticalScrollIndicator={false} bounces={false} overScrollMode="never" contentContainerStyle={{ paddingHorizontal: 20, gap: 20, paddingBottom: 40 }}>
         {/* Web's Settings → Income: the paycheque Tally found, then the schedules. */}
         <NextPaychequeCard />
         <View className="gap-1 px-1">
@@ -175,7 +176,7 @@ export default function IncomeSchedulesScreen() {
             No income schedules yet. Tap Add to set one up for a paycheque Plaid doesn&apos;t reliably catch.
           </Text>
         )}
-      </ScrollView>
+      </TitledScroll>
 
       <FormSheet
         visible={open}

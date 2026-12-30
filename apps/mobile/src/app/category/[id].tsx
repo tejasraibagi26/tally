@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { ScrollView, Text, View } from "react-native";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { Text, View } from "react-native";
+import { useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatCents } from "@tally/core/money";
 import { monthLastDay, shiftMonth } from "@tally/core/budgetMath";
@@ -11,6 +11,7 @@ import { CategoryMark, useCategoryColor } from "@/components/calm/tone";
 import { AppSlider } from "@/components/ui/AppSlider";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { PillButton } from "@/components/ui/PillButton";
+import { TitledScroll } from "@/components/ui/LargeTitle";
 import { useScreenContentTop } from "@/components/ui/ScreenHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Toast } from "@/components/ui/Toast";
@@ -53,8 +54,7 @@ export default function CategoryScreen() {
 
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: top }}>
-      <Stack.Screen options={{ headerTitle: row?.name ?? "Category" }} />
-      <ScrollView scrollEnabled={!sliding} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 28, gap: 16 }}>
+      <TitledScroll title={row?.name ?? "Category"} scrollEnabled={!sliding} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 28, gap: 16 }}>
         {row ? (
           <>
             <ThisMonth row={row} />
@@ -74,7 +74,7 @@ export default function CategoryScreen() {
         ) : (
           <Note>This category has no spending or budget in the last six months.</Note>
         )}
-      </ScrollView>
+      </TitledScroll>
       <Toast message={toast?.message ?? null} tone={toast?.tone} onHidden={() => setToast(null)} action={toast?.undo ? { label: "Undo", onPress: toast.undo } : undefined} bottom={insets.bottom + 16} />
     </View>
   );
