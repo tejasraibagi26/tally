@@ -373,7 +373,7 @@ export function FirePlanner({
                           return next;
                         })
                       }
-                      className="accent-[var(--brand)]"
+                      className="accent-[var(--brand-fill,var(--brand))]"
                     />
                     <span className="flex-1 truncate">{a.name}</span>
                     <span className="money tabular text-text-3">{money(a.value)}</span>

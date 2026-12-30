@@ -205,7 +205,7 @@ export function ReviewQueue({ categories, pendingCount, autoOpen = false }: { ca
                 </div>
                 {ruleTarget && (
                   <label className="flex items-center gap-2 text-[13.5px] text-text-2 cursor-pointer">
-                    <input type="checkbox" checked={always} onChange={(e) => setAlways(e.target.checked)} className="accent-[var(--brand)]" />
+                    <input type="checkbox" checked={always} onChange={(e) => setAlways(e.target.checked)} className="accent-[var(--brand-fill,var(--brand))]" />
                     Always use my pick for {ruleTarget.kind === "merchant" ? ruleTarget.label : `transactions like ${ruleTarget.label}`}
                   </label>
                 )}

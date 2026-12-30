@@ -91,7 +91,7 @@ export function SavingLedger({
                   height: height(r.saved),
                   borderTopLeftRadius: 4,
                   borderTopRightRadius: 4,
-                  backgroundColor: r.inPaceWindow ? colors.brand : colors["brand-subtle"],
+                  backgroundColor: r.inPaceWindow ? colors["brand-fill"] : colors["brand-subtle"],
                   opacity: r.inProgress ? 0.6 : 1,
                 }}
               />

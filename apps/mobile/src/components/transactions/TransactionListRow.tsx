@@ -84,7 +84,7 @@ export function TransactionListRow({
       overshootRight={false}
       renderRightActions={() => (
         <View className="flex-row">
-          {!item.isTransfer && action("Category", colors.brand!, colors["on-brand"]!, onPickCategory)}
+          {!item.isTransfer && action("Category", colors["brand-fill"]!, colors["on-brand"]!, onPickCategory)}
           {!item.reviewed && action("Reviewed", colors["surface-2"]!, colors.text!, onMarkReviewed)}
         </View>
       )}

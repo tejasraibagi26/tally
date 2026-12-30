@@ -153,7 +153,7 @@ export default function AlertsScreen() {
                     accessibilityLabel={`Email ${label.toLowerCase()} alerts`}
                     value={prefs.data!.channels[type]?.email ?? true}
                     onValueChange={(email) => update.mutate({ channels: { [type]: { email } } })}
-                    trackColor={{ false: colors["border-strong"], true: colors.brand }}
+                    trackColor={{ false: colors["border-strong"], true: colors["brand-fill"] }}
                     ios_backgroundColor={colors["border-strong"]}
                   />
                 </View>

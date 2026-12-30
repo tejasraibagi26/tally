@@ -349,7 +349,7 @@ function Planner({
                   <Switch style={{ alignSelf: "center" }}
                     value={!excluded.has(a.id)}
                     onValueChange={(on) => set({ excluded: on ? plan.excluded.filter((id) => id !== a.id) : [...plan.excluded, a.id] })}
-                    trackColor={{ true: colors.brand, false: colors["surface-2"] }}
+                    trackColor={{ true: colors["brand-fill"], false: colors["surface-2"] }}
                     accessibilityLabel={`Count ${a.name}`}
                   />
                 </View>

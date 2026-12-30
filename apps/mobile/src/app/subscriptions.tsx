@@ -69,7 +69,7 @@ function AmortizeChip({ stream }: { stream: RecurringStream }) {
                 className="px-3 rounded-full items-center justify-center disabled:opacity-40"
                 style={{ height: 34, backgroundColor: selected ? colors.positive : colors["positive-subtle"] }}
               >
-                <Text className="font-ui-medium" style={{ fontSize: rf(13), color: selected ? colors["on-brand"] : colors.positive }}>
+                <Text className="font-ui-medium" style={{ fontSize: rf(13), color: selected ? colors["on-tone"] : colors.positive }}>
                   {m} mo
                 </Text>
               </Pressable>

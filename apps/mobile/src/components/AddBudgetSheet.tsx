@@ -149,12 +149,12 @@ export function AddBudgetSheet({
                 {"Just this month, like a birthday or a trip. It won't carry into next month."}
               </Text>
             </View>
-            <Switch style={{ alignSelf: "center" }} value={oneTime} onValueChange={setOneTime} trackColor={{ false: colors["border-strong"], true: colors.brand }} ios_backgroundColor={colors["border-strong"]} />
+            <Switch style={{ alignSelf: "center" }} value={oneTime} onValueChange={setOneTime} trackColor={{ false: colors["border-strong"], true: colors["brand-fill"] }} ios_backgroundColor={colors["border-strong"]} />
           </View>
           {!oneTime && (
             <View className="flex-row items-center justify-between">
               <Text className="font-ui text-text" style={{ fontSize: rf(15) }}>Rollover unused</Text>
-              <Switch style={{ alignSelf: "center" }} value={rollover} onValueChange={setRollover} trackColor={{ false: colors["border-strong"], true: colors.brand }} ios_backgroundColor={colors["border-strong"]} />
+              <Switch style={{ alignSelf: "center" }} value={rollover} onValueChange={setRollover} trackColor={{ false: colors["border-strong"], true: colors["brand-fill"] }} ios_backgroundColor={colors["border-strong"]} />
             </View>
           )}
           <View className="flex-row items-center justify-between gap-3">
@@ -164,7 +164,7 @@ export function AddBudgetSheet({
                 A fixed charge like rent or insurance. Skips the burn-rate projection, which assumes spend accrues gradually through the month.
               </Text>
             </View>
-            <Switch style={{ alignSelf: "center" }} value={fixed} onValueChange={setFixed} trackColor={{ false: colors["border-strong"], true: colors.brand }} ios_backgroundColor={colors["border-strong"]} />
+            <Switch style={{ alignSelf: "center" }} value={fixed} onValueChange={setFixed} trackColor={{ false: colors["border-strong"], true: colors["brand-fill"] }} ios_backgroundColor={colors["border-strong"]} />
           </View>
 
           {existing && (

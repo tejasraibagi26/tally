@@ -128,7 +128,7 @@ function DialogButton({ action }: { action: DialogAction }) {
   const colors = useThemeColors();
   const rf = useRF();
   const fg = action.variant === "danger" ? colors.surface! : action.variant === "primary" ? colors["on-brand"]! : colors.text!;
-  const bg = action.variant === "danger" ? colors.negative! : action.variant === "primary" ? colors.brand! : colors["surface-2"]!;
+  const bg = action.variant === "danger" ? colors.negative! : action.variant === "primary" ? colors["brand-fill"]! : colors["surface-2"]!;
   const off = action.disabled || action.loading;
   return (
     <Pressable

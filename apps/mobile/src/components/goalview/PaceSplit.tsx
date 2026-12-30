@@ -55,9 +55,9 @@ export function PaceSplit({ summary }: { summary: GoalSummary | undefined }) {
           </Text>
         )}
         <View className="flex-row overflow-hidden" style={{ height: 28, borderRadius: 8, backgroundColor: colors.sunken }}>
-          {saving != null && saving > 0 && <View style={{ width: pct(saving), backgroundColor: colors.brand }} />}
+          {saving != null && saving > 0 && <View style={{ width: pct(saving), backgroundColor: colors["brand-fill"] }} />}
           {other != null && other > 0 && <View style={{ width: pct(other), backgroundColor: colors["brand-subtle"] }} />}
-          {saving == null && <View style={{ width: pct(p.pace), backgroundColor: colors.brand }} />}
+          {saving == null && <View style={{ width: pct(p.pace), backgroundColor: colors["brand-fill"] }} />}
         </View>
         {need != null && (
           <View
@@ -76,7 +76,7 @@ export function PaceSplit({ summary }: { summary: GoalSummary | undefined }) {
       <View style={{ marginTop: 16, gap: 10 }}>
         {saving != null && (
           <View className="flex-row" style={{ gap: 9 }}>
-            <View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: colors.brand, marginTop: 4 }} />
+            <View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: colors["brand-fill"], marginTop: 4 }} />
             <View className="flex-1">
               <Text className="font-ui-semibold" style={{ fontSize: rf(13), color: colors.text }}>
                 {money(saving)} saved

@@ -13,7 +13,7 @@ const SLOT: Record<Hue, number> = { green: 1, orange: 2, blue: 3, amber: 4, pink
 export function Mark({ icon, hue, size = 32 }: { icon: SolidIconKey; hue: Hue; size?: number }) {
   const color = `var(--series-${SLOT[hue]})`;
   return (
-    <span aria-hidden="true" className="flex-none inline-flex items-center justify-center rounded-full" style={{ width: size, height: size, color, background: `color-mix(in srgb, ${color} var(--cat-tint, 15%), transparent)` }}>
+    <span aria-hidden="true" className="flex-none inline-flex items-center justify-center rounded-full" style={{ width: size, height: size, color: `color-mix(in srgb, ${color} var(--cat-ink, 100%), white)`, background: `color-mix(in srgb, ${color} var(--cat-tint, 15%), transparent)` }}>
       <SolidIcon name={icon} size={Math.round(size * 0.56)} />
     </span>
   );

@@ -4,8 +4,10 @@ import { buildVars, popDarkColors, popLightColors } from "@/theme/pop";
 /**
  * The new look's palette (apps/web/app/calm.css): white and airy in light,
  * near-black and warm in dark, one violet accent. Both themes put the same
- * cards on the same grid: light outlines them, dark fills them. `chart-2` is
- * the second colour in a chart, beside brand.
+ * outlined cards on the same grid; dark also lifts them off the page. Dark
+ * splits the violet: `brand-fill`, deep, is what you press or fill, and
+ * `brand`, lilac, is links and chart lines. `on-tone` is text on a pale
+ * status colour. `chart-2` is the second colour in a chart, beside brand.
  */
 export const calmLightColors: Record<string, string> = {
   ...popLightColors,
@@ -23,6 +25,8 @@ export const calmLightColors: Record<string, string> = {
   "brand-subtle": "#F1ECFC",
   "brand-border": "#CDBDF3",
   "on-brand": "#FFFFFF",
+  "brand-fill": "#6A45D1",
+  "on-tone": "#FFFFFF",
   positive: "#1B7045",
   negative: "#B23A2E",
   warning: "#7A5200",
@@ -50,40 +54,42 @@ export const calmLightColors: Record<string, string> = {
 export const calmDarkColors: Record<string, string> = {
   ...popDarkColors,
   canvas: "#0E0D10",
-  surface: "#1A191D",
-  "surface-2": "#211F25",
+  surface: "#201E25",
+  "surface-2": "#29272F",
   sunken: "#141317",
-  border: "#2B2930",
-  "border-strong": "#7A7484",
+  border: "#36333E",
+  "border-strong": "#7F7989",
   text: "#F3F1F5",
-  "text-2": "#B9B4C0",
-  "text-3": "#ABA6B2",
+  "text-2": "#C3BEC9",
+  "text-3": "#B4AFBC",
   brand: "#B9A2FF",
   "brand-hover": "#CBBAFF",
-  "brand-subtle": "#2A2438",
-  "brand-border": "#57497A",
-  "on-brand": "#1E1238",
+  "brand-subtle": "#30294A",
+  "brand-border": "#5F5085",
+  "on-brand": "#FFFFFF",
+  "brand-fill": "#7C5BE6",
+  "on-tone": "#1E1238",
   positive: "#86D9AA",
   negative: "#F7A698",
   warning: "#F2BD6B",
   info: "#8DB8F5",
-  "positive-subtle": "#17281F",
-  "negative-subtle": "#301D1B",
-  "warning-subtle": "#2C2314",
-  "info-subtle": "#17233A",
-  raised: "#232127",
-  "raised-hover": "#2B2930",
-  ink: "#3A3741",
-  "field-line": "#7A7484",
+  "positive-subtle": "#1C3327",
+  "negative-subtle": "#3A2421",
+  "warning-subtle": "#372C18",
+  "info-subtle": "#1C2B47",
+  raised: "#2A2830",
+  "raised-hover": "#33303B",
+  ink: "#3A3643",
+  "field-line": "#7F7989",
   marigold: "#F2BD6B",
   "on-marigold": "#1E1238",
   "marigold-accent": "#B9A2FF",
-  "loader-bg": "#2A2438",
+  "loader-bg": "#30294A",
   "loader-ink": "#B9A2FF",
   "loader-accent": "#F2BD6B",
-  "hero-bg": "#1A191D",
+  "hero-bg": "#201E25",
   "hero-text": "#F3F1F5",
-  "hero-text-2": "#ABA6B2",
+  "hero-text-2": "#B4AFBC",
   "hero-positive": "#86D9AA",
   "hero-negative": "#F7A698",
   "chart-2": "#F2BD6B",
@@ -100,7 +106,7 @@ function calmBuild(colors: Record<string, string>, edge: string) {
     "--font-ui-semibold": "Figtree_SemiBold",
     "--radius-control": "14px",
     "--radius-card": "20px",
-    // border-card border-ink is the card edge: a line in light, clear in dark so the sizes match.
+    // border-card border-ink is the card edge.
     "--border-card": "1px",
     "--color-ink": edge,
   };
@@ -108,5 +114,5 @@ function calmBuild(colors: Record<string, string>, edge: string) {
 
 export const calmVars = {
   light: vars(calmBuild(calmLightColors, "#EBEBEB")),
-  dark: vars(calmBuild(calmDarkColors, "transparent")),
+  dark: vars(calmBuild(calmDarkColors, "#3A3643")),
 };

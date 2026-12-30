@@ -25,7 +25,7 @@ function fmt(c: number) {
  */
 function toneFill(tone: BudgetTone): string {
   if (tone === "settled") return "color-mix(in srgb, var(--text-3) 55%, var(--sunken))";
-  return tone === "ahead" ? "var(--marigold)" : tone === "over" ? "var(--negative)" : "var(--brand)";
+  return tone === "ahead" ? "var(--marigold)" : tone === "over" ? "var(--negative)" : "var(--brand-fill, var(--brand))";
 }
 const TONE_TEXT: Record<BudgetTone, string> = {
   ok: "text-text-2",

@@ -630,7 +630,7 @@ function CategoryCard({
                 onValueChange={(on) => {
                   if (on) onMakeRule();
                 }}
-                trackColor={{ false: colors["border-strong"], true: colors.brand }}
+                trackColor={{ false: colors["border-strong"], true: colors["brand-fill"] }}
                 ios_backgroundColor={colors["border-strong"]}
                 accessibilityLabel={`Always use this category for ${ruleTarget.label}`}
               />

@@ -117,6 +117,8 @@ module.exports = {
   theme: {
     extend: {
       colors: themeColors,
+      // Violet as a fill; text-brand and border-brand keep the lighter one in dark.
+      backgroundColor: { brand: "var(--color-brand-fill)" },
       // Each weight is a separate registered font file (see theme/fonts.ts's
       // useFonts call), not a single family RN can weight-match at render
       // time -- so "font-ui" + Tailwind's "font-semibold" utility would

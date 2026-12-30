@@ -796,8 +796,13 @@
  *
  * 2.38.1: in the calm look, Year in review shows in January only
  * (featuredReviewYear), as it does everywhere else.
+ *
+ * 2.38.5: the calm look's dark theme (app/calm.css): lighter cards with an
+ * outline, --cat-tint / --cat-ink for icon circles, and violet split in two:
+ * --brand-fill (bg-brand) for fills, --brand for links and chart lines.
+ * --on-tone is text on a status-coloured button.
  */
-export const APP_VERSION = "2.38.4";
+export const APP_VERSION = "2.38.5";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

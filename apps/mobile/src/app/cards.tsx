@@ -212,7 +212,7 @@ function CardRow({ row, first, hidden, onPress }: { row: CardRowData; first: boo
     : v.state === "dueSoon" ? { text: v.dueLabel ?? "Due soon", color: colors.warning }
     : v.state === "noStatement" ? { text: "No statement yet", color: colors["text-3"] }
     : { text: `${v.paid > 0 && v.left != null && !hidden ? `${formatCents(v.left)} left · ` : ""}${v.dueLabel ?? ""}`, color: colors["text-3"] };
-  const barColor = v.utilizationTone === "over" ? colors.negative : v.utilizationTone === "high" ? colors.warning : colors.brand;
+  const barColor = v.utilizationTone === "over" ? colors.negative : v.utilizationTone === "high" ? colors.warning : colors["brand-fill"];
   const right =
     v.utilization == null ? "No limit" : v.utilizationTone === "over" ? "Over limit" : `${formatPercent(v.utilization)}${v.utilizationTone === "high" ? " · High" : ""}`;
   return (

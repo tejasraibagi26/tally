@@ -10,5 +10,5 @@ import type { useThemeColors } from "@/theme/useThemeColors";
  */
 export function budgetFill(colors: ReturnType<typeof useThemeColors>, tone: BudgetTone): string {
   if (tone === "settled") return withAlpha(colors["text-3"]!, 0.55);
-  return tone === "over" ? colors.negative! : tone === "ahead" ? colors.marigold! : colors.brand!;
+  return tone === "over" ? colors.negative! : tone === "ahead" ? colors.marigold! : colors["brand-fill"]!;
 }

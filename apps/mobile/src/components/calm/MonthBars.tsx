@@ -45,7 +45,7 @@ function Fact({ mark, name, amount, strong }: { mark?: "one" | "two" | "dash"; n
       {mark === "dash" ? (
         <View style={{ width: 12, height: 2, backgroundColor: colors.text }} />
       ) : (
-        mark && <View style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: mark === "one" ? colors.brand : colors["chart-2"] }} />
+        mark && <View style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: mark === "one" ? colors["brand-fill"] : colors["chart-2"] }} />
       )}
       <Text className={`flex-1 ${strong ? "font-ui-semibold text-text" : "font-ui text-text-3"}`} style={{ fontSize: rf(15) }}>{name}</Text>
       <Text className={strong ? "font-ui-semibold text-text" : "font-ui text-text"} style={{ fontSize: rf(15), letterSpacing: tight(15), fontVariant: ["tabular-nums"] }}>{amount}</Text>
@@ -63,7 +63,7 @@ export function SixMonths({ months, need }: { months: PathMonth[]; need: number 
   const top = Math.max(need ?? 0, ...months.map((m) => up(m.saved) + up(m.other)), 1) * 1.08;
   const bottom = Math.max(0, ...months.map((m) => down(m.saved) + down(m.other)));
   const px = (v: number) => (v / (top + bottom)) * HEIGHT;
-  const one = (h: number) => <View style={{ height: px(h), backgroundColor: colors.brand }} />;
+  const one = (h: number) => <View style={{ height: px(h), backgroundColor: colors["brand-fill"] }} />;
   const two = (h: number) => <View style={{ height: px(h), backgroundColor: colors["chart-2"] }} />;
   return (
     <Months
@@ -96,7 +96,7 @@ export function MoneyInOut({ months }: { months: CashFlowMonth[] }) {
   return (
     <Months
       months={months}
-      bar={(m) => <View className="flex-1 flex-row items-end gap-0.5">{bar(m.income, colors.brand!)}{bar(m.spend, colors["chart-2"]!)}</View>}
+      bar={(m) => <View className="flex-1 flex-row items-end gap-0.5">{bar(m.income, colors["brand-fill"]!)}{bar(m.spend, colors["chart-2"]!)}</View>}
       facts={(m, last) => (
         <>
           <Fact strong name={`${monthName(m.month)}${last ? " so far" : ""}`} amount={money(m.income - m.spend, true)} />

@@ -21,8 +21,8 @@ import { useThemeColors } from "@/theme/useThemeColors";
 export function useStickerShadow() {
   const { colorScheme } = useColorScheme();
   const colors = useThemeColors();
-  // The new look: a line in light, a clear one in dark, where the fill is the edge.
-  if (useCalmLook()) return { borderWidth: 1, borderColor: colorScheme === "dark" ? "transparent" : colors.border };
+  // The new look: a thin line in both themes.
+  if (useCalmLook()) return { borderWidth: 1, borderColor: colorScheme === "dark" ? colors.ink : colors.border };
   if (colorScheme === "dark") return { borderWidth: 1, borderColor: colors.border };
   if (Platform.OS === "ios") return { shadowColor: "#1D1B2F", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.07, shadowRadius: 10 };
   if (Platform.OS === "android") return { boxShadow: "0px 1px 2px 0px rgba(29, 27, 47, 0.06), 0px 6px 20px 0px rgba(29, 27, 47, 0.05)" };

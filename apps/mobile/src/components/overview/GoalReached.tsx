@@ -40,10 +40,10 @@ export function GoalReached({ summary, tones, showNow = true }: { summary: GoalS
   const c: ReachedTones = tones ?? {
     text: colors.text!,
     dim: colors["text-2"]!,
-    bar: colors.brand!,
+    bar: colors["brand-fill"]!,
     mark: colors.text!,
     accent: colors.brand!,
-    button: colors.brand!,
+    button: colors["brand-fill"]!,
     onButton: colors["on-brand"]!,
     link: colors.brand!,
   };

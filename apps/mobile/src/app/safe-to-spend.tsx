@@ -126,7 +126,7 @@ export default function SafeToSpendScreen() {
                     accessibilityLabel={`Count ${a.label} as spending money`}
                     value={a.counts}
                     onValueChange={(counts) => save.mutate({ accounts: { [a.id]: counts } })}
-                    trackColor={{ false: colors["border-strong"], true: colors.brand }}
+                    trackColor={{ false: colors["border-strong"], true: colors["brand-fill"] }}
                     ios_backgroundColor={colors["border-strong"]}
                   />
                 </View>

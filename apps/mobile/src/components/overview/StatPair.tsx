@@ -34,7 +34,7 @@ export function StatPair({ investmentsCents, credit, highCards = 0, inCard = fal
   const stacked = width < 340 || PixelRatio.getFontScale() > 1.15;
   const both = investmentsCents != null && utilization != null;
   const health = utilization != null ? creditHealth(utilization) : null;
-  const fill = health?.tone === "warning" ? colors.warning : colors.brand;
+  const fill = health?.tone === "warning" ? colors.warning : colors["brand-fill"];
   const meter = utilization != null && (
     <View className="h-[5px] rounded-full bg-sunken overflow-hidden mt-0.5">
       <View style={{ width: `${Math.min(1, Math.max(0, utilization)) * 100}%`, height: "100%", backgroundColor: fill }} />

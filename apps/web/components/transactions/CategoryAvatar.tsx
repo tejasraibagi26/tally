@@ -83,7 +83,7 @@ export function CategoryAvatar({
     <span
       aria-hidden="true"
       className={cn("flex-none inline-flex items-center justify-center rounded-full", className)}
-      style={{ width: size, height: size, color: tone, background: `color-mix(in srgb, ${tone} var(--cat-tint, 15%), transparent)` }}
+      style={{ width: size, height: size, color: `color-mix(in srgb, ${tone} var(--cat-ink, 100%), white)`, background: `color-mix(in srgb, ${tone} var(--cat-tint, 15%), transparent)` }}
     >
       {/* Solid in the new look, outlined otherwise; app/calm.css shows one. */}
       <Icon size={Math.round(size * 0.5)} strokeWidth={2} className="cat-line" />

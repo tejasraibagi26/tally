@@ -142,7 +142,7 @@ export default function AccountScreen() {
                       accessibilityLabel="Counts as spending money"
                       value={saveSettings.isPending ? (saveSettings.variables?.accounts?.[id] ?? spending.counts) : spending.counts}
                       onValueChange={(counts) => saveSettings.mutate({ accounts: { [id]: counts } })}
-                      trackColor={{ false: colors["border-strong"], true: colors.brand }}
+                      trackColor={{ false: colors["border-strong"], true: colors["brand-fill"] }}
                       ios_backgroundColor={colors["border-strong"]}
                     />
                   </View>

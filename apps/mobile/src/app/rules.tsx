@@ -68,7 +68,7 @@ export default function RulesScreen() {
                       accessibilityLabel={`Rule on: ${when}`}
                       value={update.isPending && update.variables?.id === r.id ? (update.variables.enabled ?? r.enabled) : r.enabled}
                       onValueChange={(enabled) => update.mutate({ id: r.id, enabled }, { onError: () => Alert.alert("Couldn't change the rule", "Check your connection and try again.") })}
-                      trackColor={{ false: colors["border-strong"], true: colors.brand }}
+                      trackColor={{ false: colors["border-strong"], true: colors["brand-fill"] }}
                       ios_backgroundColor={colors["border-strong"]}
                     />
                   </View>
@@ -137,7 +137,7 @@ function RuleForm({ rule, visible, onClose, when, categoryName }: SheetProps & {
       </SheetField>
       <View className="flex-row items-center gap-3">
         <Text className="font-ui text-text flex-1" style={{ fontSize: rf(15) }}>Change past transactions too</Text>
-        <Switch style={{ alignSelf: "center" }} accessibilityLabel="Change past transactions too" value={past} onValueChange={setPast} trackColor={{ false: colors["border-strong"], true: colors.brand }} ios_backgroundColor={colors["border-strong"]} />
+        <Switch style={{ alignSelf: "center" }} accessibilityLabel="Change past transactions too" value={past} onValueChange={setPast} trackColor={{ false: colors["border-strong"], true: colors["brand-fill"] }} ios_backgroundColor={colors["border-strong"]} />
       </View>
       <Pressable onPress={remove.isPending ? undefined : confirmDelete} accessibilityRole="button" className="self-start justify-center active:opacity-70" style={{ minHeight: 44 }}>
         <Text className="font-ui-semibold text-negative" style={{ fontSize: rf(15) }}>Delete rule</Text>

@@ -32,6 +32,8 @@ export const popLightColors: Record<string, string> = {
   "brand-subtle": "#E6E0FF",
   "brand-border": "#B9ABFF",
   "on-brand": "#FFFFFF",
+  "brand-fill": "#5B3BF5",
+  "on-tone": "#FFFFFF",
   positive: "#0F7A43",
   negative: "#C2341F",
   warning: "#835600",
@@ -78,6 +80,8 @@ export const popDarkColors: Record<string, string> = {
   "brand-subtle": "#1F1840",
   "brand-border": "#4B3F8A",
   "on-brand": "#0A0910",
+  "brand-fill": "#9B87FF",
+  "on-tone": "#0A0910",
   positive: "#4FD69C",
   negative: "#FF8A73",
   warning: "#E8B45A",
@@ -132,6 +136,8 @@ export function buildVars(colors: Record<string, string>) {
   // Pop Calm (mobile v2.18.0): squarer corners -- 12 on cards, 8 on
   // controls. The panel radius stays: it shapes dialogs, and sheets keep
   // their floating-glass look unchanged.
+  // bg-brand (tailwind.config.js); only the new look's dark theme fills with a different violet.
+  out["--color-brand-fill"] = colors["brand-fill"]!;
   out["--radius-control"] = "8px";
   out["--radius-card"] = "12px";
   out["--radius-panel"] = "28px";

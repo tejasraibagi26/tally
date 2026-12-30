@@ -207,7 +207,7 @@ export function Meter({ parts, of, height = 6, color }: { parts: number[]; of: n
       {parts.map((v, i) => {
         const w = Math.min(left, of > 0 ? (Math.max(0, v) / of) * 100 : v > 0 ? 100 : 0);
         left -= w;
-        return <View key={i} style={{ width: `${w}%`, backgroundColor: i === 0 ? (color ?? colors.brand) : colors["chart-2"] }} />;
+        return <View key={i} style={{ width: `${w}%`, backgroundColor: i === 0 ? (color ?? colors["brand-fill"]) : colors["chart-2"] }} />;
       })}
     </View>
   );

@@ -124,7 +124,7 @@ function ThemedSwitch({ value, onValueChange, disabled, label }: { value: boolea
       onValueChange={onValueChange}
       disabled={disabled}
       accessibilityLabel={label}
-      trackColor={{ false: colors["border-strong"], true: colors.brand }}
+      trackColor={{ false: colors["border-strong"], true: colors["brand-fill"] }}
       ios_backgroundColor={colors["border-strong"]}
     />
   );

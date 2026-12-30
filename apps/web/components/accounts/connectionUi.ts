@@ -32,10 +32,10 @@ export const toneSubtle: Record<ConnectionTone, string> = {
 
 /** A state's action button is always drawn in that state's own color, never brand green. */
 export const toneButton: Record<ConnectionTone, string> = {
-  positive: "bg-positive text-on-brand",
-  warning: "bg-warning text-on-brand",
-  negative: "bg-negative text-on-brand",
-  info: "bg-info text-on-brand",
+  positive: "bg-positive text-on-tone",
+  warning: "bg-warning text-on-tone",
+  negative: "bg-negative text-on-tone",
+  info: "bg-info text-on-tone",
   brand: "bg-brand text-on-brand",
   neutral: "bg-raised text-text border border-border",
 };

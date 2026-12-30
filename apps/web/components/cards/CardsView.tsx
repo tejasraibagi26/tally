@@ -55,7 +55,7 @@ function toneClass(v: CardView): string {
 }
 
 function barColor(v: CardView): string {
-  return v.utilizationTone === "over" ? "var(--negative)" : v.utilizationTone === "high" ? "var(--warning)" : "var(--brand)";
+  return v.utilizationTone === "over" ? "var(--negative)" : v.utilizationTone === "high" ? "var(--warning)" : "var(--brand-fill, var(--brand))";
 }
 
 /** A thin utilization bar with a tick at 30%, the Healthy/High line. */

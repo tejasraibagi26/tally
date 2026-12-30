@@ -52,7 +52,7 @@ export function AppSlider(props: SliderProps) {
           max={max}
           onValueChange={change}
           onEditingChanged={onSlidingChange}
-          modifiers={[tint(colors.brand!), ...(accessibilityLabel ? [name(accessibilityLabel)] : []), ...(valueText ? [accessibilityValue(valueText)] : [])]}
+          modifiers={[tint(colors["brand-fill"]!), ...(accessibilityLabel ? [name(accessibilityLabel)] : []), ...(valueText ? [accessibilityValue(valueText)] : [])]}
         />
       </Host>
     );
@@ -70,7 +70,7 @@ export function AppSlider(props: SliderProps) {
             change(v);
           }}
           onValueChangeFinished={() => onSlidingChange?.(false)}
-          colors={{ thumbColor: colors.brand, activeTrackColor: colors.brand, inactiveTrackColor: colors["brand-subtle"] }}
+          colors={{ thumbColor: colors["brand-fill"], activeTrackColor: colors["brand-fill"], inactiveTrackColor: colors["brand-subtle"] }}
         />
       </Host>
     );
@@ -155,7 +155,7 @@ function DrawnSlider({
         pointerEvents="none"
         style={{ height: TRACK, borderRadius: TRACK, backgroundColor: colors.sunken, overflow: "hidden" }}
       >
-        <View style={{ height: "100%", width: thumbX + THUMB / 2, backgroundColor: colors.brand }} />
+        <View style={{ height: "100%", width: thumbX + THUMB / 2, backgroundColor: colors["brand-fill"] }} />
       </View>
       <View
         pointerEvents="none"
@@ -168,7 +168,7 @@ function DrawnSlider({
             borderRadius: THUMB / 2,
             borderWidth: 3,
             borderColor: colors.surface,
-            backgroundColor: colors.brand,
+            backgroundColor: colors["brand-fill"],
             transform: [{ scale: sliding ? 1.12 : 1 }],
           },
           shadow,

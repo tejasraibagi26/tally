@@ -44,7 +44,7 @@ export function RangeSlider({
       className={cn(
         "w-full h-2 cursor-pointer appearance-none bg-transparent",
         "[&::-webkit-slider-runnable-track]:h-2 [&::-webkit-slider-runnable-track]:rounded-full",
-        "[&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--brand)_var(--range-fill),var(--sunken)_var(--range-fill))]",
+        "[&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--brand-fill,var(--brand))_var(--range-fill),var(--sunken)_var(--range-fill))]",
         "[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:mt-[-4px] [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4",
         "[&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-brand [&::-webkit-slider-thumb]:shadow-[0_0_0_2px_var(--surface)]",
         "[&::-moz-range-track]:h-2 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-sunken",

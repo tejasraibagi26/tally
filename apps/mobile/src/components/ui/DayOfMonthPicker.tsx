@@ -41,7 +41,7 @@ export function DayOfMonthPicker({ value, onChange, disabled, label }: { value: 
           accessibilityState={{ selected: on }}
           accessibilityLabel={day == null ? text : dayOfMonthLabel(day)}
           className="items-center justify-center rounded-control"
-          style={{ height: 44, backgroundColor: on ? colors.brand : colors["surface-2"] }}
+          style={{ height: 44, backgroundColor: on ? colors["brand-fill"] : colors["surface-2"] }}
         >
           <Text className={on ? "font-num-bold" : "font-num"} style={{ fontSize: rf(15), letterSpacing: tight(15), color: on ? colors["on-brand"] : colors.text, fontVariant: ["tabular-nums"] }}>{text}</Text>
         </Pressable>

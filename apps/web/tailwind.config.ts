@@ -25,6 +25,7 @@ const config: Config = {
         "brand-subtle": "var(--brand-subtle)",
         "brand-border": "var(--brand-border)",
         "on-brand": "var(--on-brand)",
+        "on-tone": "var(--on-tone, var(--on-brand))",
         positive: "var(--positive)",
         negative: "var(--negative)",
         warning: "var(--warning)",
@@ -45,6 +46,11 @@ const config: Config = {
         "series-6": "var(--series-6)",
         "series-7": "var(--series-7)",
         "series-8": "var(--series-8)",
+      },
+      // Violet as a fill; text and lines keep --brand, lighter in the new look's dark theme.
+      backgroundColor: {
+        brand: "var(--brand-fill, var(--brand))",
+        "brand-hover": "var(--brand-fill-hover, var(--brand-hover))",
       },
       // text-sm is the scale's "small" (DESIGN.md §4), not Tailwind's 14px.
       fontSize: { sm: ["13.5px", "20px"] },

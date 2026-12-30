@@ -696,8 +696,12 @@ import Constants from "expo-constants";
  * and pushed screens alike, on the page, moving into the top bar on scroll
  * (TitledScroll). In the new look /goals and /goals?view=retirement are two
  * screens, Your goal and Early retirement. `tight` covers every amount.
+ *
+ * 2.38.1: web 2.38.5's dark theme for the new look (theme/calm.ts):
+ * colors["brand-fill"] / bg-brand for fills, colors.brand for text and chart
+ * lines, "on-tone" on status colours, iconCircle (theme/colors.ts).
  */
-export const APP_VERSION = "2.38.0";
+export const APP_VERSION = "2.38.1";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

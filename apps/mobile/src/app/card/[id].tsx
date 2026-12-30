@@ -94,7 +94,7 @@ function Header({ row, hidden }: { row: CardRowData; hidden: boolean }) {
   const colors = useThemeColors();
   const v = row.view;
   const c = row.card;
-  const barColor = v.utilizationTone === "over" ? colors.negative : v.utilizationTone === "high" ? colors.warning : colors.brand;
+  const barColor = v.utilizationTone === "over" ? colors.negative : v.utilizationTone === "high" ? colors.warning : colors["brand-fill"];
   return (
     <View className="gap-3">
       <View className="flex-row items-center gap-3">

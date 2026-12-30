@@ -161,7 +161,7 @@ function NavRow({ item, active }: { item: NavItem; active: boolean }) {
           title={item.alert.title}
           aria-label={item.alert.title}
           className={cn(
-            "min-w-[18px] h-[18px] px-1.5 rounded-full text-[12px] font-semibold leading-none flex items-center justify-center text-on-brand",
+            "min-w-[18px] h-[18px] px-1.5 rounded-full text-[12px] font-semibold leading-none flex items-center justify-center text-on-tone",
             item.alert.tone === "negative" ? "bg-negative" : "bg-warning",
           )}
         >

@@ -43,7 +43,7 @@ import {
 import { transactionIconKey, type CategoryIconKey } from "@tally/core/categoryIcon";
 import { SolidIcon } from "@/components/ui/SolidIcon";
 import { useCalmLook } from "@/lib/look";
-import { chartSeries, withAlpha } from "@/theme/colors";
+import { chartSeries, iconCircle } from "@/theme/colors";
 import { useThemeColors } from "@/theme/useThemeColors";
 
 /*
@@ -94,14 +94,15 @@ export function CategoryAvatar({
         : colors["text-3"]!;
   // A soft circle (mobile v2.19.4, the user's pick from the canvas's eight
   // options): a tint of the category color behind the icon in the full color.
+  const look = iconCircle(tone, { dark, calm });
   return (
     <View
       className="items-center justify-center"
-      style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: withAlpha(tone, dark ? 0.22 : 0.15) }}
+      style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: look.circle }}
       accessibilityElementsHidden
       importantForAccessibility="no"
     >
-      {calm ? <SolidIcon name={key} size={Math.round(size * 0.56)} color={tone} /> : <Icon size={Math.round(size * 0.5)} color={tone} strokeWidth={2} />}
+      {calm ? <SolidIcon name={key} size={Math.round(size * 0.56)} color={look.icon} /> : <Icon size={Math.round(size * 0.5)} color={tone} strokeWidth={2} />}
     </View>
   );
 }

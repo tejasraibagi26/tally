@@ -28,6 +28,23 @@ export function withAlpha(hex: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
+/** `hex` moved `amount` of the way to white. */
+export function lighten(hex: string, amount: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  const up = (c: number) => Math.round(c + (255 - c) * amount);
+  return `rgb(${up(n >> 16)}, ${up((n >> 8) & 255)}, ${up(n & 255)})`;
+}
+
+/**
+ * An icon and the soft circle behind it, from one colour. The new look's dark
+ * theme takes a richer circle and a brighter icon: a faint tint of a warm
+ * colour turns brown on near-black. Web: --cat-tint and --cat-ink.
+ */
+export function iconCircle(color: string, { dark, calm }: { dark: boolean; calm: boolean }) {
+  if (dark && calm) return { icon: lighten(color, 0.3), circle: withAlpha(color, 0.36) };
+  return { icon: color, circle: withAlpha(color, dark ? 0.22 : 0.15) };
+}
+
 // Row dividers use a softened border, not the full-opacity token (MOBILE_DESIGN.md
 // §3.4: "separation comes from air first, a faint line second") -- needs a
 // scheme-aware hex, not a hardcoded light rgba(), so it doesn't disappear

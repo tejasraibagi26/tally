@@ -45,7 +45,7 @@ function Meter({ s }: { s: SafeToSpendResult }) {
     { key: "bills", label: "Bills", cents: s.billsTotal, color: colors.text },
     { key: "cards", label: "Cards", cents: s.cardsTotal, color: colors["border-strong"] },
     { key: "cushion", label: "Cushion", cents: s.cushion, color: colors["brand-border"] },
-    { key: "safe", label: "Safe", cents: Math.max(0, s.amount), color: colors.brand },
+    { key: "safe", label: "Safe", cents: Math.max(0, s.amount), color: colors["brand-fill"] },
   ].filter((p) => p.cents > 0);
   return (
     // The card is one button whose label already reads this breakdown out.

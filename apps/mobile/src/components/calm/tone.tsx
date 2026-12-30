@@ -6,7 +6,7 @@ import { SolidIcon } from "@/components/ui/SolidIcon";
 import { CategoryAvatar } from "@/components/transactions/CategoryAvatar";
 import { currentMonthParam, useBudgets } from "@/lib/queries/budgets";
 import { useCategories } from "@/lib/queries/categories";
-import { chartSeries, withAlpha } from "@/theme/colors";
+import { chartSeries, iconCircle } from "@/theme/colors";
 import { useThemeColors } from "@/theme/useThemeColors";
 
 /*
@@ -52,9 +52,10 @@ export function Mark({ icon, hue, size = 36 }: { icon: SolidIconKey; hue: Hue | 
   const series = useSeries();
   const colors = useThemeColors();
   const color = hue === "grey" ? colors["text-2"]! : hue === "red" ? colors.negative! : series[SLOT[hue]]!;
+  const look = iconCircle(color, { dark: colorScheme === "dark", calm: true });
   return (
-    <View className="items-center justify-center" style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: withAlpha(color, colorScheme === "dark" ? 0.22 : 0.15) }} accessibilityElementsHidden importantForAccessibility="no">
-      <SolidIcon name={icon} size={Math.round(size * 0.56)} color={color} />
+    <View className="items-center justify-center" style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: look.circle }} accessibilityElementsHidden importantForAccessibility="no">
+      <SolidIcon name={icon} size={Math.round(size * 0.56)} color={look.icon} />
     </View>
   );
 }

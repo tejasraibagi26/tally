@@ -49,8 +49,8 @@ export function StateButton({
   const colors = useThemeColors();
   const rf = useRF();
   const neutral = action.kind === "remove";
-  const bg = neutral ? colors.raised : toneColor(colors, tone);
-  const fg = neutral ? colors.text : colors["on-brand"];
+  const bg = neutral ? colors.raised : tone === "brand" ? colors["brand-fill"] : toneColor(colors, tone);
+  const fg = neutral ? colors.text : tone === "brand" ? colors["on-brand"] : colors["on-tone"];
   return (
     <Pressable
       onPress={onPress}
