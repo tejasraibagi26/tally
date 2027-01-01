@@ -9,9 +9,9 @@ import { monthLastDay } from "@tally/core/budgetMath";
 import { formatWholeDollars } from "@tally/core/money";
 import { Card } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { byBudgetSize, groupBudgets, monthSummary, type MonthContext } from "@tally/core/budgetView";
+import { byBudgetSize, monthSummary, type MonthContext } from "@tally/core/budgetView";
 import { useBudgets, useBudgetSetup, currentMonthParam, type BudgetLine } from "@/lib/queries/budgets";
-import { BudgetRowItem, fmtBudget } from "@/components/budgets/BudgetRowItem";
+import { fmtBudget } from "@/components/budgets/budgetFormat";
 import { BudgetDetailSheet } from "@/components/budgets/BudgetDetailSheet";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { chartSeries } from "@/theme/colors";
@@ -26,7 +26,6 @@ import { monthlyNeed } from "@tally/core/goalMath";
 import { OnPaceCard } from "@/components/overview/PopOverview";
 import { useOverview } from "@/lib/queries/overview";
 import { useGoal } from "@/lib/queries/goals";
-import { useAccountProfile } from "@/lib/queries/account";
 import { RunwayRow } from "@/components/goalview/RunwayRow";
 import { useTabBarScroll } from "@/lib/tabBarScroll";
 
@@ -46,8 +45,7 @@ function daysInMonthOf(month: string): number {
 }
 
 // MOBILE_DESIGN.md §5.6 (budgets redesign, mobile v1.18.0): "left to
-// spend" with a per-day allowance up top, rows grouped by parent category
-// with a pace tick on each bar, a "Not budgeted" row so the month adds up,
+// spend" with a per-day allowance up top, biggest budget first, a "Not budgeted" row so the month adds up,
 // one-tap setup for an empty month, and a detail sheet per budget. Row
 // colors and labels come from @tally/core/budgetView, shared with web.
 export default function BudgetsScreen() {
@@ -60,9 +58,6 @@ export default function BudgetsScreen() {
   const colors = useThemeColors();
   const goal = useGoal();
   const overview = useOverview();
-  // The goal view is one account setting, shared with web (users.goal_view_at).
-  const { data: profile } = useAccountProfile();
-  const goalView = profile?.goalView ?? true;
   const rf = useRF();
   const router = useRouter();
   const { colorScheme } = useColorScheme();
@@ -86,7 +81,6 @@ export default function BudgetsScreen() {
   const now = new Date();
   const ctx: MonthContext = month === current ? { phase: "current", daysElapsed: now.getDate(), daysInMonth: daysInMonthOf(month) } : { phase: month < current ? "past" : "future" };
   const summary = monthSummary(budgets, ctx);
-  const groups = groupBudgets(budgets);
   const unbudgetedTotal = unbudgeted.reduce((s, u) => s + u.spend, 0);
   const colorFor = (b: BudgetLine) => series[((b.colorSlot ?? b.categoryColorSlot) - 1) % series.length] ?? series[0]!;
   const open = budgets.find((b) => b.categoryId === openId) ?? null;
@@ -193,30 +187,16 @@ export default function BudgetsScreen() {
             {onPace && <OnPaceCard streak={onPace.streak} dailyPace={onPace.dailyPace} />}
 
             <Card className="overflow-hidden">
-              {goalView
-                ? byBudgetSize(budgets).map((b, i) => (
-                    <RunwayRow
-                      key={b.categoryId}
-                      line={b}
-                      ctx={{ daysInMonth: daysInMonthOf(month), daysElapsed: ctx.phase === "current" ? ctx.daysElapsed : undefined }}
-                      neededPerMonth={need}
-                      month={month}
-                      showTopBorder={i > 0}
-                      onPress={() => setOpenId(b.categoryId)}
-                    />
-                  ))
-                : groups.map((g, gi) => (
-                <View key={g.name} style={gi > 0 ? { borderTopWidth: 1, borderTopColor: colors.border } : undefined}>
-                  <View className="flex-row justify-between px-5 pt-3.5 pb-1">
-                    <Text className="font-ui-semibold text-text-3" style={label}>{g.name}</Text>
-                    <Text className="font-ui text-text-3" style={{ fontSize: rf(12), fontVariant: ["tabular-nums"] }}>
-                      {fmtBudget(g.spent)} of {fmtBudget(g.budgeted)}
-                    </Text>
-                  </View>
-                  {g.lines.map((b, i) => (
-                    <BudgetRowItem key={b.categoryId} line={b} ctx={ctx} color={colorFor(b)} showTopBorder={i > 0} onPress={() => setOpenId(b.categoryId)} />
-                  ))}
-                </View>
+              {byBudgetSize(budgets).map((b, i) => (
+                <RunwayRow
+                  key={b.categoryId}
+                  line={b}
+                  ctx={{ daysInMonth: daysInMonthOf(month), daysElapsed: ctx.phase === "current" ? ctx.daysElapsed : undefined }}
+                  neededPerMonth={need}
+                  month={month}
+                  showTopBorder={i > 0}
+                  onPress={() => setOpenId(b.categoryId)}
+                />
               ))}
               {unbudgeted.length > 0 && (
                 <View className="px-5 py-3.5 gap-1 bg-sunken" style={{ borderTopWidth: 1, borderTopColor: colors.border }}>

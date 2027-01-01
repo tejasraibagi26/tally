@@ -1,3 +1,5 @@
+import { lastReached, type NetWorthPointInput } from "./goalMath";
+
 /**
  * Year in review: a calendar year's money, shaped for the review page (web
  * and mobile). Pure: callers load the year's monthly totals, categories,
@@ -30,6 +32,12 @@ export interface YearReviewInput {
   netWorthNow: number;
   subscriptions: { activeCount: number; monthlyTotal: number };
   transactionCount: number;
+  /** The year's net worth snapshots, oldest first. */
+  netWorthPoints?: NetWorthPointInput[];
+  /** The goal whose deadline fell in the year. */
+  goal?: { targetCents: number; startCents: number; startDate: string } | null;
+  /** The year before, only when every one of its months has something in it. */
+  previous?: { income: number; spend: number } | null;
 }
 
 export interface YearReview {
@@ -52,9 +60,21 @@ export interface YearReview {
   netWorth: { start: number; startDate: string; now: number; change: number; fromJan1: boolean } | null;
   subscriptions: { activeCount: number; yearlyTotal: number };
   transactionCount: number;
+  /** Net worth at each month's end, for a small line. */
+  netWorthLine: number[];
+  /** How the year's goal ended. */
+  goal: { target: number; net: number; progress: number; reachedOn: string | null } | null;
+  /** The finished month that kept the most. */
+  bestMonth: (YearMonthInput & { label: string; saved: number }) | null;
+  /** The place paid most often, at least MIN_VISITS times. */
+  mostVisited: { label: string; count: number; total: number } | null;
+  /** Spend against the year before, as a fraction (0.06 = 6% more). */
+  spendChange: number | null;
 }
 
 const TOP = 5;
+/** Under this many payments "most often" isn't saying much. */
+const MIN_VISITS = 12;
 
 function monthLabel(month: string): string {
   return new Date(`${month}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
@@ -86,6 +106,14 @@ export function buildYearReview(input: YearReviewInput): YearReview {
   };
 
   const ns = input.netWorthStart;
+  const points = input.netWorthPoints ?? [];
+  const monthEnds = new Map(points.map((pt) => [pt.asOfDate.slice(0, 7), pt.net])); // oldest first, so the last of each month wins
+  const g = input.goal;
+  const reachedOn = g ? lastReached(points, g.targetCents, g.startDate) : null;
+  const way = g ? (g.targetCents > g.startCents ? (input.netWorthNow - g.startCents) / (g.targetCents - g.startCents) : input.netWorthNow >= g.targetCents ? 1 : 0) : 0;
+  const best = [...finished].sort((a, b) => b.income - b.spend - (a.income - a.spend))[0];
+  const visited = [...input.merchants].sort((a, b) => (b.count ?? 0) - (a.count ?? 0))[0];
+  const prev = input.previous;
   return {
     year,
     inProgress,
@@ -102,6 +130,11 @@ export function buildYearReview(input: YearReviewInput): YearReview {
     netWorth: ns ? { start: ns.net, startDate: ns.date, now: input.netWorthNow, change: input.netWorthNow - ns.net, fromJan1: ns.date <= `${year}-01-07` } : null,
     subscriptions: { activeCount: input.subscriptions.activeCount, yearlyTotal: input.subscriptions.monthlyTotal * 12 },
     transactionCount: input.transactionCount,
+    netWorthLine: [...monthEnds.values()],
+    goal: g ? { target: g.targetCents, net: input.netWorthNow, progress: Math.min(1, Math.max(0, way)), reachedOn } : null,
+    bestMonth: best && best.income > best.spend ? { ...best, saved: best.income - best.spend } : null,
+    mostVisited: visited && (visited.count ?? 0) >= MIN_VISITS ? { label: visited.label, count: visited.count!, total: visited.total } : null,
+    spendChange: prev && prev.spend > 0 && !inProgress ? (spend - prev.spend) / prev.spend : null,
   };
 }
 

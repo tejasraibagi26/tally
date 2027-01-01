@@ -16,6 +16,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.39.0",
+    date: "2027-01-01",
+    changes: [
+      { kind: "new", text: "Your year in review now plays as a story. It opens by itself the first time, and you can play it again from the page." },
+      { kind: "improved", text: "Year in review shows how your goal turned out, your spending against the year before, and your best month for saving." },
+      { kind: "improved", text: "Classic overview has been retired. Everyone now has the same Overview and Budgets." },
+      { kind: "fixed", text: "On a tag's page, the figures line up and long category names are no longer cut off." },
+      { kind: "fixed", text: "On Investments, YTD starts from last year's closing value, so early January shows a line instead of a single dot." },
+    ],
+  },
+  {
     version: "2.38.1",
     date: "2026-12-30",
     changes: [{ kind: "improved", text: "The new look is easier on the eyes in dark mode: cards stand out from the page, icons have richer color, and buttons are a deeper violet." }],

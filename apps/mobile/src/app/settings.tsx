@@ -5,9 +5,9 @@ import { View, Text, Pressable, Switch, ActivityIndicator, Alert, TextInput } fr
 import { useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as LocalAuthentication from "expo-local-authentication";
-import { Target, AlertTriangle, Bell, CalendarClock, ChevronRight, Download, KeyRound, Lock, Mail, PiggyBank, ScanFace, Sparkle, SunMoon, Trash2, Wallet } from "lucide-react-native";
+import { AlertTriangle, Bell, CalendarClock, ChevronRight, Download, KeyRound, Lock, Mail, PiggyBank, ScanFace, Sparkle, SunMoon, Trash2, Wallet } from "lucide-react-native";
 import { exportTransactions } from "@/lib/exportData";
-import { useAccountProfile, useUpdateAccountProfile, useUpdateRecaps, useUpdateGoalView, useChangePassword, useWipeAccount } from "@/lib/queries/account";
+import { useAccountProfile, useUpdateAccountProfile, useUpdateRecaps, useChangePassword, useWipeAccount } from "@/lib/queries/account";
 import { useAlertPreferences } from "@/lib/queries/alerts";
 import { useIncomeSchedules } from "@/lib/queries/incomeSchedules";
 import { useSafeToSpend } from "@/lib/queries/safeToSpend";
@@ -205,7 +205,6 @@ export default function SettingsScreen() {
   const { data: tokens } = useApiTokens();
   const { data: accounts } = useAccounts();
   const updateRecaps = useUpdateRecaps();
-  const updateGoalView = useUpdateGoalView();
   const calm = useCalmLook();
   const { biometricLockEnabled, setBiometricLockEnabled, logout } = useAuth();
   const colors = useThemeColors();
@@ -213,9 +212,6 @@ export default function SettingsScreen() {
   const [installExpires] = useState(installExpiration);
 
   const [recapsEnabled, setRecapsEnabled] = useState(true);
-  // Read straight off the profile: the mutation invalidates ["account"], so
-  // the switch follows the server rather than keeping its own copy.
-  const goalView = profile?.goalView ?? true;
   const [biometricBusy, setBiometricBusy] = useState(false);
   const [sheet, setSheet] = useState<"profile" | "password" | "export" | null>(null);
   const [wipeOpen, setWipeOpen] = useState(false);
@@ -323,18 +319,6 @@ export default function SettingsScreen() {
             icon={(c) => <Sparkle size={15} color={c} strokeWidth={2} />}
             label="Try the new look"
             right={<ThemedSwitch value={calm} onValueChange={setCalmLook} label="Try the new look: your goal first, with Spending and Plan tabs" />}
-          />
-          <Row
-            icon={(c) => <Target size={15} color={c} strokeWidth={2} />}
-            label="Classic overview"
-            right={
-              <ThemedSwitch
-                value={!goalView}
-                onValueChange={(v) => updateGoalView.mutate(!v)}
-                disabled={updateGoalView.isPending}
-                label="Use the classic Overview and Budgets, without your goal at the center"
-              />
-            }
           />
           <Row
             icon={(c) => <ScanFace size={15} color={c} strokeWidth={2} />}

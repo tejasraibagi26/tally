@@ -129,7 +129,7 @@ function YearReviewSticker({ active }: { active: boolean }) {
       href={`/year-in-review?year=${year}`}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "mx-1 flex items-center gap-3 rounded-card border-2 border-[var(--ink,var(--border-strong))] bg-[var(--marigold,var(--warning-subtle))] px-3.5 py-2.5 text-[var(--ink-text,var(--text))] -rotate-[1.5deg] transition-transform hover:rotate-0 motion-reduce:transform-none",
+        "ui-year-sticker mx-1 flex items-center gap-3 rounded-card border-2 border-[var(--ink,var(--border-strong))] bg-[var(--marigold,var(--warning-subtle))] px-3.5 py-2.5 text-[var(--ink-text,var(--text))] -rotate-[1.5deg] transition-transform hover:rotate-0 motion-reduce:transform-none",
         "shadow-[3px_3px_0_var(--ink-shadow,transparent)]",
         active && "rotate-0",
       )}

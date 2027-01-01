@@ -14,6 +14,7 @@ import { syncHoldingsForItem, syncInvestmentTransactionsForItem } from "@/lib/pl
 import { syncLiabilitiesForItem } from "@/lib/plaidLiabilities";
 import { ANNOUNCEMENTS } from "@/lib/announcements";
 import { toNetWorthCurrency } from "@tally/core/fx";
+import { yearStoryKey } from "@tally/core/yearStory";
 
 /**
  * Seeds (or re-seeds) the public read-only demo account. Run by
@@ -127,7 +128,8 @@ export async function resetDemo(): Promise<void> {
       // every single visit.
       goalViewAt: new Date(),
       goalsIntroSeenAt: new Date(),
-      seenAnnouncements: [...ANNOUNCEMENTS],
+      // The demo can't save a dismissal, so the year story waits for its button.
+      seenAnnouncements: [...ANNOUNCEMENTS, yearStoryKey(new Date().getUTCFullYear() - 1)],
     })
     .returning({ id: schema.users.id });
   if (!user) throw new Error("Failed to create the demo user");

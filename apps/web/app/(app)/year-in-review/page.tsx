@@ -6,10 +6,13 @@ import { formatCents, formatPercent } from "@tally/core/money";
 import { latestCompleteYear, yearTitle } from "@tally/core/yearReview";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { YearStory } from "@/components/year/YearStory";
+import { seenAnnouncements } from "@/lib/announcements";
+import { yearStoryKey } from "@tally/core/yearStory";
 import { cn } from "@/lib/cn";
 
 function shortDate(date: string): string {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).replace(" ", "\u00a0");
 }
 
 /** A figure "hide amounts" masks (net worth, income, savings: the same set as Overview). */
@@ -43,6 +46,8 @@ function Tile({ label, children, sub, href }: { label: string; children: React.R
  * Year in review (?year=2025 for a past one): net worth over the year,
  * money in and out, spend month by month, where it went, and the months
  * that stood out -- all from data Tally already has (lib/yearReview.ts).
+ * The latest year plays as a story the first time it's opened (YearStory),
+ * then this page is what opens, with a button to play it again.
  */
 export default async function YearInReviewPage({ searchParams }: { searchParams: Promise<{ year?: string }> }) {
   const userId = await requireUserId();
@@ -51,7 +56,9 @@ export default async function YearInReviewPage({ searchParams }: { searchParams:
   const lastYear = latestCompleteYear(today);
   const asked = Number((await searchParams).year);
   const year = Number.isInteger(asked) && asked >= 2000 && asked <= lastYear ? asked : lastYear;
-  const r = await yearReviewFor(userId, year);
+  const [r, seen] = await Promise.all([yearReviewFor(userId, year), seenAnnouncements(userId)]);
+  // Only the year just finished plays by itself; older ones wait for the button.
+  const autoPlay = year === lastYear && !seen.includes(yearStoryKey(year));
 
   const maxSpend = Math.max(1, ...r.months.map((m) => m.spend));
   const yearRange = `from=${year}-01-01&to=${year}-12-31`;
@@ -74,6 +81,7 @@ export default async function YearInReviewPage({ searchParams }: { searchParams:
             )}
           </span>,
         ]}
+        actions={<YearStory key={year} review={r} autoPlay={autoPlay} />}
       />
 
       {r.months.length === 0 ? (
@@ -95,13 +103,22 @@ export default async function YearInReviewPage({ searchParams }: { searchParams:
             ) : (
               <span className="text-[15px] text-text-2">No net worth history for {year} yet.</span>
             )}
+            {r.goal && (
+              <span className="text-[15px] text-text">
+                {r.goal.net >= r.goal.target ? (
+                  <>You reached your <M cents={r.goal.target} /> goal{r.goal.reachedOn ? ` on ${shortDate(r.goal.reachedOn)}` : ""}.</>
+                ) : (
+                  <>You finished <M cents={r.goal.target - r.goal.net} /> short of your <M cents={r.goal.target} /> goal, {Math.floor(r.goal.progress * 100)}% of the way.</>
+                )}
+              </span>
+            )}
           </Card>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Tile label="Money in" href={`/transactions?${yearRange}&kind=income&transfer=0&excluded=0`}>
               <M cents={r.income} />
             </Tile>
-            <Tile label="Money out" sub={r.averageMonthlySpend > 0 ? `About ${formatCents(r.averageMonthlySpend)} a month` : undefined} href={`/transactions?${yearRange}&kind=expense&transfer=0&excluded=0`}>
+            <Tile label="Money out" sub={r.spendChange != null ? `${formatPercent(Math.abs(r.spendChange))} ${r.spendChange >= 0 ? "more" : "less"} than ${year - 1}` : r.averageMonthlySpend > 0 ? `About ${formatCents(r.averageMonthlySpend)} a month` : undefined} href={`/transactions?${yearRange}&kind=expense&transfer=0&excluded=0`}>
               {formatCents(r.spend)}
             </Tile>
             <Tile label={r.saved >= 0 ? "Saved" : "Spent more than came in"} sub={r.savingsRate != null && r.saved >= 0 ? `${formatPercent(r.savingsRate)} of what came in` : undefined}>
@@ -175,7 +192,10 @@ export default async function YearInReviewPage({ searchParams }: { searchParams:
             </Card>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <Tile label="Best month for saving" sub={r.bestMonth ? <><M cents={r.bestMonth.saved} /> kept</> : "No month kept more than it spent"}>
+              {r.bestMonth?.label ?? "—"}
+            </Tile>
             <Tile label="Biggest month" sub={r.biggestMonth ? `${formatCents(r.biggestMonth.spend)} spent` : "Once a month has finished"}>
               {r.biggestMonth?.label ?? "—"}
             </Tile>

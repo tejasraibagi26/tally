@@ -1,40 +1,9 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { formatCents } from "@tally/core/money";
-import { isFirstDayOfMonth, onPaceLine } from "@tally/core/popView";
-import { Card } from "@/components/ui/Card";
 import { TallyMarks } from "@/components/ui/TallyMarks";
 import { cn } from "@/lib/cn";
 
-/* Overview's streak card and banners. */
-
-/**
- * On-pace days: finished days in a row under an even daily pace, as tally
- * marks. On the month's first day nothing has finished yet, so it reads
- * "New month" rather than a zero (@tally/core/popView onPaceLine).
- */
-export function OnPaceCard({ streak, dailyPace, today, href, className }: { streak: number; dailyPace: number; today: string; href: string; className?: string }) {
-  const fresh = isFirstDayOfMonth(today);
-  return (
-    <Card className={cn("ui-marigold p-5 flex flex-col gap-2", className)}>
-      <span className="ui-label">On-pace days</span>
-      <div className="flex items-center gap-3.5 min-h-[40px]">
-        {fresh ? (
-          <span className="font-display text-[30px] leading-none">New month</span>
-        ) : (
-          <>
-            <TallyMarks count={streak} height={40} />
-            <span className="font-display text-[40px] leading-none tabular">{streak}</span>
-          </>
-        )}
-      </div>
-      <p className="m-0 text-[13.5px] leading-snug font-medium">{onPaceLine(streak, dailyPace, today, (c) => formatCents(c))}</p>
-      <Link href={href} className="mt-auto text-[13.5px] font-semibold underline underline-offset-2">
-        See the days
-      </Link>
-    </Card>
-  );
-}
+/* Overview's banners. */
 
 /** "N to tally up": this month's unreviewed transactions, opening the review queue. */
 export function TallyUpBanner({ count, className, style }: { count: number; className?: string; style?: React.CSSProperties }) {

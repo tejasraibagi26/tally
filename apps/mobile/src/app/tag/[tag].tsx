@@ -46,7 +46,6 @@ export default function TagScreen() {
     }
   }
   const bars = span.length > 0 ? span : (s?.byDay ?? []);
-  const figure = { fontSize: rf(26), letterSpacing: tight(26), lineHeight: rf(30), fontVariant: ["tabular-nums" as const] };
 
   return (
     <View className="flex-1 bg-canvas" style={{ paddingTop: contentTop }}>
@@ -63,23 +62,26 @@ export default function TagScreen() {
             <Text className="font-ui text-text-2 px-1" style={{ fontSize: rf(14) }}>
               {s.firstDate && s.lastDate ? (s.firstDate === s.lastDate ? day(s.firstDate, true) : `${day(s.firstDate)} – ${day(s.lastDate, true)}`) : ""} · {s.count} transaction{s.count === 1 ? "" : "s"}
             </Text>
-            <Card className="p-5 gap-1.5">
-              <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(12) }}>Total</Text>
-              <Text className="font-display text-text" style={{ fontSize: rf(36), letterSpacing: tight(36), lineHeight: rf(42), fontVariant: ["tabular-nums"] }}>{formatCents(s.spend)}</Text>
-              {s.income > 0 && <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>{formatCents(s.income)} came back in</Text>}
+            {/* One card, a row each: a category's name needs the full width on a small phone. */}
+            <Card className="px-5">
+              <View className="gap-1.5 py-5">
+                <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(13) }}>Total</Text>
+                <Text className="font-display text-text" style={{ fontSize: rf(36), letterSpacing: tight(36), lineHeight: rf(42), fontVariant: ["tabular-nums"] }} numberOfLines={1} adjustsFontSizeToFit>{formatCents(s.spend)}</Text>
+                {s.income > 0 && <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>{formatCents(s.income)} came back in</Text>}
+              </View>
+              {[
+                { label: "Per day", value: s.perDay != null ? formatCents(s.perDay) : "—", note: `over ${s.days} day${s.days === 1 ? "" : "s"}` },
+                { label: "Biggest share", value: s.byCategory[0]?.label ?? "—", note: s.byCategory[0] ? `${formatPercent(s.byCategory[0].share)} of it` : null },
+              ].map((row) => (
+                <View key={row.label} className="flex-row items-baseline justify-between gap-5 py-3.5" style={{ borderTopWidth: 1, borderTopColor: colors.border }}>
+                  <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(13) }}>{row.label}</Text>
+                  <View className="flex-1 items-end">
+                    <Text className="font-ui-semibold text-text text-right" style={{ fontSize: rf(17), lineHeight: rf(22), fontVariant: ["tabular-nums"] }}>{row.value}</Text>
+                    {row.note && <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>{row.note}</Text>}
+                  </View>
+                </View>
+              ))}
             </Card>
-            <View className="flex-row gap-3">
-              <Card className="p-4 gap-1.5 flex-1">
-                <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(12) }}>Per day</Text>
-                <Text className="font-display text-text" style={figure}>{s.perDay != null ? formatCents(s.perDay) : "—"}</Text>
-                <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>over {s.days} day{s.days === 1 ? "" : "s"}</Text>
-              </Card>
-              <Card className="p-4 gap-1.5 flex-1">
-                <Text className="font-ui-medium text-text-3" style={{ fontSize: rf(12) }}>Biggest share</Text>
-                <Text className="font-display text-text" style={figure} numberOfLines={1}>{s.byCategory[0]?.label ?? "—"}</Text>
-                {s.byCategory[0] && <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>{formatPercent(s.byCategory[0].share)} of it</Text>}
-              </Card>
-            </View>
 
             {bars.length > 1 && (
               <Card className="overflow-hidden">

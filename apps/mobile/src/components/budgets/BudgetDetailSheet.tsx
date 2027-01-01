@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View, Text, TextInput, Pressable, Switch, Alert } from "react-native";
 import { Sheet } from "@/components/ui/Sheet";
-import { fmtBudget } from "@/components/budgets/BudgetRowItem";
+import { fmtBudget } from "@/components/budgets/budgetFormat";
 import { useBudgetHistory, useDeleteBudget, useSaveBudget, type BudgetLine } from "@/lib/queries/budgets";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { tight, useRF } from "@/theme/responsiveFont";

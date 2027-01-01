@@ -808,8 +808,15 @@
  * 2.38.7: Investments' YTD opens on last year's close, so January isn't one
  * dot, and the chart opens on the range reaching furthest back
  * (@tally/core/investments defaultRange), which in January isn't YTD.
+ *
+ * 2.39.0: the year in review plays as a story (components/year, rules in
+ * @tally/core/yearStory), once by itself (seen_announcements
+ * "year-story:<year>") and then from a button, in the palette of the look
+ * that's on. The page adds the goal's result, spending against the year
+ * before and the best month for saving. Classic overview is gone: lib/goalView,
+ * its setting and API. A tag's figures share one card.
  */
-export const APP_VERSION = "2.38.7";
+export const APP_VERSION = "2.39.0";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

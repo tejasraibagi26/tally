@@ -168,6 +168,15 @@
 [data-look="calm"] .bg-brand.border-brand { border-color: transparent; }
 [data-look="calm"][data-ui="pop"][data-skin="quiet"] .ui-nav-active { background: transparent; }
 
+/* January's way into the year in review: the look's own violet, lying flat. */
+[data-look="calm"] .ui-year-sticker {
+  border: 0;
+  background: var(--brand-subtle);
+  color: var(--text);
+  transform: none;
+  box-shadow: none;
+}
+
 /* The same cards in both themes, 24px apart. */
 [data-look="calm"] .ui-page { overflow-x: clip; }
 /* One inset, so text starts at the same place in every card. */

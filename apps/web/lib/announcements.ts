@@ -6,11 +6,12 @@ import { db, schema } from "@/db";
  * users.seen_announcements by key so a new one needs no migration. The
  * year-end goals intro predates this and keeps its own column
  * (users.goals_intro_seen_at, lib/goals.ts). "Not now" on a reached goal
- * is kept here too (goalSkipKey, POST /api/goals/skip).
+ * is kept here too (goalSkipKey, POST /api/goals/skip), and so is a played
+ * year story (yearStoryKey).
  */
 // "new-look" is retired (web v2.11.0) but still accepted: older mobile builds post it.
 export const ANNOUNCEMENTS = ["new-look", "forecast"] as const;
-export type AnnouncementKey = (typeof ANNOUNCEMENTS)[number] | `goal-skip:${string}`;
+export type AnnouncementKey = (typeof ANNOUNCEMENTS)[number] | `goal-skip:${string}` | `year-story:${number}`;
 
 export async function seenAnnouncements(userId: string): Promise<string[]> {
   const [row] = await db.select({ seen: schema.users.seenAnnouncements }).from(schema.users).where(eq(schema.users.id, userId)).limit(1);

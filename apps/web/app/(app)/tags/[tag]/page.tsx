@@ -14,6 +14,19 @@ function day(d: string, withYear = false): string {
   return new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: withYear ? "numeric" : undefined, timeZone: "UTC" });
 }
 
+/** One of the tag's figures: label over value, or on a phone a row with the value on the right. */
+function Stat({ label, note, children }: { label: string; note?: string; children: React.ReactNode }) {
+  return (
+    <div className="p-5 flex items-baseline justify-between gap-6 sm:flex-col sm:items-start sm:justify-start sm:gap-2">
+      <span className="ui-label text-text-3 flex-none">{label}</span>
+      <span className="min-w-0 flex flex-col items-end text-right sm:items-start sm:text-left sm:gap-1">
+        {children}
+        {note && <span className="text-[13.5px] text-text-2">{note}</span>}
+      </span>
+    </div>
+  );
+}
+
 /**
  * One tag added up (@tally/core/tagView): what it cost in all, per day,
  * day by day, by category and by transaction (biggest first), each row
@@ -53,23 +66,21 @@ export default async function TagPage({ params }: { params: Promise<{ tag: strin
         }
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="ui-hero p-5 flex flex-col gap-2">
+      {/* One card, so the three read as one answer: side by side, or on a phone the total over two rows. */}
+      <Card className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
+        <div className="p-5 flex flex-col gap-2">
           <span className="ui-label text-text-3">Total</span>
-          <span className="font-display text-[36px] leading-none text-text tabular">{formatCents(s.spend)}</span>
+          <span className="ui-figure font-display text-[36px] sm:text-[30px] leading-[36px] text-text tabular">{formatCents(s.spend)}</span>
           {s.income > 0 && <span className="text-[13.5px] text-text-2">{formatCents(s.income)} came back in</span>}
-        </Card>
-        <Card className="p-5 flex flex-col gap-2">
-          <span className="ui-label text-text-3">Per day</span>
-          <span className="ui-figure font-display text-[30px] leading-none text-text tabular">{s.perDay != null ? formatCents(s.perDay) : "—"}</span>
-          <span className="text-[13.5px] text-text-2">over {s.days} day{s.days === 1 ? "" : "s"}</span>
-        </Card>
-        <Card className="p-5 flex flex-col gap-2">
-          <span className="ui-label text-text-3">Biggest share</span>
-          <span className="ui-figure font-display text-[30px] leading-none text-text">{s.byCategory[0]?.label ?? "—"}</span>
-          {s.byCategory[0] && <span className="text-[13.5px] text-text-2">{formatPercent(s.byCategory[0].share)} of it</span>}
-        </Card>
-      </div>
+        </div>
+        <Stat label="Per day" note={`over ${s.days} day${s.days === 1 ? "" : "s"}`}>
+          <span className="ui-figure font-display text-[22px] sm:text-[30px] leading-7 sm:leading-[36px] text-text tabular">{s.perDay != null ? formatCents(s.perDay) : "—"}</span>
+        </Stat>
+        <Stat label="Biggest share" note={s.byCategory[0] && `${formatPercent(s.byCategory[0].share)} of it`}>
+          {/* A name, not a figure: smaller, and it wraps rather than being cut. */}
+          <span className="ui-figure font-display text-[18px] sm:text-[22px] leading-6 sm:leading-7 sm:pt-1 text-text text-balance">{s.byCategory[0]?.label ?? "—"}</span>
+        </Stat>
+      </Card>
 
       {bars.length > 1 && (
         <Card className="overflow-hidden">
@@ -94,9 +105,9 @@ export default async function TagPage({ params }: { params: Promise<{ tag: strin
         <ul className="m-0 p-5 list-none flex flex-col gap-3.5">
           {s.byCategory.map((c, i) => (
             <li key={c.key} className="flex flex-col gap-1.5">
-              <span className="flex justify-between text-[13.5px]">
+              <span className="flex justify-between gap-4 text-[13.5px]">
                 <span className="text-text">{c.label}</span>
-                <span className="text-text tabular">
+                <span className="text-text tabular whitespace-nowrap">
                   {formatCents(c.total)} <span className="text-text-3">· {formatPercent(c.share)}</span>
                 </span>
               </span>

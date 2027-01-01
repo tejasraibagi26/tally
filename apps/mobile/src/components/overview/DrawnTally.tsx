@@ -7,7 +7,7 @@ import { firstTime } from "@/lib/seenOnce";
 const AnimatedLine = Animated.createAnimatedComponent(Line);
 
 // The brand mark on its 24-unit grid (components/BootSplash.tsx), cropped to its ink.
-const STROKES = [
+export const STROKES = [
   { x1: 7, y1: 6, x2: 7, y2: 18 },
   { x1: 10, y1: 6, x2: 10, y2: 18 },
   { x1: 13, y1: 6, x2: 13, y2: 18 },

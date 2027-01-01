@@ -5,19 +5,18 @@ import { monthLastDay } from "@tally/core/budgetMath";
 import type { MonthContext } from "@tally/core/budgetView";
 import { MonthStepper, PageHeader } from "@/components/ui/PageHeader";
 import { AddBudgetForm } from "@/components/budgets/AddBudgetForm";
-import { BudgetsView } from "@/components/budgets/BudgetsView";
+import { BudgetSetupCard } from "@/components/budgets/BudgetSetupCard";
 import { GoalBudgetLine } from "@/components/goals/GoalCard";
 import { GoalCostSummary } from "@/components/goalview/GoalCostSummary";
 import { BudgetsGoalView } from "@/components/goalview/BudgetsGoalView";
 import { goalSummary } from "@/lib/goals";
 import { currentMonthFor, todayFor } from "@/lib/userTimezone";
-import { prefersGoalView } from "@/lib/goalView";
 
 function monthLabel(month: string): string {
   return new Date(month + "T00:00:00Z").toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 }
 
-/** Just the month name, for the goal view's page title; the stepper carries the year. */
+/** Just the month name, for the page title; the stepper carries the year. */
 function monthOnly(month: string): string {
   return new Date(month + "T00:00:00Z").toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
 }
@@ -31,7 +30,6 @@ export default async function BudgetsPage({ searchParams }: { searchParams: Prom
   const budgets = await getBudgetsForMonth(userId, month);
   // Tally Pop: the year-end goal's verdict, this month only.
   const goal = month === currentMonth ? await goalSummary(userId) : null;
-  const goalView = await prefersGoalView(userId);
   const budgetedCategoryIds = budgets.map((b) => b.categoryId);
   const [availableCategories, unbudgeted, setup] = await Promise.all([
     listUserCategories(userId).then((all) => all.filter((c) => c.kind === "expense" && !budgetedCategoryIds.includes(c.id))),
@@ -50,9 +48,9 @@ export default async function BudgetsPage({ searchParams }: { searchParams: Prom
   return (
     <div className="ui-page flex flex-col gap-6">
       <PageHeader
-        title={goalView && budgets.length > 0 ? monthOnly(month) : "Budgets"}
+        title={budgets.length > 0 ? monthOnly(month) : "Budgets"}
         meta={[
-          goalView && ctx.phase === "current" && `Day ${ctx.daysElapsed} of ${daysInMonth}`,
+          budgets.length > 0 && ctx.phase === "current" && `Day ${ctx.daysElapsed} of ${daysInMonth}`,
           budgets.length > 0 && `${budgets.length} ${budgets.length === 1 ? "category" : "categories"} budgeted`,
           daysLeft != null && (daysLeft === 0 ? "Last day of the month" : `${daysLeft} day${daysLeft === 1 ? "" : "s"} left`),
           ctx.phase === "past" && "Finished",
@@ -64,7 +62,7 @@ export default async function BudgetsPage({ searchParams }: { searchParams: Prom
           </>
         }
       />
-      {goalView && budgets.length > 0 ? (
+      {budgets.length > 0 ? (
         <BudgetsGoalView
           month={month}
           ctx={ctx}
@@ -76,10 +74,9 @@ export default async function BudgetsPage({ searchParams }: { searchParams: Prom
       ) : (
         <>
           <GoalBudgetLine className="-mt-2" summary={goal} />
-          <BudgetsView
+          <BudgetSetupCard
             month={month}
             ctx={ctx}
-            budgets={budgets}
             unbudgeted={unbudgeted}
             setup={setup && { copy: setup.copy && { fromMonth: setup.copy.fromMonth, count: setup.copy.count, total: setup.copy.total }, average: setup.average && { count: setup.average.count, total: setup.average.total } }}
           />

@@ -5,6 +5,7 @@ import { monthTotals, categoryBreakdown } from "@/lib/analytics";
 import { computeAndStoreNetWorthSnapshot } from "@/lib/networth";
 import { todayFor } from "@/lib/userTimezone";
 import { isActiveExpenseStream, subscriptionsMonthlyTotal } from "@tally/core/subscriptionMath";
+import { shiftMonth } from "@tally/core/budgetMath";
 import { buildYearReview, type YearRankInput, type YearReview } from "@tally/core/yearReview";
 
 /**
@@ -44,8 +45,8 @@ export async function yearReviewFor(userId: string, year: number): Promise<YearR
         ),
       )
       .groupBy(sql`coalesce(${schema.transactions.merchantName}, ${schema.transactions.name})`)
-      .orderBy(desc(sql`sum(abs(${schema.transactions.amount}))`))
-      .limit(20),
+      // Every one of them: the place paid most often can be far down by amount.
+      .orderBy(desc(sql`sum(abs(${schema.transactions.amount}))`)),
     db
       .select({ count: sql<number>`count(*)::int` })
       .from(schema.transactions)
@@ -75,12 +76,20 @@ export async function yearReviewFor(userId: string, year: number): Promise<YearR
   await computeAndStoreNetWorthSnapshot(userId, today);
   const snap = { asOfDate: schema.netWorthSnapshots.asOfDate, net: schema.netWorthSnapshots.net };
   const mine = eq(schema.netWorthSnapshots.userId, userId);
-  const [[before], [first], [latest]] = await Promise.all([
+  const [[before], points, [goal], previous] = await Promise.all([
     db.select(snap).from(schema.netWorthSnapshots).where(and(mine, lt(schema.netWorthSnapshots.asOfDate, start))).orderBy(desc(schema.netWorthSnapshots.asOfDate)).limit(1),
-    db.select(snap).from(schema.netWorthSnapshots).where(and(mine, gte(schema.netWorthSnapshots.asOfDate, start))).orderBy(asc(schema.netWorthSnapshots.asOfDate)).limit(1),
-    db.select(snap).from(schema.netWorthSnapshots).where(and(mine, lt(schema.netWorthSnapshots.asOfDate, end))).orderBy(desc(schema.netWorthSnapshots.asOfDate)).limit(1),
+    db.select(snap).from(schema.netWorthSnapshots).where(and(mine, gte(schema.netWorthSnapshots.asOfDate, start), lt(schema.netWorthSnapshots.asOfDate, end))).orderBy(asc(schema.netWorthSnapshots.asOfDate)),
+    db
+      .select({ targetCents: schema.goals.targetCents, startCents: schema.goals.startCents, startDate: schema.goals.startDate })
+      .from(schema.goals)
+      .where(and(eq(schema.goals.userId, userId), isNull(schema.goals.archivedAt), gte(schema.goals.deadline, start), lt(schema.goals.deadline, end)))
+      .orderBy(desc(schema.goals.deadline))
+      .limit(1),
+    // The year before, to compare with.
+    Promise.all(months.map((month) => monthTotals(userId, shiftMonth(month, -12)))),
   ]);
-  const startSnap = before ?? first;
+  const startSnap = before ?? points[0];
+  const latest = points.at(-1) ?? before;
 
   return buildYearReview({
     year,
@@ -92,5 +101,11 @@ export async function yearReviewFor(userId: string, year: number): Promise<YearR
     netWorthNow: latest?.net ?? 0,
     subscriptions: subscriptionsMonthlyTotal(streams.filter(isActiveExpenseStream)),
     transactionCount: counted?.count ?? 0,
+    netWorthPoints: points,
+    goal: goal ?? null,
+    previous:
+      previous.length === 12 && previous.every((m) => m.spend > 0)
+        ? { income: previous.reduce((s, m) => s + m.income, 0), spend: previous.reduce((s, m) => s + m.spend, 0) }
+        : null,
   });
 }

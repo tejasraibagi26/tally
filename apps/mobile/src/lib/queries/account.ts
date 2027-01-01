@@ -8,8 +8,6 @@ export interface AccountProfile {
   recapsEnabled: boolean;
   /** One-time modals already dismissed (web lib/announcements.ts); missing on older servers. */
   seenAnnouncements?: string[];
-  /** On the goal view, the default (off once users.classic_overview_at is set). */
-  goalView?: boolean;
 }
 
 export function useAccountProfile() {
@@ -58,20 +56,5 @@ export function useWipeAccount() {
   return useMutation({
     mutationFn: (body: { currentPassword: string }) => apiPost<{ ok: true; itemsRemoved: number }>("/api/account/wipe", body),
     onSuccess: () => queryClient.invalidateQueries(),
-  });
-}
-
-/**
- * The goal view, shared with web: one account setting, one column
- * (users.classic_overview_at). Changing it here changes it there too, which is
- * the point -- it is how you read your money, not a per-device preference.
- */
-export function useUpdateGoalView() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (enabled: boolean) => apiPatch<{ ok: true }>("/api/settings/goal-view", { enabled }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["account"] });
-    },
   });
 }

@@ -5,7 +5,7 @@ import { budgetRowState, type MonthContext, type MonthSummary } from "@tally/cor
 import { Card } from "@/components/ui/Card";
 import { MoneyText } from "@/components/ui/MoneyText";
 import { SplitMoney } from "@/components/ui/SplitMoney";
-import { fmtBudget, toneColorFor } from "@/components/budgets/BudgetRowItem";
+import { fmtBudget, toneColorFor } from "@/components/budgets/budgetFormat";
 import { usePrivacy } from "@/lib/PrivacyContext";
 import { hairline } from "@/theme/colors";
 import { useThemeColors } from "@/theme/useThemeColors";

@@ -1,5 +1,4 @@
-import type { ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text } from "react-native";
 import { useRouter } from "@/lib/useAppRouter";
 import { ChevronRight } from "lucide-react-native";
 import { formatCents } from "@tally/core/money";
@@ -15,16 +14,6 @@ import { tight, useRF } from "@/theme/responsiveFont";
  * Overview's Pop pieces (mobile's copy of web's
  * components/overview/PopOverview.tsx).
  */
-
-/**
- * The net-worth hero. Pop Calm (mobile v2.18.0) unboxes it: the figure and
- * its chart sit straight on the canvas, as MOBILE_DESIGN.md first had it,
- * instead of on a solid grape card with a marigold shadow. NetWorthHero's
- * chart keeps its -20 margin, which now runs it to the screen's edges.
- */
-export function HeroSurface({ children }: { children: ReactNode }) {
-  return <View>{children}</View>;
-}
 
 /** On-pace days, on Budgets under what's left: finished days in a row under an even daily pace, as tally marks. Opens this month's transactions. */
 export function OnPaceCard({ streak, dailyPace }: { streak: number; dailyPace: number }) {

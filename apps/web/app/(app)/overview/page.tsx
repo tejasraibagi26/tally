@@ -2,14 +2,13 @@ import { db, schema } from "@/db";
 import { isLiveAccountRow } from "@/lib/liveAccounts";
 import { and, eq, gte, lt, sql } from "drizzle-orm";
 import { Landmark, AlertTriangle } from "lucide-react";
-import { cn } from "@/lib/cn";
 import { requireUserId } from "@/lib/session";
 import { formatCents, formatPercent } from "@tally/core/money";
 import { getBudgetsForMonth } from "@/lib/budgets";
 import { monthRange, monthLastDay, shiftMonth, computeBurnRateProjection } from "@tally/core/budgetMath";
-import { monthTotals, categoryBreakdown, cashFlowTrend, dailySpend } from "@/lib/analytics";
+import { monthTotals, categoryBreakdown, cashFlowTrend } from "@/lib/analytics";
 import { netWorthTrend } from "@/lib/networth";
-import { NET_WORTH_CURRENCY, toNetWorthCurrency } from "@tally/core/fx";
+import { toNetWorthCurrency } from "@tally/core/fx";
 import { trimLeadingEmptyMonths } from "@tally/core/cashFlowMath";
 import { creditCardsForUser, utilizationFor } from "@/lib/liabilities";
 import { latestHoldingsForUser, portfolioValue } from "@/lib/portfolio";
@@ -19,14 +18,12 @@ import { listUserCategories } from "@/lib/userCategories";
 import { PageHeader, SyncFreshness } from "@/components/ui/PageHeader";
 import { StatTile } from "@/components/ui/StatTile";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { NetWorthChart } from "@/components/charts/NetWorthChart";
 import { CashFlowChart } from "@/components/charts/CashFlowChart";
 import { CategorySpendBar } from "@/components/charts/CategorySpendBar";
 import { BudgetMeterList } from "@/components/budgets/BudgetMeterList";
 import { LinkButton } from "@/components/plaid/LinkButton";
 import { MOCK_MODE } from "@/lib/config";
 import Link from "next/link";
-import { prefersGoalView } from "@/lib/goalView";
 import { savingLedger } from "@/lib/goalLedger";
 import { GoalStand } from "@/components/goalview/GoalStand";
 import { PaceSplit } from "@/components/goalview/PaceSplit";
@@ -38,14 +35,13 @@ import { calmLook } from "@/lib/lookServer";
 import { GoalHome } from "@/components/calm/GoalHome";
 import { todayInZone } from "@tally/core/zonedDate";
 import { monthSummary } from "@tally/core/budgetView";
-import { greetingFor, leftToSpendLine, onPaceDays } from "@tally/core/popView";
-import { OnPaceCard, TallyUpBanner, YearReviewBanner } from "@/components/overview/PopOverview";
+import { greetingFor, leftToSpendLine } from "@tally/core/popView";
+import { TallyUpBanner, YearReviewBanner } from "@/components/overview/PopOverview";
 import { featuredReviewYear } from "@tally/core/yearReview";
 import { SafeToSpendCard } from "@/components/overview/SafeToSpend";
 import { safeToSpendFor } from "@/lib/safeToSpend";
 import { spendAllowance } from "@tally/core/spendAllowance";
 import { monthlyNeed } from "@tally/core/goalMath";
-import { GoalCard } from "@/components/goals/GoalCard";
 import { goalSummary, goalsIntroSeen } from "@/lib/goals";
 import { GoalIntroModal } from "@/components/goals/GoalIntroModal";
 import { ForecastIntroModal } from "@/components/forecast/ForecastIntroModal";
@@ -120,7 +116,7 @@ export default async function OverviewPage() {
   const { start: monthStart } = monthRange(month);
   const monthEnd = monthLastDay(month);
 
-  const [budgets, thisMonth, lastMonth, breakdown, netWorthPoints, recentTx, cards, cashFlowMonths, holdings, spendByDay, [toReview], userCategories] = await Promise.all([
+  const [budgets, thisMonth, lastMonth, breakdown, netWorthPoints, recentTx, cards, cashFlowMonths, holdings, [toReview], userCategories] = await Promise.all([
     getBudgetsForMonth(userId, month),
     monthTotals(userId, month),
     monthTotals(userId, priorMonth),
@@ -134,8 +130,7 @@ export default async function OverviewPage() {
     creditCardsForUser(userId),
     cashFlowTrend(userId, 12),
     latestHoldingsForUser(userId),
-    // Tally Pop's on-pace streak and "N to tally up" (the review queue's own scope: this month, transfers aside).
-    dailySpend(userId, month),
+    // "N to tally up" (the review queue's own scope: this month, transfers aside).
     db
       .select({ count: sql<number>`count(*)::int` })
       .from(schema.transactions)
@@ -165,9 +160,7 @@ export default async function OverviewPage() {
   const netWorth = signedBalances.reduce((sum, c) => sum + c, 0);
   // netWorthPoints is ascending by date: walk backwards for the last snapshot before this month began,
   // the same baseline as mobile's Overview.
-  // No chip at all (rather than a misleading "0%") when there's no real history to compare against yet.
   const netWorthAtMonthStart = [...netWorthPoints].reverse().find((p) => p.asOfDate < month)?.net;
-  const netWorthDelta = netWorthAtMonthStart != null ? pctChip(netWorth, netWorthAtMonthStart) : null;
 
   const brokenItems = items.filter((i) => i.status !== "healthy").length;
   const utilization = await utilizationFor(cards);
@@ -187,25 +180,17 @@ export default async function OverviewPage() {
 
   const totalBudgeted = budgets.reduce((s, b) => s + b.amount + b.rolloverFromPrior, 0);
 
-  // The greeting, the left-to-spend line, the on-pace streak and the review banner.
+  // The greeting, the left-to-spend line and the review banner.
   const hour = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone }).format(new Date()));
   const monthName = new Date(month + "T00:00:00Z").toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
   const budgetSummary = monthSummary(budgets, { phase: "current", daysElapsed, daysInMonth });
-  const dailyPace = totalBudgeted > 0 ? Math.floor(totalBudgeted / daysInMonth) : 0;
-  const streak = onPaceDays(spendByDay, dailyPace, today, monthStart);
   const unreviewed = toReview?.count ?? 0;
-  const [goal, introSeen, seen, safe, goalView] = await Promise.all([goalSummary(userId), goalsIntroSeen(userId), seenAnnouncements(userId), safeToSpendFor(userId), prefersGoalView(userId)]);
-  // The goal view's accountability band (lib/goalLedger.ts). Only loaded for
-  // the accounts that opted in, so the classic page costs nothing extra.
-  const ledger = goalView ? await savingLedger(userId) : null;
+  const [goal, introSeen, seen, safe, ledger] = await Promise.all([goalSummary(userId), goalsIntroSeen(userId), seenAnnouncements(userId), safeToSpendFor(userId), savingLedger(userId)]);
   const netWorthDeltaLine = netWorthAtMonthStart != null ? `${netWorth >= netWorthAtMonthStart ? "+" : "−"}${formatCents(Math.abs(netWorth - netWorthAtMonthStart))} this month` : null;
-  // The right-hand column: safe to spend over the on-pace card, at equal
-  // heights; either alone fills it. With neither, Connections takes it.
   const showSafe = safe.cash.length > 0;
   // One daily figure on the page: the lower of what the budget and the cash allow.
   const allowance = spendAllowance(budgetSummary, safe, (c) => formatCents(c));
   const popLine = leftToSpendLine(budgetSummary, (c) => formatCents(c), { perDay: !showSafe });
-  const popColumn = showSafe || dailyPace > 0;
   // One modal per visit, in the order they shipped: the goals intro, then
   // the forecast one.
   const goalsStepDone = introSeen || !!goal;
@@ -226,95 +211,20 @@ export default async function OverviewPage() {
         }
       />
 
-      {/* The goal view (lib/goalView.ts, the default): net worth leads with the
-          goal attached, then why it is moving, then the record, then what
-          this month is costing. Everything below Row 2 is shared. */}
-      {goalView && (
-        <>
-          <GoalStand netWorth={netWorth} summary={goal} deltaLine={netWorthDeltaLine} today={today} style={reveal(0)} />
-          {goal?.projection.pace != null ? (
-            <PaceSplit summary={goal}>{showSafe && <SafeToSpendCard s={safe} allowance={allowance} />}</PaceSplit>
-          ) : (
-            // No goal, or no pace yet: what you can spend still shows, on its own.
-            showSafe && <SafeToSpendCard s={safe} allowance={allowance} />
-          )}
-          {ledger && <SavingLedger months={ledger} neededPerMonth={goal ? monthlyNeed(goal.projection) : null} daysLeft={daysInMonth - daysElapsed + 1} />}
-          <GoalCosts budgets={budgets} month={month} ctx={{ daysElapsed, daysInMonth }} neededPerMonth={goal?.projection.neededPerMonth ?? null} />
-          <NetWorthRangeCard points={netWorthPoints} netWorth={netWorth} today={today} />
-        </>
+      {/* Net worth leads with the goal attached, then why it is moving, then
+          the record, then what this month is costing. */}
+      <GoalStand netWorth={netWorth} summary={goal} deltaLine={netWorthDeltaLine} today={today} style={reveal(0)} />
+      {goal?.projection.pace != null ? (
+        <PaceSplit summary={goal}>{showSafe && <SafeToSpendCard s={safe} allowance={allowance} />}</PaceSplit>
+      ) : (
+        // No goal, or no pace yet: what you can spend still shows, on its own.
+        showSafe && <SafeToSpendCard s={safe} allowance={allowance} />
       )}
+      <SavingLedger months={ledger} neededPerMonth={goal ? monthlyNeed(goal.projection) : null} daysLeft={daysInMonth - daysElapsed + 1} />
+      <GoalCosts budgets={budgets} month={month} ctx={{ daysElapsed, daysInMonth }} neededPerMonth={goal?.projection.neededPerMonth ?? null} />
+      <NetWorthRangeCard points={netWorthPoints} netWorth={netWorth} today={today} />
 
-      {/* Row 1: hero net worth + connections health */}
-      {!goalView && (
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch" style={reveal(0)}>
-        <Card className="ui-hero lg:col-span-8 p-5 lg:p-7 flex flex-col gap-4 overflow-hidden">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-12">
-            <div className="flex flex-col gap-3">
-              <span className="ui-label text-text-3">Net worth ({NET_WORTH_CURRENCY})</span>
-              <span className="font-display text-[40px] lg:text-[56px] leading-none text-text tabular money">{formatCents(netWorth)}</span>
-              <div className="flex flex-wrap items-center gap-2">
-                {netWorthDelta && (
-                  <span className={`text-xs font-medium ${netWorthDelta.direction === "up" ? "text-positive" : "text-negative"}`}>
-                    {netWorthDelta.direction === "up" ? "▲" : "▼"} {netWorthDelta.pctLabel} vs last month
-                  </span>
-                )}
-                <span className="text-[13.5px] text-text-3">
-                  {accounts.length} account{accounts.length === 1 ? "" : "s"} across {items.length} institution{items.length === 1 ? "" : "s"}
-                </span>
-              </div>
-            </div>
-            <Link href="/accounts" className="text-brand text-[15px] flex-none">
-              View accounts →
-            </Link>
-          </div>
-          {/* Full-bleed: cancels the card's side and bottom padding so the
-              area runs to the card's edges (overflow-hidden above clips it
-              to the rounded corners), and flex-1 lets it grow into whatever
-              height the row's taller card gives it. */}
-          <div className="-mx-5 -mb-5 lg:-mx-7 lg:-mb-7 flex-1 min-h-[160px] flex">
-            <NetWorthChart points={netWorthPoints} />
-          </div>
-        </Card>
-
-        {popColumn && (
-          <div className="lg:col-span-4 flex flex-col gap-4">
-            {showSafe && <SafeToSpendCard s={safe} allowance={allowance} className="flex-1 basis-0" />}
-            {dailyPace > 0 && (
-              <OnPaceCard
-                className="flex-1 basis-0"
-                streak={streak}
-                today={today}
-                dailyPace={dailyPace}
-                href={`/transactions?from=${monthStart}&to=${monthEnd}&kind=expense&transfer=0&excluded=0`}
-              />
-            )}
-          </div>
-        )}
-        {!popColumn && (
-        <Card className="lg:col-span-4 flex flex-col">
-          <CardHeader title="Connections" />
-          <div className="flex-1 flex flex-col gap-3 p-4">
-            {items.slice(0, 4).map((item) => (
-              <div key={item.id} className="flex items-center justify-between text-[13.5px]">
-                <span className="text-text truncate">{item.institutionName ?? "Unknown"}</span>
-                <span className={cn("inline-flex items-center gap-1.5", item.status === "healthy" ? "text-positive" : "text-negative")}>
-                  {item.status === "healthy" && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-positive flex-none" />
-                  )}
-                  {item.status === "healthy" ? "Healthy" : "Needs attention"}
-                </span>
-              </div>
-            ))}
-            <Link href="/accounts" className="text-brand text-[13.5px] mt-auto">
-              Manage connections →
-            </Link>
-          </div>
-        </Card>
-        )}
-      </div>
-      )}
-
-      {/* Row 2: stat tiles */}
+      {/* Stat tiles */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4" style={reveal(1)}>
         <StatTile
           label="Spent this month"
@@ -353,8 +263,6 @@ export default async function OverviewPage() {
       {unreviewed > 0 && <TallyUpBanner count={unreviewed} style={reveal(2)} />}
       {featuredReviewYear(today) != null && <YearReviewBanner year={featuredReviewYear(today)!} style={reveal(2)} />}
 
-      {/* The year-end goal (lib/goals.ts), or a prompt to set one */}
-      {!goalView && <GoalCard summary={goal} today={today} style={reveal(2)} />}
       {/* Once per account, and not once a goal exists */}
       <GoalIntroModal show={!introSeen && !goal} />
       <ForecastIntroModal show={!forecastSeen && goalsStepDone} />

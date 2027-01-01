@@ -700,8 +700,13 @@ import Constants from "expo-constants";
  * 2.38.1: web 2.38.5's dark theme for the new look (theme/calm.ts):
  * colors["brand-fill"] / bg-brand for fills, colors.brand for text and chart
  * lines, "on-tone" on status colours, iconCircle (theme/colors.ts).
+ *
+ * 2.39.0: web 2.39.0's year story (components/year), its palettes in
+ * storyTheme.ts. Classic overview is gone, and with it account.goalView. A
+ * tag's figures share one card, a row each, so a long category name fits.
+ * Investments' YTD opens on last year's close (web 2.38.7).
  */
-export const APP_VERSION = "2.38.1";
+export const APP_VERSION = "2.39.0";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

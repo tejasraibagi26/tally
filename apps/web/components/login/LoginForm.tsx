@@ -38,8 +38,8 @@ export function LoginForm({ demoMode }: { demoMode: boolean }) {
       setError(res.code === "rate_limited" ? "Too many attempts. Wait 15 minutes and try again." : "Incorrect email or password.");
       return;
     }
-    // A full load, not router.push: the root layout picks the account's skin
-    // (data-skin on <html>), which a client-side navigation leaves stale.
+    // A full load, not router.push: the root layout picks the signed-in look
+    // (data-look on <html>), which a client-side navigation leaves stale.
     window.location.assign(sameSiteDestination(params.get("callbackUrl")));
   }
 

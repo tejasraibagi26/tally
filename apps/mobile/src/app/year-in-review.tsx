@@ -1,13 +1,16 @@
 import { View, Text, Pressable } from "react-native";
-import { ChevronLeft, ChevronRight } from "lucide-react-native";
+import { ChevronLeft, ChevronRight, Play } from "lucide-react-native";
 import { SkeletonList } from "@/components/ui/Skeleton";
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useColorScheme } from "nativewind";
 import { formatCents, formatPercent } from "@tally/core/money";
 import { latestCompleteYear, yearTitle, type YearReview } from "@tally/core/yearReview";
 import { useLocalSearchParams } from "expo-router";
-import { apiGet } from "@/lib/api";
+import { yearStory, yearStoryKey } from "@tally/core/yearStory";
+import { apiGet, apiPost } from "@/lib/api";
+import { useAccountProfile } from "@/lib/queries/account";
+import { YearStory } from "@/components/year/YearStory";
 import { Card } from "@/components/ui/Card";
 import { MoneyText } from "@/components/ui/MoneyText";
 import { NotLoaded } from "@/components/ui/NotLoaded";
@@ -20,13 +23,14 @@ import { chartSeries } from "@/theme/colors";
 
 // Native port of web's app/(app)/year-in-review/page.tsx, from GET
 // /api/year-in-review (apps/web/lib/yearReview.ts): the same sections in
-// one column.
+// one column. The latest year plays as a story the first time it's opened
+// (YearStory; once per account, shared with web), then from "Play the story".
 
 function shortDate(date: string): string {
   return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 }
 
-function Tile({ label, children, sub }: { label: string; children: React.ReactNode; sub?: string }) {
+function Tile({ label, children, sub }: { label: string; children: React.ReactNode; sub?: React.ReactNode }) {
   const rf = useRF();
   return (
     <Card className="p-4 gap-1.5 flex-1">
@@ -47,6 +51,25 @@ export default function YearInReviewScreen() {
   const [year, setYear] = useState(() => (Number(asked) >= 2000 && Number(asked) <= lastYear ? Number(asked) : lastYear));
   const q = useQuery({ queryKey: ["year-in-review", year], queryFn: () => apiGet<YearReview>(`/api/year-in-review?year=${year}`) });
   const r = q.data;
+  const queryClient = useQueryClient();
+  const seen = useAccountProfile().data?.seenAnnouncements;
+  const [playing, setPlaying] = useState(false);
+  const offered = useRef(false);
+  const storyKey = yearStoryKey(year);
+  const hasStory = r != null && yearStory(r).length > 0;
+  useEffect(() => {
+    // Waits for the account, and never nags if the server doesn't send the list.
+    if (offered.current || !hasStory || !seen || year !== lastYear) return;
+    offered.current = true;
+    if (!seen.includes(storyKey)) setPlaying(true);
+  }, [hasStory, seen, year, lastYear, storyKey]);
+  function closeStory() {
+    setPlaying(false);
+    if (year !== lastYear || seen?.includes(storyKey)) return;
+    apiPost("/api/announcements/seen", { key: storyKey })
+      .then(() => queryClient.invalidateQueries({ queryKey: ["account"] }))
+      .catch(() => {});
+  }
   const { colorScheme } = useColorScheme();
   const series = chartSeries[colorScheme === "dark" ? "dark" : "light"];
   const figure = { fontSize: rf(26), lineHeight: rf(30), letterSpacing: tight(26) };
@@ -63,6 +86,13 @@ export default function YearInReviewScreen() {
         </>
       ) : (
         <Text className="font-ui text-text-2" style={{ fontSize: rf(14) }}>No net worth history for {r.year} yet.</Text>
+      )}
+      {r.goal && (
+        <Text className="font-ui text-text" style={{ fontSize: rf(14) }}>
+          {r.goal.net >= r.goal.target ? "You reached your " : "You finished "}
+          <MoneyText cents={r.goal.net >= r.goal.target ? r.goal.target : r.goal.target - r.goal.net} className="text-text" style={{ fontSize: rf(14) }} />
+          {r.goal.net >= r.goal.target ? ` goal${r.goal.reachedOn ? ` on ${shortDate(r.goal.reachedOn)}` : ""}.` : ` short of your goal, ${Math.floor(r.goal.progress * 100)}% of the way.`}
+        </Text>
       )}
     </View>
   );
@@ -95,14 +125,22 @@ export default function YearInReviewScreen() {
           <Text className="font-ui text-text-2 px-1" style={{ fontSize: rf(14) }}>Nothing recorded for {r.year}.</Text>
         ) : (
           <>
-            <Text className="font-ui text-text-3 px-1" style={{ fontSize: rf(13) }}>{r.transactionCount.toLocaleString("en-US")} transactions</Text>
+            <View className="flex-row items-center justify-between px-1">
+              <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }}>{r.transactionCount.toLocaleString("en-US")} transactions</Text>
+              {hasStory && (
+                <Pressable onPress={() => setPlaying(true)} hitSlop={10} accessibilityRole="button" className="flex-row items-center gap-1.5 rounded-full bg-brand-subtle px-3.5 py-2 active:opacity-80">
+                  <Play size={14} color={colors.brand} strokeWidth={2.25} />
+                  <Text className="font-ui-semibold text-brand" style={{ fontSize: rf(14) }}>Play the story</Text>
+                </Pressable>
+              )}
+            </View>
             <Card className="p-5">{heroBody}</Card>
 
             <View className="flex-row gap-3">
               <Tile label="Money in">
                 <MoneyText cents={r.income} className="font-display text-text" style={figure} />
               </Tile>
-              <Tile label="Money out">
+              <Tile label="Money out" sub={r.spendChange != null ? `${formatPercent(Math.abs(r.spendChange))} ${r.spendChange >= 0 ? "more" : "less"} than ${r.year - 1}` : undefined}>
                 <MoneyText cents={r.spend} mask={false} className="font-display text-text" style={figure} />
               </Tile>
             </View>
@@ -166,6 +204,11 @@ export default function YearInReviewScreen() {
               ))}
             </Card>
 
+            {r.bestMonth && (
+              <Tile label="Best month for saving" sub={<><MoneyText cents={r.bestMonth.saved} className="text-text-2" style={{ fontSize: rf(13) }} /> kept</>}>
+                <Text className="font-display text-text" style={figure}>{r.bestMonth.label}</Text>
+              </Tile>
+            )}
             <View className="flex-row gap-3">
               <Tile label="Biggest month" sub={r.biggestMonth ? `${formatCents(r.biggestMonth.spend)} spent` : "Once a month has finished"}>
                 <Text className="font-display text-text" style={figure}>{r.biggestMonth?.label ?? "—"}</Text>
@@ -183,6 +226,7 @@ export default function YearInReviewScreen() {
           </>
         )}
       </TitledScroll>
+      {r && hasStory && <YearStory review={r} visible={playing} onClose={closeStory} />}
     </View>
   );
 }

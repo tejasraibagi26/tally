@@ -4,7 +4,6 @@ import localFont from "next/font/local";
 import "./globals.css";
 import "./calm.css";
 import { auth } from "@/lib/auth";
-import { prefersGoalView } from "@/lib/goalView";
 import { CALM } from "@/lib/look";
 import { calmLook } from "@/lib/lookServer";
 
@@ -83,19 +82,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // page render per request, which a nonce needs: a prerendered page would
   // carry a stale one the CSP refuses.
   const nonce = (await headers()).get("x-nonce") ?? undefined;
-  // The quiet skin goes with the goal view (lib/goalView.ts). Read here
-  // rather than in app/(app)/layout.tsx because it belongs on <html>, and
-  // stamped server-side so the page never paints Pop and then flips. With
-  // nobody signed in (homepage, login, docs, privacy, email links) it is on:
-  // the public pages wear the same look the app does.
+  // The quiet skin is the app's look on every page, signed in or not. The
+  // calm look pilot (lib/look.ts) sits on top of it, on signed-in pages only.
+  // Read here because it belongs on <html>, and stamped server-side so the
+  // page never paints one look and then flips.
   const session = await auth().catch(() => null);
   const userId = (session?.user as { id?: string } | undefined)?.id;
-  const quiet = userId ? await prefersGoalView(userId).catch(() => true) : true;
-  // The calm look pilot (lib/look.ts): signed-in pages only, and it sits on
-  // top of the quiet skin, so it brings that along even for classic accounts.
   const calm = !!userId && (await calmLook());
   return (
-    <html lang="en" data-theme="light" data-ui="pop" data-skin={quiet || calm ? "quiet" : undefined} data-look={calm ? CALM : undefined} data-hide-amounts="false" suppressHydrationWarning>
+    <html lang="en" data-theme="light" data-ui="pop" data-skin="quiet" data-look={calm ? CALM : undefined} data-hide-amounts="false" suppressHydrationWarning>
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: PRIVACY_INIT_SCRIPT }} />

@@ -3,8 +3,6 @@ import { View, Text, Pressable, PanResponder, Animated, AccessibilityInfo, useWi
 import { LineChart } from "react-native-gifted-charts";
 import { formatCents } from "@tally/core/money";
 import { NET_WORTH_RANGES, RANGE_CAPTION, netWorthDelta, sliceNetWorthRange, type NetWorthRange } from "@tally/core/overviewView";
-import { SplitMoney } from "@/components/ui/SplitMoney";
-import { Skeleton } from "@/components/ui/Skeleton";
 import { useStickerShadow } from "@/components/ui/Card";
 import { usePrivacy } from "@/lib/PrivacyContext";
 import { todayISO } from "@/lib/today";
@@ -20,7 +18,7 @@ const HERO_CHART_HEIGHT = 140;
 // radius with its halo) isn't cut in half by it.
 const END_INSET = 8;
 const DOT_SIZE = 14;
-const DEFAULT_RANGE: NetWorthRange = "1M";
+const DEFAULT_RANGE: NetWorthRange = "1Y";
 /** One accessibility step moves the chart a week. */
 const A11Y_STEP_DAYS = 7;
 const A11Y_RESET_MS = 5000;
@@ -30,36 +28,31 @@ function dateLabel(asOfDate: string): string {
 }
 
 /**
- * The Overview's headline: net worth in serif with the cents quieted, a delta
- * chip for the chosen range, the full-bleed trend chart you can scrub, and a
- * 1M/3M/6M/1Y range control. The range only slices the daily series the
- * screen already loaded (12 months), so changing it costs no request.
+ * Overview's "Net worth over the year": the change for the chosen range, the
+ * full-bleed trend chart you can scrub, and a 1M/3M/6M/1Y range control.
+ * GoalStand above it already shows the figure, so there is no big number
+ * here. The range only slices the daily series the screen already loaded
+ * (12 months), so changing it costs no request.
  */
 export function NetWorthHero({
   netCents,
   points,
   loading,
   onScrubChange,
-  variant = "hero",
 }: {
   netCents: number;
   points: NetWorthPoint[];
   loading: boolean;
   /** True for the duration of a finger on the chart -- the screen locks its ScrollView meanwhile. */
   onScrubChange: (scrubbing: boolean) => void;
-  /** "card": the goal view's "Net worth over the year" card (web's overview,
-   * goal view) -- GoalStand already shows the figure, so no big number here,
-   * a year by default, and full-bleed to a p-4 Card instead of the screen. */
-  variant?: "hero" | "card";
 }) {
-  const isCard = variant === "card";
   const colors = useThemeColors();
   // The selected range sits on a small card: the same soft edge as every card.
   const rangeEdge = useStickerShadow();
   const rf = useRF();
   const { hidden } = usePrivacy();
   const { width: windowWidth } = useWindowDimensions();
-  const [range, setRange] = useState<NetWorthRange>(isCard ? "1Y" : DEFAULT_RANGE);
+  const [range, setRange] = useState<NetWorthRange>(DEFAULT_RANGE);
   // The chart was hardcoded to 300 -- narrower than the available width on
   // most phones (leaving a gap on the right) and wider than it on the
   // smallest ones (clipping). Measured via onLayout on its wrapping View so
@@ -196,7 +189,6 @@ export function NetWorthHero({
       ),
     [values, dotIndex, colors.brand],
   );
-  const heroCents = hoveredPoint ? hoveredPoint.net : netCents;
 
   // gifted-charts' LineChart defaults its y-axis to start at 0 unless told
   // otherwise, so a real net-worth trend (a large baseline with small
@@ -229,64 +221,32 @@ export function NetWorthHero({
 
   return (
     <View className="gap-3">
-      {isCard ? (
-        <Text className="font-ui-semibold" style={{ fontSize: rf(13), color: colors["text-3"] }}>
-          Net worth over the year
-        </Text>
-      ) : (
-        <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(14) }}>
-          Net worth
-        </Text>
-      )}
-      {isCard ? (
-        <View className="h-[26px] justify-center" accessible accessibilityLabel={loading ? "Net worth" : spoken}>
-          {hoveredPoint ? (
-            <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(13) }}>
-              {dateLabel(hoveredPoint.asOfDate)}{hidden ? "" : ` · ${formatCents(hoveredPoint.net)}`}
-            </Text>
-          ) : !loading && delta && deltaText ? (
-            <View className="flex-row items-center gap-2.5">
-              <View className="h-[26px] justify-center rounded-full px-2.5" style={{ backgroundColor: up ? colors["positive-subtle"] : colors["negative-subtle"] }}>
-                <Text className="font-num-semibold" style={{ fontSize: rf(13), letterSpacing: tight(13), color: up ? colors.positive : colors.negative, fontVariant: ["tabular-nums"] }}>{deltaText}</Text>
-              </View>
-              <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }}>{caption}</Text>
+      <Text className="font-ui-semibold" style={{ fontSize: rf(13), color: colors["text-3"] }}>
+        Net worth over the year
+      </Text>
+      <View className="h-[26px] justify-center" accessible accessibilityLabel={loading ? "Net worth" : spoken}>
+        {hoveredPoint ? (
+          <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(13) }}>
+            {dateLabel(hoveredPoint.asOfDate)}{hidden ? "" : ` · ${formatCents(hoveredPoint.net)}`}
+          </Text>
+        ) : !loading && delta && deltaText ? (
+          <View className="flex-row items-center gap-2.5">
+            <View className="h-[26px] justify-center rounded-full px-2.5" style={{ backgroundColor: up ? colors["positive-subtle"] : colors["negative-subtle"] }}>
+              <Text className="font-num-semibold" style={{ fontSize: rf(13), letterSpacing: tight(13), color: up ? colors.positive : colors.negative, fontVariant: ["tabular-nums"] }}>{deltaText}</Text>
             </View>
-          ) : null}
-        </View>
-      ) : loading ? (
-        <View className="gap-2">
-          <Skeleton style={{ width: 260, height: 60 }} />
-          <Skeleton style={{ width: 150, height: 26, borderRadius: 999 }} />
-        </View>
-      ) : (
-        <View className="gap-2.5" accessible accessibilityLabel={spoken}>
-          <SplitMoney cents={heroCents} size={50} centsSize={26} lineHeight={56} />
-          {/* One fixed-height row: the scrub date, the change for the range,
-              or (while a new range has no change to show yet) an empty row.
-              It never collapses, so switching ranges doesn't jump the chart. */}
-          <View className="h-[26px] justify-center">
-            {hoveredPoint ? (
-              <Text className="font-ui-medium text-text-2" style={{ fontSize: rf(13) }}>{dateLabel(hoveredPoint.asOfDate)}</Text>
-            ) : delta && deltaText ? (
-              <View className="flex-row items-center gap-2.5">
-                <View className="h-[26px] justify-center rounded-full px-2.5" style={{ backgroundColor: up ? colors["positive-subtle"] : colors["negative-subtle"] }}>
-                  <Text className="font-num-semibold" style={{ fontSize: rf(13), letterSpacing: tight(13), color: up ? colors.positive : colors.negative, fontVariant: ["tabular-nums"] }}>{deltaText}</Text>
-                </View>
-                <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }}>{caption}</Text>
-              </View>
-            ) : null}
+            <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }}>{caption}</Text>
           </View>
-        </View>
-      )}
+        ) : null}
+      </View>
       {points.length > 1 && (
         <>
           <Animated.View
             onLayout={(e) => setChartWidth(e.nativeEvent.layout.width)}
             // Full-bleed, like web's Overview chart: the negative margin
-            // cancels the screen's px-5 so the area runs edge to edge.
+            // cancels the card's p-4 so the area runs edge to edge.
             // Scrubbing reads locationX within this view, and chartWidth is
             // measured from it.
-            style={{ height: HERO_CHART_HEIGHT, marginHorizontal: isCard ? -16 : -20, opacity: fade }}
+            style={{ height: HERO_CHART_HEIGHT, marginHorizontal: -16, opacity: fade }}
             {...chartPanResponder.panHandlers}
             accessible
             accessibilityRole="adjustable"

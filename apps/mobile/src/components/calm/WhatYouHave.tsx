@@ -16,7 +16,7 @@ export function WhatYouHave({ net, assets, liabilities, onScrub }: { net: number
       <Headline label="What you have">{money(net)}</Headline>
       {points.length > 1 && (
         <Card className="p-4">
-          <NetWorthHero variant="card" netCents={net} points={points} loading={false} onScrubChange={onScrub} />
+          <NetWorthHero netCents={net} points={points} loading={false} onScrubChange={onScrub} />
         </Card>
       )}
       <AccountsSummary net={net} assets={assets} liabilities={liabilities} calm />

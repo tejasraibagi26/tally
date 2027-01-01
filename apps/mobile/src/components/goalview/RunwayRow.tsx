@@ -4,7 +4,7 @@ import { budgetStatus, type BudgetTone } from "@tally/core/budgetStatus";
 import { goalCost } from "@tally/core/goalCost";
 import { computeBurnRateProjection } from "@tally/core/budgetMath";
 import type { BudgetLine } from "@/lib/queries/budgets";
-import { fmtBudget } from "@/components/budgets/BudgetRowItem";
+import { fmtBudget } from "@/components/budgets/budgetFormat";
 import { budgetFill } from "@/components/budgets/budgetFill";
 import { hairline } from "@/theme/colors";
 import { useThemeColors } from "@/theme/useThemeColors";

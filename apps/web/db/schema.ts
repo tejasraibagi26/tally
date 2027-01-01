@@ -108,9 +108,9 @@ export const users = pgTable("users", {
   // When the goal view was opted in to, back when it was optional (migration
   // 0042). Only lib/demo reads it now, to spot a demo that predates it.
   goalViewAt: timestamp("goal_view_at", { withTimezone: true }),
-  // When the user chose the classic Overview and Budgets. Null, the default,
-  // means the goal view: the pages built around the year-end goal, plus the
-  // quieter skin. Migration 0046. Read through lib/goalView.ts.
+  // When the user chose the classic Overview and Budgets (migration 0046).
+  // Those pages are gone, so nothing reads it; the column stays until a
+  // migration drops it.
   classicOverviewAt: timestamp("classic_overview_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
