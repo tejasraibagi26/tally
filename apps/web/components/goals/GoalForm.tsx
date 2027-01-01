@@ -55,7 +55,7 @@ export function GoalForm({
   nextYear?: number;
 }) {
   const router = useRouter();
-  const [amount, setAmount] = useState(targetCents != null ? maskAmount(String(targetCents / 100)) : "");
+  const [amount, setAmount] = useState(targetCents != null ? maskAmount((targetCents / 100).toFixed(targetCents % 100 ? 2 : 0)) : "");
   const [date, setDate] = useState(deadline ?? defaultDeadline);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);

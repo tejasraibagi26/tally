@@ -14,9 +14,9 @@ export function Private({ cents, signed }: { cents: number; signed?: boolean }) 
   );
 }
 
-export function Panel({ title, action, icon, children, className }: { title: string; icon?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
+export function Panel({ title, action, icon, children, className, id }: { title: string; icon?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; className?: string; id?: string }) {
   return (
-    <section className={cn("cm-panel", className)}>
+    <section id={id} className={cn("cm-panel scroll-mt-6", className)}>
       <div className="cm-panel-head">
         {icon}
         <h2>{title}</h2>
@@ -28,7 +28,7 @@ export function Panel({ title, action, icon, children, className }: { title: str
 }
 
 /** A list row that opens something: name and note on the left, the amount on the right. */
-export function Row({ href, name, note, amount, unit, extra, icon }: { href: string; icon?: React.ReactNode; name: string; note?: React.ReactNode; amount?: React.ReactNode; unit?: string; extra?: React.ReactNode }) {
+export function Row({ href, name, note, amount, icon }: { href: string; icon?: React.ReactNode; name: string; note?: React.ReactNode; amount: React.ReactNode }) {
   return (
     <li>
       <Link href={href} className="cm-row">
@@ -37,16 +37,19 @@ export function Row({ href, name, note, amount, unit, extra, icon }: { href: str
           <b>{name}</b>
           {note && <small>{note}</small>}
         </span>
-        {extra}
-        {amount != null && (
-          <span className="cm-amt tabular">
-            {amount}
-            {unit && <small>{unit}</small>}
-          </span>
-        )}
-        <ChevronRight size={18} aria-hidden="true" className="cm-chev" />
+        <span className="cm-amt tabular">{amount}</span>
       </Link>
     </li>
+  );
+}
+
+/** One line of a fact list: what it is, then the answer. */
+export function Fact({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd className="tabular">{children}</dd>
+    </div>
   );
 }
 

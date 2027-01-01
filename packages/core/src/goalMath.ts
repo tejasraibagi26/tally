@@ -266,7 +266,7 @@ export const GOAL_HOW_IT_WORKS: { title: string; body: string }[] = [
   },
   {
     title: "When you're behind",
-    body: `Tally shows how much more a month closes the gap and suggests trimming ${Math.round(CUT_SHARE * 100)}% from your biggest spending categories to find it. Once your goal is a month old, you'll get at most one heads-up a month while you're off track.`,
+    body: `Tally shows how much more a month closes the gap and suggests trimming ${Math.round(CUT_SHARE * 100)}% from your biggest spending categories to find it, leaving out fixed costs like rent and utilities. Once your goal is a month old, you'll get at most one heads-up a month while you're off track.`,
   },
   {
     title: "What counts",

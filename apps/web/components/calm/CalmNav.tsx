@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { ArrowLeftRight, CalendarRange, Flag, Landmark, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, Flag, House, Landmark, type LucideIcon } from "lucide-react";
 import type { SolidIconKey } from "@tally/core/solidIcons";
 import { SolidIcon } from "@/components/ui/SolidIcon";
 import type { NavCounts } from "@/components/nav/SideNav";
@@ -11,7 +11,7 @@ import { cn } from "@/lib/cn";
 
 /** The calm look's four sections. Every page of the app sits in one of them. */
 const SECTIONS: { href: string; label: string; icon: LucideIcon; solid: SolidIconKey; pages: { href: string; label: string }[]; seasonal?: string }[] = [
-  { href: "/overview", label: "Goal", icon: Flag, solid: "flag", pages: [] },
+  { href: "/overview", label: "Home", icon: House, solid: "home", pages: [] },
   {
     href: "/spending",
     label: "Spending",
@@ -39,11 +39,11 @@ const SECTIONS: { href: string; label: string; icon: LucideIcon; solid: SolidIco
   {
     href: "/plan",
     label: "Plan",
-    icon: CalendarRange,
-    solid: "calendar",
+    icon: Flag,
+    solid: "flag",
     pages: [
+      { href: "/goals", label: "Goal" },
       { href: "/forecast", label: "Forecast" },
-      { href: "/goals", label: "Goal settings" },
       { href: "/goals?view=retirement", label: "Early retirement" },
     ],
     // January only, so it isn't a page listed here: the sidebar has its

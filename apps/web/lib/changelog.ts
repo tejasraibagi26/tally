@@ -15,6 +15,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.40.0",
+    date: "2027-01-01",
+    changes: [
+      { kind: "improved", text: "The new look is easier to read. Home shows your goal, this month, budgets, what's coming up, where you could save and your latest transactions, each with a plain label." },
+      { kind: "new", text: "In the new look, the goal page shows what you add each month against what you need, and ways to be on time: save more, move the date or lower the goal." },
+      { kind: "improved", text: "Tally no longer suggests saving on costs you can't easily change, like rent, utilities, loans and insurance. Phone, internet and subscriptions can still come up." },
+      { kind: "fixed", text: "One big purchase no longer makes it look like you could save that much every month." },
+    ],
+  },
+  {
     version: "2.39.0",
     date: "2027-01-01",
     changes: [

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { and, desc, eq, gte, sql } from "drizzle-orm";
+import { and, eq, gte, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { requireUserId } from "@/lib/session";
 import { calmLook } from "@/lib/lookServer";
@@ -8,12 +8,12 @@ import { cashFlowTrend } from "@/lib/analytics";
 import { categoryMonths } from "@/lib/spendingRoom";
 import type { CategoryMonths } from "@tally/core/spendingRoom";
 import { forecastFor } from "@/lib/forecast";
-import { listUserCategories } from "@/lib/userCategories";
 import { formatCents } from "@tally/core/money";
 import { monthLastDay } from "@tally/core/budgetMath";
 import { CashFlowChart } from "@/components/charts/CashFlowChart";
-import { Meter, More, Notice, Panel, monthName, shortDay, utc } from "@/components/calm/ui";
-import { EventMark, categoryTone } from "@/components/calm/tone";
+import { Meter, More, Notice, Panel, monthName } from "@/components/calm/ui";
+import { Events, Latest } from "@/components/calm/lists";
+import { categoryTone } from "@/components/calm/tone";
 import { CategoryAvatar } from "@/components/transactions/CategoryAvatar";
 import Link from "next/link";
 
@@ -27,18 +27,15 @@ export default async function SpendingPage() {
   if (!(await calmLook())) redirect("/budgets");
   const today = await todayFor(userId);
   const month = `${today.slice(0, 7)}-01`;
-  const [rows, forecast, cash, recent, [review], cats] = await Promise.all([
+  const [rows, forecast, cash, [review]] = await Promise.all([
     categoryMonths(userId),
     forecastFor(userId, 30),
     cashFlowTrend(userId, 12),
-    db.query.transactions.findMany({ where: eq(schema.transactions.userId, userId), orderBy: (t) => [desc(t.postedDate), desc(t.createdAt)], limit: 6 }),
     db
       .select({ count: sql<number>`count(*)::int` })
       .from(schema.transactions)
       .where(and(eq(schema.transactions.userId, userId), eq(schema.transactions.reviewed, false), eq(schema.transactions.isTransfer, false), gte(schema.transactions.postedDate, month))),
-    listUserCategories(userId),
   ]);
-  const catOf = new Map(cats.map((c) => [c.id, c]));
   const spent = cash.at(-1)?.spend ?? 0;
   const budgeted = rows.filter((r) => r.budget != null);
   const left = budgeted.reduce((s, r) => s + r.budget! - r.spent, 0);
@@ -72,29 +69,10 @@ export default async function SpendingPage() {
           )}
         </Panel>
         <div className="cm-stack">
-          <Panel title="Latest" action={<More href="/transactions">All transactions</More>}>
-            {recent.length === 0 && <p className="cm-note">Your transactions show up here once a bank is connected.</p>}
-            <ul className="cm-soon">
-              {recent.map((t) => (
-                <li key={t.id}>
-                  <CategoryAvatar categoryName={t.categoryId && catOf.get(t.categoryId)?.name} pfcDetailed={t.pfcDetailed} colorSlot={t.categoryId ? catOf.get(t.categoryId)?.colorSlot : null} isTransfer={t.isTransfer} uncategorized={!t.categoryId} size={32} />
-                  <span>{t.merchantName ?? t.name}<small>{t.isTransfer ? "Transfer" : ((t.categoryId && catOf.get(t.categoryId)?.name) || "Needs a category")}, {utc(t.postedDate, { month: "short", day: "numeric" })}</small></span>
-                  <span className={t.amount > 0 ? "tabular cm-gain" : "tabular"}>{formatCents(t.amount, { signed: true })}</span>
-                </li>
-              ))}
-            </ul>
-          </Panel>
+          <Latest userId={userId} today={today} />
           {bills.length > 0 && (
             <Panel title="Going out soon" action={<More href="/subscriptions">All bills</More>}>
-              <ul className="cm-soon">
-                {bills.map((e) => (
-                  <li key={`${e.date}${e.sourceId}${e.label}`}>
-                    <EventMark kind={e.kind} />
-                    <span>{e.label}<small>{shortDay(e.date)}</small></span>
-                    <span className="tabular">{formatCents(e.amount, { signed: true })}</span>
-                  </li>
-                ))}
-              </ul>
+              <Events events={bills} />
             </Panel>
           )}
         </div>

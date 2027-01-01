@@ -58,7 +58,7 @@ export default async function PlanPage() {
           ) : (
             <p className="cm-note">Pick an amount and a date to work towards.</p>
           )}
-          <More href="/goals">{aim ? "Goal settings" : "Set your goal"}</More>
+          <More href="/goals">{aim ? "Your goal" : "Set your goal"}</More>
         </Panel>
         <Panel title="Early retirement" icon={<Mark icon="palm-tree" hue="amber" />}>
           {hasFire && (alreadyThere || years != null) ? (

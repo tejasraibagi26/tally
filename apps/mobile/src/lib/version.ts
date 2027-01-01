@@ -705,8 +705,12 @@ import Constants from "expo-constants";
  * storyTheme.ts. Classic overview is gone, and with it account.goalView. A
  * tag's figures share one card, a row each, so a long category name fits.
  * Investments' YTD opens on last year's close (web 2.38.7).
+ *
+ * 2.40.0: web 2.40.0's plainer Home and goal screen in the new look
+ * (components/calm/GoalHome, GoalCard, GoalPlan, lists), and no "What if you
+ * spent less?" on fixed costs. ?save=1 opens Home on where you could save.
  */
-export const APP_VERSION = "2.39.0";
+export const APP_VERSION = "2.40.0";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

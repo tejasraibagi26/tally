@@ -8,9 +8,9 @@ import { monthLastDay } from "@tally/core/budgetMath";
 import type { CategoryMonths } from "@tally/core/spendingRoom";
 import { AddTransactionSheet } from "@/components/AddTransactionSheet";
 import { MoneyInOut } from "@/components/calm/MonthBars";
-import { CalmPage, Headline, Line, Meter, More, Note, Notice, Panel, Row, monthDay, monthName, shortDay } from "@/components/calm/ui";
-import { CategoryMark, EventMark, Mark, useCategoryColor } from "@/components/calm/tone";
-import { CategoryAvatar } from "@/components/transactions/CategoryAvatar";
+import { Events, Latest } from "@/components/calm/lists";
+import { CalmPage, Headline, Meter, More, Note, Notice, Panel, Row, monthName } from "@/components/calm/ui";
+import { CategoryMark, Mark, useCategoryColor } from "@/components/calm/tone";
 import { NativeIconButton } from "@/components/ui/NativeIconButton";
 import { NotLoaded } from "@/components/ui/NotLoaded";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -29,7 +29,6 @@ const SOURCES = ["spending-room", "cashflow", "forecast", "transactions"];
 /** The new look's Spending tab, web's /spending: this month's total, each category, and the ways into the rest. */
 export default function SpendingScreen() {
   const queryClient = useQueryClient();
-  const router = useRouter();
   const colors = useThemeColors();
   const rf = useRF();
   const room = useSpendingRoom();
@@ -90,25 +89,10 @@ export default function SpendingScreen() {
             <Skeleton style={{ height: 420, borderRadius: 20 }} />
           </>
         )}
-        {page && (
-          <Panel title="Latest" action={<More href="/transactions">All transactions</More>}>
-            {page.items.length === 0 && <Note className="mt-2">Nothing yet this month.</Note>}
-            {page.items.slice(0, 6).map((t) => (
-              <Line
-                key={t.id}
-                lead={<CategoryAvatar categoryName={t.categoryName} pfcDetailed={t.pfcDetailed} colorSlot={t.categoryColorSlot} isTransfer={t.isTransfer ?? false} uncategorized={!t.categoryName} size={36} />}
-                gain={t.amount > 0}
-                onPress={() => router.push(`/(tabs)/transactions/${t.id}`)}
-                name={t.merchantName ?? t.name}
-                note={`${t.isTransfer ? "Transfer" : (t.categoryName ?? "Needs a category")}, ${monthDay(t.postedDate)}`}
-                amount={formatCents(t.amount, { signed: true })}
-              />
-            ))}
-          </Panel>
-        )}
+        <Latest today={today} />
         {bills.length > 0 && (
           <Panel title="Going out soon" action={<More href="/subscriptions">All bills</More>}>
-            {bills.map((e) => <Line key={`${e.date}${e.sourceId}${e.label}`} lead={<EventMark kind={e.kind} />} name={e.label} note={shortDay(e.date)} amount={formatCents(e.amount, { signed: true })} />)}
+            <Events events={bills} />
           </Panel>
         )}
         {cash.data?.months.some((m) => m.income || m.spend) && (

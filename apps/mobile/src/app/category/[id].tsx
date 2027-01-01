@@ -58,13 +58,14 @@ export default function CategoryScreen() {
         {row ? (
           <>
             <ThisMonth row={row} />
-            <Panel title="What if you spent less?">
+            {/* Rent or a power bill isn't spending less by choice. */}
+            {!row.fixed && <Panel title="What if you spent less?">
               {row.room ? (
                 <SpendLess key={`${row.id}:${row.amounts.next}`} row={row} usual={row.room.usual} low={row.room.low} goal={goal} onSlidingChange={setSliding} onToast={setToast} />
               ) : (
                 <Note className="mt-2">Tally needs three full months of spending here to know your usual month.</Note>
               )}
-            </Panel>
+            </Panel>}
             <ByMonth row={row} />
           </>
         ) : room.isPending ? (

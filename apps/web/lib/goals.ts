@@ -1,6 +1,7 @@
 import { and, asc, eq, isNull, lte } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { cashFlowTrend, categoryBreakdown } from "@/lib/analytics";
+import { fixedCostIds } from "@/lib/fixedCosts";
 import { markAnnouncementSeen, seenAnnouncements } from "@/lib/announcements";
 import { netWorthTrend } from "@/lib/networth";
 import { getUserTimezone, todayFor } from "@/lib/userTimezone";
@@ -86,13 +87,15 @@ export async function activeGoal(userId: string): Promise<GoalRow | null> {
   return current && pick(current);
 }
 
-/** Average monthly spend per category over the last PACE_MONTHS full months. */
+/** Average monthly spend over the last PACE_MONTHS full months, per category there's a choice about (lib/fixedCosts.ts). */
 async function categoryAverages(userId: string, today: string) {
   const current = `${today.slice(0, 7)}-01`;
   const months = Array.from({ length: PACE_MONTHS }, (_, i) => shiftMonth(current, -(i + 1)));
+  const fixed = await fixedCostIds(userId, current);
   const totals = new Map<string, { label: string; total: number }>();
   for (const rows of await Promise.all(months.map((m) => categoryBreakdown(userId, m)))) {
     for (const r of rows) {
+      if (fixed.has(r.key)) continue;
       const prev = totals.get(r.key);
       totals.set(r.key, { label: r.label, total: (prev?.total ?? 0) + r.total });
     }

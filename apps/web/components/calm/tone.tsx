@@ -26,7 +26,7 @@ const EVENT: Record<ForecastEventKind, { icon: SolidIconKey; hue: Hue }> = {
   loan: { icon: "landmark", hue: "violet" },
 };
 
-export const EventMark = ({ kind }: { kind: ForecastEventKind }) => <Mark {...EVENT[kind]} />;
+export const EventMark = ({ kind }: { kind: ForecastEventKind }) => <Mark {...EVENT[kind]} size={36} />;
 
 /** Sets --c, the category's colour, for the meters and bars inside. */
 export const categoryTone = (colorSlot: number) => ({ "--c": `var(--series-${colorSlot})` }) as React.CSSProperties;

@@ -1,6 +1,7 @@
 import { and, eq, gte, isNull, lt, or, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { categoryRollupMap, getBudgetsForMonth, rolledUpSpend, spendByCategory } from "@/lib/budgets";
+import { fixedCostIds } from "@/lib/fixedCosts";
 import { userCategories } from "@/lib/userCategories";
 import { currentMonthFor } from "@/lib/userTimezone";
 import { shiftMonth } from "@tally/core/budgetMath";
@@ -21,8 +22,9 @@ export async function categoryMonths(userId: string): Promise<CategoryMonths[]> 
   // Budgets first: reading them fills in a new month (ensureMonthSeeded).
   const lines = await getBudgetsForMonth(userId, current);
   const list = Array.from({ length: MONTHS }, (_, i) => shiftMonth(current, i - MONTHS + 1));
-  const [rollup, cats, budgetRows, [first], ...spends] = await Promise.all([
+  const [rollup, fixedIds, cats, budgetRows, [first], ...spends] = await Promise.all([
     categoryRollupMap(userId),
+    fixedCostIds(userId, current),
     db.select({ id: uc.id, name: uc.name, kind: uc.kind, colorSlot: uc.colorSlot }).from(uc).where(or(isNull(uc.userId), eq(uc.userId, userId))),
     db
       .select({ categoryId: schema.budgets.categoryId, month: schema.budgets.month, amount: schema.budgets.amount })
@@ -47,7 +49,8 @@ export async function categoryMonths(userId: string): Promise<CategoryMonths[]> 
       spent: months.at(-1)!.spend,
       budget: line ? line.amount + line.rolloverFromPrior : null,
       amounts: { last: amountIn(id, shiftMonth(current, -1)), now: amountIn(id, current), next: amountIn(id, shiftMonth(current, 1)) },
-      fixed: line?.isFixedAmount ?? false,
+      // A budget that covers a fixed cost is left alone as a whole: the room in it can't be told apart.
+      fixed: fixedIds.has(id) || (line != null && (rollup.get(id) ?? []).some((c) => fixedIds.has(c) && spends.some((m) => (m.get(c) ?? 0) > 0))),
       months,
       room: room && { ...room, lowMonth: full[room.lowIndex]!.month },
     };

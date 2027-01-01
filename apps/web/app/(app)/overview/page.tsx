@@ -101,7 +101,7 @@ export default async function OverviewPage() {
     const [introSeen, seen, goal] = await Promise.all([goalsIntroSeen(userId), seenAnnouncements(userId), goalSummary(userId)]);
     return (
       <>
-        <GoalHome userId={userId} broken={items.filter((i) => i.status !== "healthy").map((i) => i.institutionName ?? "A bank")} />
+        <GoalHome userId={userId} broken={items.filter((i) => i.status !== "healthy").map((i) => i.institutionName ?? "A bank")} syncedAt={items.map((i) => i.lastSyncedAt)} />
         <GoalIntroModal show={!introSeen && !goal} />
         <ForecastIntroModal show={!seen.includes("forecast") && (introSeen || !!goal)} />
       </>

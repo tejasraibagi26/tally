@@ -16,6 +16,7 @@ describe("arrivalDate", () => {
 describe("dates in words", () => {
   it("says early, late or on time", () => {
     expect(timeliness("2027-12-29", "2027-12-31")).toBe("right on time");
+    expect(timeliness("2028-01-02", "2027-12-31")).toBe("a few days late");
     expect(timeliness("2027-08-31", "2027-12-31")).toBe("4 months early");
     expect(timeliness("2028-01-21", "2027-12-31")).toBe("3 weeks late");
   });
@@ -57,6 +58,9 @@ describe("savingRoom", () => {
   it("compares the usual month with the lowest", () => {
     expect(savingRoom([100, 200, 300, 400, 500])).toEqual({ usual: 400, low: 100, lowIndex: 0, room: 300 });
   });
+  it("isn't thrown by one big purchase", () => {
+    expect(savingRoom([300, 320, 5_479, 310])).toMatchObject({ usual: 320, room: 20 });
+  });
   it("has no answer without three months of steady spending", () => {
     expect(savingRoom([100, 200])).toBeNull();
     expect(savingRoom([100, 0, 300])).toBeNull();
@@ -76,8 +80,7 @@ describe("pathShape", () => {
     expect(s.past[0]!.x).toBe(0);
     expect(s.past.at(-1)).toEqual(s.today);
     expect(s.goalY).toBe(0);
-    expect(s.today.x).toBeLessThan(s.dueX!);
-    expect(s.dueX!).toBeLessThan(s.arriveX!);
+    expect(s.today.x).toBeLessThan(s.arriveX!);
     expect(s.arriveX!).toBeLessThan(1);
     expect(s.end).toBe("2028-03-01");
   });
@@ -85,7 +88,6 @@ describe("pathShape", () => {
   it("draws no road ahead when the pace never gets there", () => {
     const s = pathShape({ ...base, arrives: null })!;
     expect(s.arriveX).toBeNull();
-    expect(s.stops).toEqual([]);
   });
 
   it("lets a far-off arrival run off the edge", () => {

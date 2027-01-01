@@ -19,6 +19,8 @@ import { todayISO } from "@/lib/today";
 import { usePrivacy } from "@/lib/PrivacyContext";
 import { defaultDeadline, leadsWithNextGoal, monthlyNeed } from "@tally/core/goalMath";
 import { GoalHowItWorksDialog } from "@/components/overview/GoalHowItWorksDialog";
+import { GoalPlan } from "@/components/calm/GoalPlan";
+import { useCalmLook } from "@/lib/look";
 import { GoalRow, SectionLabel } from "@/components/goals/parts";
 import { useGoal, useRemoveGoal, useSaveGoal } from "@/lib/queries/goals";
 import { useNetWorthTrend } from "@/lib/queries/overview";
@@ -149,6 +151,7 @@ function SetGoal({ onHow }: { onHow: () => void }) {
 
 /** A goal is set: the verdict, the pace, where to find it, then its settings. */
 function WithGoal({ onHow, onLock }: { onHow: () => void; /** A finger on the chart locks the page so dragging along the line reads it instead of scrolling. */ onLock: (locked: boolean) => void }) {
+  const calm = useCalmLook();
   const router = useRouter();
   const colors = useThemeColors();
   const rf = useRF();
@@ -180,8 +183,9 @@ function WithGoal({ onHow, onLock }: { onHow: () => void; /** A finger on the ch
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.edit, params.next]);
 
-  function openNext() {
-    setDraft(next ? String(next.targetCents / 100) : "");
+  const typed = (cents: number) => (cents / 100).toFixed(cents % 100 ? 2 : 0);
+  function openNext(cents = next?.targetCents) {
+    setDraft(cents != null ? typed(cents) : "");
     setError(null);
     setNextOpen(true);
   }
@@ -191,8 +195,8 @@ function WithGoal({ onHow, onLock }: { onHow: () => void; /** A finger on the ch
     setError(null);
     save.mutate({ targetCents: cents, next: true }, { onError: () => setError("Couldn't save the goal. Try again."), onSuccess: () => setNextOpen(false) });
   }
-  function openEdit() {
-    setDraft(String(g.targetCents / 100));
+  function openEdit(cents = g.targetCents) {
+    setDraft(typed(cents));
     setError(null);
     setEditOpen(true);
   }
@@ -212,54 +216,58 @@ function WithGoal({ onHow, onLock }: { onHow: () => void; /** A finger on the ch
   return (
     <>
       <View className="gap-4">
-        <GoalCard summary={goal.data} showCurrent linked={false} />
-
-        {p && points.length > 1 && (
-          <Card className="pt-5 pb-3 gap-3 overflow-hidden">
-            <View className="px-5 gap-1">
-              <Text className="font-ui-semibold text-text" style={{ fontSize: rf(16) }}>Where the pace lands</Text>
-              <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>Pace is net worth&apos;s average change over the last 3 full months.</Text>
-            </View>
-            {/* Edge to edge of the card: the card has no side padding here. */}
-            <GoalChart points={points} projected={p.projected} deadline={g.deadline} target={g.targetCents} onScrubbingChange={onLock} />
-          </Card>
-        )}
-
-        <PaceSplit summary={goal.data} />
-        <SavingLedger months={cashFlow.data?.months?.slice(-6) ?? []} neededPerMonth={p ? monthlyNeed(p) : null} currentMonth={`${todayISO().slice(0, 8)}01`} />
-
-        {cuts.length > 0 && (
+        {calm ? <GoalPlan onEdit={openEdit} onEditNext={openNext} /> : (
           <>
-            <SectionLabel>Where to find it</SectionLabel>
-            <Card className="px-5">
-              {cuts.map((c, i) => (
-                <Pressable
-                  key={c.key}
-                  onPress={() => router.push({ pathname: "/(tabs)/transactions", params: { category: c.key } })}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${c.label}, usually ${formatCents(c.avgMonthly)} a month. Save ${formatCents(c.save)} a month.`}
-                  className="flex-row items-center gap-3 py-3.5 active:opacity-70"
-                  style={i > 0 ? { borderTopWidth: 1, borderTopColor: hairline(colors) } : undefined}
-                >
-                  <View className="flex-1 gap-0.5">
-                    <Text className="font-ui-semibold text-text" style={{ fontSize: rf(15) }}>{c.label}</Text>
-                    <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>usually {formatCents(c.avgMonthly)} a month</Text>
-                  </View>
-                  <View className="rounded-full bg-positive-subtle px-2.5 py-1">
-                    <Text className="font-ui-semibold text-positive" style={{ fontSize: rf(13), letterSpacing: tight(13), fontVariant: ["tabular-nums"] }}>save {formatCents(c.save)}/mo</Text>
-                  </View>
-                  <ChevronRight size={16} color={colors["text-3"]} strokeWidth={1.75} />
-                </Pressable>
-              ))}
-            </Card>
+            <GoalCard summary={goal.data} showCurrent linked={false} />
+
+            {p && points.length > 1 && (
+              <Card className="pt-5 pb-3 gap-3 overflow-hidden">
+                <View className="px-5 gap-1">
+                  <Text className="font-ui-semibold text-text" style={{ fontSize: rf(16) }}>Where the pace lands</Text>
+                  <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>Pace is net worth&apos;s average change over the last 3 full months.</Text>
+                </View>
+                {/* Edge to edge of the card: the card has no side padding here. */}
+                <GoalChart points={points} projected={p.projected} deadline={g.deadline} target={g.targetCents} onScrubbingChange={onLock} />
+              </Card>
+            )}
+
+            <PaceSplit summary={goal.data} />
+            <SavingLedger months={cashFlow.data?.months?.slice(-6) ?? []} neededPerMonth={p ? monthlyNeed(p) : null} currentMonth={`${todayISO().slice(0, 8)}01`} />
+
+            {cuts.length > 0 && (
+              <>
+                <SectionLabel>Where to find it</SectionLabel>
+                <Card className="px-5">
+                  {cuts.map((c, i) => (
+                    <Pressable
+                      key={c.key}
+                      onPress={() => router.push({ pathname: "/(tabs)/transactions", params: { category: c.key } })}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${c.label}, usually ${formatCents(c.avgMonthly)} a month. Save ${formatCents(c.save)} a month.`}
+                      className="flex-row items-center gap-3 py-3.5 active:opacity-70"
+                      style={i > 0 ? { borderTopWidth: 1, borderTopColor: hairline(colors) } : undefined}
+                    >
+                      <View className="flex-1 gap-0.5">
+                        <Text className="font-ui-semibold text-text" style={{ fontSize: rf(15) }}>{c.label}</Text>
+                        <Text className="font-ui text-text-2" style={{ fontSize: rf(13) }}>usually {formatCents(c.avgMonthly)} a month</Text>
+                      </View>
+                      <View className="rounded-full bg-positive-subtle px-2.5 py-1">
+                        <Text className="font-ui-semibold text-positive" style={{ fontSize: rf(13), letterSpacing: tight(13), fontVariant: ["tabular-nums"] }}>save {formatCents(c.save)}/mo</Text>
+                      </View>
+                      <ChevronRight size={16} color={colors["text-3"]} strokeWidth={1.75} />
+                    </Pressable>
+                  ))}
+                </Card>
+              </>
+            )}
           </>
         )}
 
-        <SectionLabel>Your goal</SectionLabel>
+        <SectionLabel>{calm ? "Change your goal" : "Your goal"}</SectionLabel>
         <Card className="px-5">
-          <GoalRow first label="Target" value={money(g.targetCents)} onPress={openEdit} accessibilityLabel="Change the target" />
+          <GoalRow first label="Target" value={money(g.targetCents)} onPress={() => openEdit()} accessibilityLabel="Change the target" />
           <GoalRow label="Deadline" value={fullDate(g.deadline)} />
-          {showNext && <GoalRow label={`${nextYear} goal`} value={next ? money(next.targetCents) : "Set"} onPress={openNext} accessibilityLabel={next ? `Change your ${nextYear} goal` : `Set your ${nextYear} goal`} />}
+          {showNext && <GoalRow label={`${nextYear} goal`} value={next ? money(next.targetCents) : "Set"} onPress={() => openNext()} accessibilityLabel={next ? `Change your ${nextYear} goal` : `Set your ${nextYear} goal`} />}
           <GoalRow label="Remove goal" tone="negative" onPress={remove.isPending ? undefined : confirmRemove} />
         </Card>
         <HowLink onPress={onHow} />

@@ -1,7 +1,7 @@
 import { Platform } from "react-native";
 import { Tabs } from "expo-router";
 import { NativeTabs } from "expo-router/unstable-native-tabs";
-import { ArrowLeftRight, CalendarRange, ChartPie, Flag, House, Landmark, type LucideIcon } from "lucide-react-native";
+import { ArrowLeftRight, ChartPie, Flag, House, Landmark, type LucideIcon } from "lucide-react-native";
 import type { SolidIconKey } from "@tally/core/solidIcons";
 import { SolidIcon } from "@/components/ui/SolidIcon";
 import { AndroidTabBar } from "@/components/AndroidTabBar";
@@ -33,10 +33,10 @@ const CLASSIC: Tab[] = [
 // iOS can't navigate to a tab that isn't in the bar, so there they are
 // pushed screens (app/all-transactions.tsx, lib/useAppRouter.ts).
 const CALM: Tab[] = [
-  { name: "index", title: "Goal", icon: Flag, solid: "flag", sf: { default: "flag", selected: "flag.fill" } },
+  { name: "index", title: "Home", icon: House, solid: "home", sf: { default: "house", selected: "house.fill" } },
   { name: "spending", title: "Spending", icon: ArrowLeftRight, solid: "arrow-left-right", sf: { default: "arrow.left.arrow.right", selected: "arrow.left.arrow.right.circle.fill" } },
   { ...ACCOUNTS, solid: "landmark" },
-  { name: "plan", title: "Plan", icon: CalendarRange, solid: "calendar", sf: { default: "calendar", selected: "calendar.circle.fill" } },
+  { name: "plan", title: "Plan", icon: Flag, solid: "flag", sf: { default: "flag", selected: "flag.fill" } },
 ];
 
 // iOS keeps the system tab bar (UITabBarController -- the floating "Liquid

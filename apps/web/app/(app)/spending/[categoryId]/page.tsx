@@ -48,8 +48,9 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
       {row.room && (
         <p className="cm-sub">Your usual month is {formatCents(row.room.usual)}. Your lowest was {formatCents(row.room.low)}, in {monthName(row.room.lowMonth)}.</p>
       )}
-      <div className="cm-cols even">
-        <Panel title="What if you spent less?">
+      <div className={row.fixed ? undefined : "cm-cols even"}>
+        {/* Rent or a power bill isn't spending less by choice. */}
+        {!row.fixed && <Panel title="What if you spent less?">
           {row.room ? (
             <SpendLess
               key={`${row.id}:${row.amounts.next}`}
@@ -64,7 +65,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
           ) : (
             <p className="cm-note">Tally needs three full months of spending here to know your usual month.</p>
           )}
-        </Panel>
+        </Panel>}
         <Panel title="Month by month" action={<More href={`/transactions?category=${row.id}&from=${month}&to=${monthLastDay(month)}&transfer=0&excluded=0`}>See transactions</More>}>
           <ol className="cm-bars">
             {row.months.map((m) => (

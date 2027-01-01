@@ -19,6 +19,7 @@ export interface CategoryMonths {
   budget: number | null;
   /** Set amounts, for comparing one month's budget with the next. */
   amounts: { last: number | null; now: number | null; next: number | null };
+  /** Not one to suggest saving on: a fixed cost (fixedCosts), or a budget marked as a fixed amount. */
   fixed: boolean;
   /** Oldest first, ending with this month; starts at the first full month on record. */
   months: { month: string; spend: number }[];

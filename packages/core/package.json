@@ -5,6 +5,8 @@
   "type": "module",
   "exports": {
     "./fireMath": "./src/fireMath.ts",
+    "./fixedCosts": "./src/fixedCosts.ts",
+    "./homeView": "./src/homeView.ts",
     "./budgetMath": "./src/budgetMath.ts",
     "./portfolioMath": "./src/portfolioMath.ts",
     "./bankHolidays": "./src/bankHolidays.ts",

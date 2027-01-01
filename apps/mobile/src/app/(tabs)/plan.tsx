@@ -72,7 +72,7 @@ export default function PlanScreen() {
               ) : (
                 <Note className="mt-2 mb-1">{path.data ? "Pick an amount and a date to work towards." : "This didn’t load. Pull down to try again."}</Note>
               )}
-              <More href="/goals">{aim || !path.data ? "Goal settings" : "Set your goal"}</More>
+              <More href="/goals">{aim || !path.data ? "Your goal" : "Set your goal"}</More>
             </Panel>
           )}
           {defaults.isPending || settings.isPending ? card : (

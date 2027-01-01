@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react";
+import { useRef, type ReactNode, type RefObject } from "react";
 import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { useScrollToTop, type Href } from "expo-router";
 import { ChevronRight, Ellipsis, Eye, EyeOff } from "lucide-react-native";
@@ -29,6 +29,7 @@ export const shortMonthYear = (date: string) => utc(date, { month: "short", year
 export const monthName = (date: string) => utc(date, { month: "long" });
 export const shortMonth = (date: string) => utc(date, { month: "short" });
 export const shortDay = (date: string) => utc(date, { weekday: "short", month: "short", day: "numeric" });
+export const longDay = (date: string) => utc(date, { weekday: "long", month: "long", day: "numeric" });
 export const monthDay = (date: string) => utc(date, { month: "short", day: "numeric" });
 
 /** Formats an amount "hide amounts" masks: net worth, income and what was saved, never spending. */
@@ -38,8 +39,9 @@ export function usePrivateCents() {
 }
 
 /** A tab's page: its name, hide amounts and More on top, then the content. */
-export function CalmPage({ title, actions, refreshing, onRefresh, scrollEnabled = true, children }: { title: string; actions?: ReactNode; refreshing: boolean; onRefresh: () => void; scrollEnabled?: boolean; children: ReactNode }) {
-  const scrollRef = useRef<ScrollView>(null);
+export function CalmPage({ title, meta, actions, refreshing, onRefresh, scrollEnabled = true, scrollRef: given, children }: { title: string; /** One line under the title. */ meta?: ReactNode; scrollRef?: RefObject<ScrollView | null>; actions?: ReactNode; refreshing: boolean; onRefresh: () => void; scrollEnabled?: boolean; children: ReactNode }) {
+  const own = useRef<ScrollView>(null);
+  const scrollRef = given ?? own;
   useScrollToTop(scrollRef);
   const tabBarScroll = useTabBarScroll();
   const top = useTabContentTop();
@@ -57,6 +59,7 @@ export function CalmPage({ title, actions, refreshing, onRefresh, scrollEnabled 
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.brand} />}
       >
         <CalmTop title={title} actions={actions} />
+        {meta && <View className="flex-row flex-wrap items-center" style={{ columnGap: 12, marginTop: -14 }}>{meta}</View>}
         {children}
       </ScrollView>
       <StatusBarFade />
@@ -118,8 +121,27 @@ export function Note({ children, className = "mt-0.5" }: { children: ReactNode; 
   return <Text className={`font-ui text-text-3 ${className}`} style={{ fontSize: rf(15), lineHeight: rf(21), fontVariant: ["tabular-nums"] }}>{children}</Text>;
 }
 
-export function Strong({ children, tone = "text-text" }: { children: ReactNode; tone?: "text-text" | "text-positive" | "text-warning" }) {
-  return <Text className={`font-ui-semibold ${tone}`}>{children}</Text>;
+export function Strong({ children, tone = "text-text", size }: { children: ReactNode; tone?: "text-text" | "text-positive" | "text-warning"; size?: number }) {
+  const rf = useRF();
+  return <Text className={`font-ui-semibold ${tone}`} style={size ? { fontSize: rf(size), letterSpacing: tight(size) } : undefined}>{children}</Text>;
+}
+
+/** The small grey words over or under a figure. */
+export function Label({ children }: { children: ReactNode }) {
+  const rf = useRF();
+  return <Text className="font-ui text-text-3" style={{ fontSize: rf(14), lineHeight: rf(19), fontVariant: ["tabular-nums"] }}>{children}</Text>;
+}
+
+/** One line of a fact list: what it is, then the answer. */
+export function Fact({ label, children, tone = "text-text", first }: { label: string; children: string; tone?: "text-text" | "text-positive" | "text-warning"; first?: boolean }) {
+  const colors = useThemeColors();
+  const rf = useRF();
+  return (
+    <View className="flex-row justify-between py-3" style={{ columnGap: 16, borderTopWidth: first ? 0 : 1, borderTopColor: colors.border }} accessible accessibilityLabel={`${label}, ${children}`}>
+      <Text className="font-ui text-text-3" style={{ flexShrink: 1, fontSize: rf(16) }}>{label}</Text>
+      <Text className={`font-ui-semibold text-right ${tone}`} style={{ flexShrink: 0, maxWidth: "65%", fontSize: rf(16), fontVariant: ["tabular-nums"] }}>{children}</Text>
+    </View>
+  );
 }
 
 export function Sub({ children }: { children: string }) {
@@ -141,15 +163,15 @@ export function More({ href, children }: { href: string; children: string }) {
 }
 
 /** A list row that opens something: name and note on the left, the amount on the right. */
-export function Row({ href, onPress, name, note, amount, unit, extra, lead, first }: { lead?: ReactNode; href?: string; onPress?: () => void; name: string; note?: string; amount?: string; unit?: string; extra?: ReactNode; first?: boolean }) {
+export function Row({ href, name, note, amount, lead, first, plain }: { lead?: ReactNode; href: string; name: string; note?: string; amount?: string; first?: boolean; /** Without the arrow, in a list read more than opened. */ plain?: boolean }) {
   const router = useRouter();
   const colors = useThemeColors();
   const rf = useRF();
   return (
     <Pressable
-      onPress={onPress ?? (() => router.push(href as Href))}
+      onPress={() => router.push(href as Href)}
       accessibilityRole="button"
-      accessibilityLabel={[name, note, amount && [amount, unit].filter(Boolean).join(" ")].filter(Boolean).join(", ")}
+      accessibilityLabel={[name, note?.replace("\n", ", "), amount].filter(Boolean).join(", ")}
       className="flex-row items-center gap-3 py-3 active:opacity-60"
       style={{ minHeight: 64, borderTopWidth: first ? 0 : 1, borderTopColor: colors.border }}
     >
@@ -158,29 +180,24 @@ export function Row({ href, onPress, name, note, amount, unit, extra, lead, firs
         <Text className="font-ui-semibold text-text" style={{ fontSize: rf(16) }}>{name}</Text>
         {note && <Text className="font-ui text-text-3 mt-0.5" style={{ fontSize: rf(14), lineHeight: rf(19), fontVariant: ["tabular-nums"] }}>{note}</Text>}
       </View>
-      {extra}
-      {amount && (
-        <View className="items-end">
-          <Text className="font-ui-semibold text-text" style={{ fontSize: rf(16), letterSpacing: tight(16), fontVariant: ["tabular-nums"] }}>{amount}</Text>
-          {unit && <Text className="font-ui text-text-3 mt-0.5" style={{ fontSize: rf(14) }}>{unit}</Text>}
-        </View>
-      )}
-      <ChevronRight size={18} color={colors["text-3"]} strokeWidth={1.75} style={{ marginLeft: -4 }} />
+      {amount && <Text className="font-ui-semibold text-text" style={{ fontSize: rf(16), letterSpacing: tight(16), fontVariant: ["tabular-nums"] }}>{amount}</Text>}
+      {!plain && <ChevronRight size={18} color={colors["text-3"]} strokeWidth={1.75} style={{ marginLeft: -4 }} />}
     </Pressable>
   );
 }
 
 /** One dated line: what, when, how much. */
-export function Line({ name, note, amount, lead, gain = false, onPress }: { name: string; note: string; amount: string; lead?: ReactNode; /** Money in. */ gain?: boolean; onPress?: () => void }) {
+export function Line({ name, note, amount, lead, first, gain = false, onPress }: { first?: boolean; name: string; note: string; amount: string; lead?: ReactNode; /** Money in. */ gain?: boolean; onPress?: () => void }) {
+  const colors = useThemeColors();
   const rf = useRF();
   return (
-    <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? "button" : undefined} accessibilityLabel={`${name}, ${note}, ${amount}`} className="flex-row items-center gap-3 py-2 active:opacity-60" style={{ minHeight: 52 }}>
+    <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? "button" : undefined} accessibilityLabel={`${name}, ${note}, ${amount}`} className="flex-row items-center gap-3 py-2 active:opacity-60" style={{ minHeight: 60, borderTopWidth: first ? 0 : 1, borderTopColor: colors.border }}>
       {lead}
       <View className="flex-1">
-        <Text className="font-ui text-text" style={{ fontSize: rf(16) }} numberOfLines={2}>{name}</Text>
-        <Text className="font-ui text-text-3" style={{ fontSize: rf(13) }} numberOfLines={1}>{note}</Text>
+        <Text className="font-ui-medium text-text" style={{ fontSize: rf(16) }} numberOfLines={2}>{name}</Text>
+        <Text className="font-ui text-text-3" style={{ fontSize: rf(14) }} numberOfLines={1}>{note}</Text>
       </View>
-      <Text className={`font-ui ${gain ? "text-positive" : "text-text"}`} style={{ fontSize: rf(16), letterSpacing: tight(16), fontVariant: ["tabular-nums"] }}>{amount}</Text>
+      <Text className={`font-ui-semibold ${gain ? "text-positive" : "text-text"}`} style={{ fontSize: rf(16), letterSpacing: tight(16), fontVariant: ["tabular-nums"] }}>{amount}</Text>
     </Pressable>
   );
 }

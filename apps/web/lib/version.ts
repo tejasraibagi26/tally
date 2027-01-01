@@ -815,8 +815,14 @@
  * that's on. The page adds the goal's result, spending against the year
  * before and the best month for saving. Classic overview is gone: lib/goalView,
  * its setting and API. A tag's figures share one card.
+ *
+ * 2.40.0: the new look reads plainly: Home and the goal page (components/calm/
+ * GoalHome, GoalCard, GoalPlan) give each figure a label, with the wording and
+ * rules in @tally/core/homeView. Fixed costs (@tally/core/fixedCosts,
+ * lib/fixedCosts) are never offered as savings, in either look, and a usual
+ * month is the middle of the last three, so one big purchase doesn't count.
  */
-export const APP_VERSION = "2.39.0";
+export const APP_VERSION = "2.40.0";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

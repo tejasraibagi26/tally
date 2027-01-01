@@ -22,9 +22,10 @@ export function arrivalDate(today: string, current: number, target: number, pace
   return new Date(Date.parse(`${today}T00:00:00Z`) + Math.ceil(months * MONTH_DAYS) * DAY_MS).toISOString().slice(0, 10);
 }
 
-/** "2 months early", "3 weeks late", "right on time". */
+/** "2 months early", "3 weeks late", "a few days late", "right on time". */
 export function timeliness(arrives: string, deadline: string): string {
   const late = days(deadline, arrives);
+  if (late > 0 && late < 7) return "a few days late";
   if (Math.abs(late) < 7) return "right on time";
   return `${spanLabel(late)} ${late > 0 ? "late" : "early"}`;
 }
@@ -78,7 +79,7 @@ export function checkpoints(current: number, target: number): number[] {
 }
 
 export interface SavingRoom {
-  /** Average of the last PACE_MONTHS full months. */
+  /** The middle one of the last PACE_MONTHS full months, so one big purchase doesn't pass for a habit. */
   usual: number;
   /** The lowest full month, and its place in the list given. */
   low: number;
@@ -94,7 +95,7 @@ export interface SavingRoom {
  */
 export function savingRoom(full: number[]): SavingRoom | null {
   if (full.length < PACE_MONTHS || full.some((v) => v <= 0)) return null;
-  const usual = Math.round(full.slice(-PACE_MONTHS).reduce((s, v) => s + v, 0) / PACE_MONTHS);
+  const usual = full.slice(-PACE_MONTHS).sort((a, b) => a - b)[Math.floor(PACE_MONTHS / 2)]!;
   const low = Math.min(...full);
   return { usual, low, lowIndex: full.lastIndexOf(low), room: Math.max(0, usual - low) };
 }
@@ -108,11 +109,8 @@ export interface PathShape {
   today: { x: number; y: number };
   /** The goal's own height. */
   goalY: number;
-  /** The deadline; null when it's past the right edge. */
-  dueX: number | null;
   /** Where today's pace meets the goal; null when it never does. Past 1 when it's off the edge. */
   arriveX: number | null;
-  stops: { value: number; x: number; y: number }[];
 }
 
 /** The goal chart's geometry: a year of net worth, then the road ahead at today's pace. Null with too little to draw. */
@@ -134,15 +132,12 @@ export function pathShape(input: { today: string; points: { asOfDate: string; ne
   const x = (ms: number) => (ms - t0) / (t1 - t0);
   const y = (v: number) => 1 - (v - lo) / (target - lo);
   const now = { x: x(t(today)), y: y(current) };
-  const at = (v: number) => t(today) + ((v - current) / (target - current)) * (t(arrives!) - t(today));
   return {
     from,
     end: iso(Math.min(end, t1)),
     past: [...past.map((p) => ({ x: x(t(p.asOfDate)), y: y(p.net) })), now],
     today: now,
     goalY: y(target),
-    dueX: t(deadline) < t1 ? x(t(deadline)) : null,
     arriveX: arrives ? x(t(arrives)) : null,
-    stops: arrives ? checkpoints(current, target).filter((v) => at(v) < t1).map((v) => ({ value: v, x: x(at(v)), y: y(v) })) : [],
   };
 }
