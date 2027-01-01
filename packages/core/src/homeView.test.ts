@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { projectGoal } from "./goalMath";
 import { arrivalDate } from "./goalPath";
 import type { CategoryMonths } from "./spendingRoom";
-import { budgetsToShow, dayWord, monthFacts, monthsSaved, paceAnswer, stopsOnTheWay, waysToBeOnTime } from "./homeView";
+import { budgetsToShow, dayWord, monthFacts, monthsSaved, paceAnswer, paceBasis, stopsOnTheWay, waysToBeOnTime } from "./homeView";
 
 const money = (c: number) => `$${c / 100}`;
 const at = (pace: number | null, today = "2027-01-01", current = 44_168_111) => {
@@ -16,6 +16,11 @@ describe("the goal in plain answers", () => {
     expect(paceAnswer(late.p, late.arrives)).toEqual({ text: "January 2028", tone: "late" });
     const good = at(2_000_000);
     expect(paceAnswer(good.p, good.arrives)?.tone).toBe("good");
+  });
+  it("names the months the pace is the average of", () => {
+    const from = (date: string) => [{ asOfDate: date, net: 1 }, { asOfDate: "2026-12-31", net: 2 }];
+    expect(paceBasis(from("2026-09-30"), "2027-01-01")).toBe("over the last three full months");
+    expect(paceBasis(from("2026-11-12"), "2027-01-01")).toBe("since Nov 12");
   });
   it("says why there's no date", () => {
     expect(paceAnswer(at(null).p, null)?.text).toBe("Not enough history yet");

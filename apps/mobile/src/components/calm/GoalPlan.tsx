@@ -2,7 +2,7 @@ import { Alert, Pressable, Text, View } from "react-native";
 import { ChevronRight } from "lucide-react-native";
 import { monthlyNeed } from "@tally/core/goalMath";
 import { arrivalDate, dateMove } from "@tally/core/goalPath";
-import { monthsSaved, stopsOnTheWay, waysToBeOnTime } from "@tally/core/homeView";
+import { monthsSaved, paceBasis, stopsOnTheWay, waysToBeOnTime } from "@tally/core/homeView";
 import { formatCents } from "@tally/core/money";
 import { plannedSaving } from "@tally/core/spendingRoom";
 import { Bleed } from "@/components/ui/Bleed";
@@ -72,7 +72,7 @@ export function GoalPlan({ onEdit, onEditNext }: { onEdit: (cents?: number) => v
               <Note className="mt-2">Tally needs about a month of history to work out what you add.</Note>
             ) : (
               <>
-                <Note>Your average over the last three full months.</Note>
+                <Note>{`Your average ${paceBasis(path.points, today)}.`}</Note>
                 <View className="mt-3 gap-3.5">
                   <Compare label={p.pace < 0 ? "You lose" : "You add"} amount={money(Math.abs(p.pace))} value={p.pace} of={top} />
                   {need != null && <Compare label="You need" amount={money(need)} value={need} of={top} grey />}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { paceAnswer, waysToBeOnTime } from "@tally/core/homeView";
+import { paceAnswer, paceBasis, waysToBeOnTime } from "@tally/core/homeView";
 import type { GoalPath } from "@/lib/goalPath";
 import { GoalReached } from "@/components/goals/GoalReached";
 import { PathChart } from "./PathChart";
@@ -47,7 +47,7 @@ export function GoalCard({ path, title, action, children }: { path: GoalPath; ti
           </div>
           <dl className="cm-dl">
             <Fact label={ended ? "You wanted it by" : "You want it by"}>{monthYear(goal.deadline)}</Fact>
-            {pace && <Fact label="At today's pace"><span className={TONE[pace.tone]}>{pace.text}</span></Fact>}
+            {pace && <Fact label="At today's pace" note={p.pace != null && <><Private cents={p.pace} signed={p.pace < 0} /> a month, your average {paceBasis(path.points, today)}</>}><span className={TONE[pace.tone]}>{pace.text}</span></Fact>}
             {ended ? (
               <Fact label="Next"><Link href="/goals#target">Pick a new date</Link></Fact>
             ) : ways ? (

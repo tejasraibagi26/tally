@@ -293,6 +293,8 @@
 [data-look="calm"] .cm-dl dt { color: var(--text-3); }
 [data-look="calm"] .cm-dl dd { text-align: right; font-weight: 600; }
 [data-look="calm"] .cm-dl :is(dt, dd) { text-wrap: balance; }
+[data-look="calm"] .cm-dl > div:has(.cm-dl-note) { flex-wrap: wrap; row-gap: 2px; }
+[data-look="calm"] .cm-dl .cm-dl-note { flex-basis: 100%; text-align: left; font-size: 14px; font-weight: 400; color: var(--text-3); }
 [data-look="calm"] .cm-dl dd a { color: var(--brand); }
 [data-look="calm"] .cm-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 16px; margin-top: 12px; }
 [data-look="calm"] .cm-stats > div { min-width: 0; }

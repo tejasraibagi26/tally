@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
-import { paceAnswer, waysToBeOnTime } from "@tally/core/homeView";
+import { paceAnswer, paceBasis, waysToBeOnTime } from "@tally/core/homeView";
 import { GoalReached } from "@/components/overview/GoalReached";
 import { PillButton } from "@/components/ui/PillButton";
 import type { GoalPath } from "@/lib/queries/calm";
@@ -56,7 +56,7 @@ export function GoalCard({ path, summary, title, action, children }: { path: Goa
         ))}
       </View>
       <Fact label={ended ? "You wanted it by" : "You want it by"}>{monthYear(goal.deadline)}</Fact>
-      {pace && <Fact label="At today’s pace" tone={TONE[pace.tone]}>{pace.text}</Fact>}
+      {pace && <Fact label="At today’s pace" tone={TONE[pace.tone]} note={p.pace != null ? `${money(p.pace, p.pace < 0)} a month, your average ${paceBasis(path.points, path.today)}` : undefined}>{pace.text}</Fact>}
       {ended ? (
         <Fact label="Next">Set a new goal</Fact>
       ) : ways ? (

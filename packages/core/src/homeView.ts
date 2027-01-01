@@ -4,7 +4,7 @@
  * say the same. Pure, dates as YYYY-MM-DD in the user's zone, money in cents.
  */
 import type { MonthSummary } from "./budgetView";
-import { isNearDeadline, type GoalProjection } from "./goalMath";
+import { isNearDeadline, paceSince, type GoalProjection } from "./goalMath";
 import { arrivalDate, checkpoints } from "./goalPath";
 import type { SafeToSpend } from "./safeToSpend";
 import type { SpendAllowance } from "./spendAllowance";
@@ -27,6 +27,12 @@ export function paceAnswer(p: Pick<GoalProjection, "status" | "pace">, arrives: 
   if (p.pace == null) return { text: "Not enough history yet", tone: "none" };
   if (!arrives) return { text: p.pace > 0 ? "Over 40 years away" : "Not getting closer", tone: "late" };
   return { text: monthYear(arrives), tone: p.status === "off_track" ? "late" : "good" };
+}
+
+/** What the pace is the average of: "over the last three full months", or since net worth was first tracked. */
+export function paceBasis(points: { asOfDate: string; net: number }[], today: string): string {
+  const since = paceSince(points, today);
+  return since ? `since ${monthDay(since)}` : "over the last three full months";
 }
 
 export interface OnTimeWays {

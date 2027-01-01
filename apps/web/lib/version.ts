@@ -821,8 +821,11 @@
  * rules in @tally/core/homeView. Fixed costs (@tally/core/fixedCosts,
  * lib/fixedCosts) are never offered as savings, in either look, and a usual
  * month is the middle of the last three, so one big purchase doesn't count.
+ *
+ * 2.40.1: the goal card says what today's pace is, and the months it's the
+ * average of (@tally/core/homeView paceBasis).
  */
-export const APP_VERSION = "2.40.0";
+export const APP_VERSION = "2.40.1";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

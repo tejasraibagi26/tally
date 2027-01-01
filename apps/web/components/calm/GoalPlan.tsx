@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { defaultDeadline, leadsWithNextGoal, monthlyNeed } from "@tally/core/goalMath";
 import { arrivalDate, dateMove } from "@tally/core/goalPath";
-import { monthsSaved, stopsOnTheWay, waysToBeOnTime } from "@tally/core/homeView";
+import { monthsSaved, paceBasis, stopsOnTheWay, waysToBeOnTime } from "@tally/core/homeView";
 import { plannedSaving } from "@tally/core/spendingRoom";
 import { formatCents } from "@tally/core/money";
 import { goalPath, type GoalPath } from "@/lib/goalPath";
@@ -67,7 +67,7 @@ export async function GoalPlan({ userId, by, to }: { userId: string; by?: string
               <p className="cm-note">Tally needs about a month of history to work out what you add.</p>
             ) : (
               <>
-                <p className="cm-note">Your average over the last three full months.</p>
+                <p className="cm-note">Your average {paceBasis(path.points, today)}.</p>
                 <div className="cm-cmp">
                   <p><span>{p.pace < 0 ? "You lose" : "You add"}</span><b><Private cents={Math.abs(p.pace)} /></b></p>
                   <span className="cm-meter tall" aria-hidden="true"><i style={{ width: `${Math.max(0, p.pace / top) * 100}%` }} /></span>

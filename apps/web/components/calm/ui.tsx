@@ -44,11 +44,12 @@ export function Row({ href, name, note, amount, icon }: { href: string; icon?: R
 }
 
 /** One line of a fact list: what it is, then the answer. */
-export function Fact({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
+export function Fact({ label, note, children }: { label: React.ReactNode; /** A small line under both, for where the answer comes from. */ note?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div>
       <dt>{label}</dt>
       <dd className="tabular">{children}</dd>
+      {note && <dd className="cm-dl-note tabular">{note}</dd>}
     </div>
   );
 }

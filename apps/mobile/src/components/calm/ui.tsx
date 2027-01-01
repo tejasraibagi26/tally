@@ -133,13 +133,16 @@ export function Label({ children }: { children: ReactNode }) {
 }
 
 /** One line of a fact list: what it is, then the answer. */
-export function Fact({ label, children, tone = "text-text", first }: { label: string; children: string; tone?: "text-text" | "text-positive" | "text-warning"; first?: boolean }) {
+export function Fact({ label, note, children, tone = "text-text", first }: { label: string; /** A small line under both, for where the answer comes from. */ note?: string; children: string; tone?: "text-text" | "text-positive" | "text-warning"; first?: boolean }) {
   const colors = useThemeColors();
   const rf = useRF();
   return (
-    <View className="flex-row justify-between py-3" style={{ columnGap: 16, borderTopWidth: first ? 0 : 1, borderTopColor: colors.border }} accessible accessibilityLabel={`${label}, ${children}`}>
-      <Text className="font-ui text-text-3" style={{ flexShrink: 1, fontSize: rf(16) }}>{label}</Text>
-      <Text className={`font-ui-semibold text-right ${tone}`} style={{ flexShrink: 0, maxWidth: "65%", fontSize: rf(16), fontVariant: ["tabular-nums"] }}>{children}</Text>
+    <View className="py-3 gap-0.5" style={{ borderTopWidth: first ? 0 : 1, borderTopColor: colors.border }} accessible accessibilityLabel={[label, children, note].filter(Boolean).join(", ")}>
+      <View className="flex-row justify-between" style={{ columnGap: 16 }}>
+        <Text className="font-ui text-text-3" style={{ flexShrink: 1, fontSize: rf(16) }}>{label}</Text>
+        <Text className={`font-ui-semibold text-right ${tone}`} style={{ flexShrink: 0, maxWidth: "65%", fontSize: rf(16), fontVariant: ["tabular-nums"] }}>{children}</Text>
+      </View>
+      {note && <Label>{note}</Label>}
     </View>
   );
 }

@@ -709,8 +709,11 @@ import Constants from "expo-constants";
  * 2.40.0: web 2.40.0's plainer Home and goal screen in the new look
  * (components/calm/GoalHome, GoalCard, GoalPlan, lists), and no "What if you
  * spent less?" on fixed costs. ?save=1 opens Home on where you could save.
+ *
+ * 2.40.1: the goal card says what today's pace is, and the months it's the
+ * average of (@tally/core/homeView paceBasis).
  */
-export const APP_VERSION = "2.40.0";
+export const APP_VERSION = "2.40.1";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

@@ -37,6 +37,20 @@ export interface NetWorthPointInput {
   net: number;
 }
 
+/** The last PACE_MONTHS full months, end to end, when net worth goes back that far. */
+function fullMonths(sorted: NetWorthPointInput[], today: string) {
+  const at = (date: string) => sorted.filter((p) => p.asOfDate <= date).at(-1);
+  const end = at(lastDayOfMonth(today, 1));
+  const start = at(lastDayOfMonth(today, 1 + PACE_MONTHS));
+  return end && start && days(start.asOfDate, end.asOfDate) >= 28 * PACE_MONTHS ? { start, end } : null;
+}
+
+/** The first day netWorthPace counts from when there's less than PACE_MONTHS full months; null when it has them all. */
+export function paceSince(points: NetWorthPointInput[], today: string): string | null {
+  const sorted = [...points].sort((a, b) => a.asOfDate.localeCompare(b.asOfDate));
+  return fullMonths(sorted, today) ? null : (sorted[0]?.asOfDate ?? null);
+}
+
 /**
  * Average monthly change in net worth over the last PACE_MONTHS full months:
  * net worth at the end of last month minus PACE_MONTHS months before that.
@@ -45,12 +59,8 @@ export interface NetWorthPointInput {
  */
 export function netWorthPace(points: NetWorthPointInput[], today: string): number | null {
   const sorted = [...points].sort((a, b) => a.asOfDate.localeCompare(b.asOfDate));
-  const at = (date: string) => [...sorted].reverse().find((p) => p.asOfDate <= date);
-  const end = at(lastDayOfMonth(today, 1));
-  const start = at(lastDayOfMonth(today, 1 + PACE_MONTHS));
-  if (end && start && days(start.asOfDate, end.asOfDate) >= 28 * PACE_MONTHS) {
-    return (end.net - start.net) / PACE_MONTHS;
-  }
+  const full = fullMonths(sorted, today);
+  if (full) return (full.end.net - full.start.net) / PACE_MONTHS;
   const first = sorted[0];
   const last = sorted.at(-1);
   if (!first || !last) return null;

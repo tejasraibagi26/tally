@@ -15,6 +15,11 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.40.1",
+    date: "2027-01-01",
+    changes: [{ kind: "improved", text: "In the new look, your goal shows the monthly average behind \"At today's pace\", and which months it's from." }],
+  },
+  {
     version: "2.40.0",
     date: "2027-01-01",
     changes: [
