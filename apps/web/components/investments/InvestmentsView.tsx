@@ -7,6 +7,7 @@ import {
   allocationBy,
   describeInvestmentTxn,
   rollUpPositions,
+  defaultRange,
   summarizeRange,
   unrealizedGainTotal,
   type AllocationView,
@@ -133,11 +134,6 @@ function StaleNotice({ conn, state, holdings }: { conn: InvestmentConnection; st
       {state.action && <StateButton action={state.action} tone={state.tone} pending={state.actionPending} onClick={() => run(conn, state.action!)} />}
     </div>
   );
-}
-
-function defaultRange(history: HistoryPoint[], today: string): HistoryRange {
-  for (const r of ["1Y", "YTD", "3M", "1M"] as HistoryRange[]) if (summarizeRange(history, r, today).covered) return r;
-  return "ALL";
 }
 
 function HeroCard({ history, today, holdings, baseCurrency }: { history: HistoryPoint[]; today: string; holdings: HoldingView[]; baseCurrency: string }) {

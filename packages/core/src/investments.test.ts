@@ -4,6 +4,7 @@ import {
   buildPortfolioHistory,
   describeInvestmentTxn,
   rollUpPositions,
+  defaultRange,
   summarizeRange,
   unrealizedGainTotal,
   type HoldingInput,
@@ -173,5 +174,28 @@ describe("buildPortfolioHistory", () => {
     expect(s.points.slice(28)).toEqual(history);
     expect(summarizeRange(history, "ALL", "2026-10-05").points).toEqual(history);
     expect(summarizeRange([], "1Y", "2026-10-05").points).toEqual([]);
+  });
+
+  it("opens the year to date on last year's close", () => {
+    const history = [
+      { date: "2026-12-30", value: 900, invested: 900 },
+      { date: "2026-12-31", value: 1000, invested: 900 },
+      { date: "2027-01-01", value: 1050, invested: 920 },
+    ];
+    const jan1 = summarizeRange(history, "YTD", "2027-01-01");
+    expect(jan1.points).toEqual(history.slice(1));
+    expect(jan1).toMatchObject({ growth: 30, added: 20, covered: true });
+    // A missed day still opens on the last one recorded.
+    expect(summarizeRange([history[0]!, history[2]!], "YTD", "2027-01-01").points).toHaveLength(2);
+  });
+
+  it("opens the chart on the furthest-reaching range history covers", () => {
+    const since = (date: string) => [{ date, value: 1, invested: 1 }, { date: "2026-12-31", value: 2, invested: 1 }];
+    expect(defaultRange(since("2026-09-15"), "2027-01-01")).toBe("3M");
+    expect(defaultRange(since("2026-11-20"), "2027-01-01")).toBe("1M");
+    expect(defaultRange(since("2026-12-20"), "2027-01-15")).toBe("YTD");
+    expect(defaultRange(since("2026-09-15"), "2027-07-01")).toBe("YTD");
+    expect(defaultRange(since("2025-09-15"), "2027-01-01")).toBe("1Y");
+    expect(defaultRange([], "2027-01-01")).toBe("ALL");
   });
 });

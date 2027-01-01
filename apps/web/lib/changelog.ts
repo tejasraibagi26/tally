@@ -15,6 +15,11 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.38.7",
+    date: "2027-01-01",
+    changes: [{ kind: "fixed", text: "On Investments, YTD starts from last year's closing value, so early January shows a line instead of a single dot." }],
+  },
+  {
     version: "2.38.6",
     date: "2027-01-01",
     changes: [{ kind: "fixed", text: "A new goal gets a month to settle in before Tally emails you that it's off track." }],

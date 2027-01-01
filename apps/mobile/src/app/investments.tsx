@@ -5,7 +5,7 @@ import { Stack, useRouter } from "expo-router";
 import { ChevronRight, RefreshCw, TrendingUp } from "lucide-react-native";
 import { BusyIcon } from "@/components/ui/BusyIcon";
 import { formatCents, formatPercent } from "@tally/core/money";
-import { allocationBy, summarizeRange, unrealizedGainTotal, describeInvestmentTxn, type AllocationView, type HistoryRange } from "@tally/core/investments";
+import { allocationBy, defaultRange, summarizeRange, unrealizedGainTotal, describeInvestmentTxn, type AllocationView, type HistoryRange } from "@tally/core/investments";
 import type { ConnectionAction } from "@tally/core/connectionState";
 import { Card } from "@/components/ui/Card";
 import { MoneyText } from "@/components/ui/MoneyText";
@@ -163,8 +163,7 @@ export default function InvestmentsScreen() {
 
   const history = data.history;
   const enough = history.length >= 2;
-  const coveredFor = (r: HistoryRange) => summarizeRange(history, r, today).covered;
-  const activeRange: HistoryRange = range ?? (["1Y", "YTD", "3M", "1M"] as HistoryRange[]).find(coveredFor) ?? "ALL";
+  const activeRange = range ?? defaultRange(history, today);
   const summary = summarizeRange(history, activeRange, today);
   const scrubbed = scrubIndex != null ? summary.points[scrubIndex] : null;
 

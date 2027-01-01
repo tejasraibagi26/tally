@@ -804,8 +804,12 @@
  *
  * 2.38.6: the off-track goal alert waits until the goal is a month old
  * (goalAlertsFrom); it used to go out on Jan 1, the day next year's took over.
+ *
+ * 2.38.7: Investments' YTD opens on last year's close, so January isn't one
+ * dot, and the chart opens on the range reaching furthest back
+ * (@tally/core/investments defaultRange), which in January isn't YTD.
  */
-export const APP_VERSION = "2.38.6";
+export const APP_VERSION = "2.38.7";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

@@ -367,10 +367,15 @@ function zerosBefore(start: string, firstDate: string): HistoryPoint[] {
  * A range reaching back before the first snapshot is drawn from 0, but its
  * growth and added are measured from that first snapshot: the opening
  * balance is neither a gain nor a deposit.
+ *
+ * YTD opens on last year's closing value (the last snapshot before Jan 1), so
+ * Jan 1's own move counts and January isn't drawn as a single dot.
  */
 export function summarizeRange(history: HistoryPoint[], range: HistoryRange, today: string): RangeSummary {
   const start = rangeStart(range, today);
-  const points = start ? history.filter((p) => p.date >= start) : history;
+  const inRange = start ? history.filter((p) => p.date >= start) : history;
+  const close = start && range === "YTD" ? history.filter((p) => p.date < start).at(-1) : undefined;
+  const points = close ? [close, ...inRange] : inRange;
   const covered = !start || (history[0] != null && history[0].date <= start);
   if (points.length === 0) return { points, growth: 0, added: 0, covered };
   const first = points[0]!;
@@ -378,4 +383,17 @@ export function summarizeRange(history: HistoryPoint[], range: HistoryRange, tod
   const added = last.invested - first.invested;
   const filled = start && !covered ? [...zerosBefore(start, first.date), ...points] : points;
   return { points: filled, growth: last.value - first.value - added, added, covered };
+}
+
+/**
+ * The range a chart opens on: the one reaching furthest back that history
+ * covers in full. YTD's reach depends on the date, so early in the year 3M
+ * and 1M come before it. ALL when nothing is covered yet.
+ */
+export function defaultRange(history: HistoryPoint[], today: string): HistoryRange {
+  return (
+    (["1Y", "YTD", "3M", "1M"] as HistoryRange[])
+      .filter((r) => summarizeRange(history, r, today).covered)
+      .sort((a, b) => rangeStart(a, today)!.localeCompare(rangeStart(b, today)!))[0] ?? "ALL"
+  );
 }
