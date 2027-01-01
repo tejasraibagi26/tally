@@ -127,6 +127,20 @@ export function goalDaysLeft(p: Pick<GoalProjection, "monthsLeft">): number {
   return p.monthsLeft > 0 ? Math.round(p.monthsLeft * MONTH_DAYS) + 1 : 0;
 }
 
+/**
+ * The first day the off-track alert may go out: a month into the goal, so a
+ * new one isn't judged only on months from before it. A goal set in December
+ * for the next year counts from that Jan 1. Month ends clamp (Jan 31 → Feb 28).
+ */
+export function goalAlertsFrom(goal: { startDate: string; deadline: string }): string {
+  const year = goal.deadline.slice(0, 4);
+  const early = goal.startDate.slice(5, 7) === "12" && goal.startDate.slice(0, 4) < year;
+  const start = early ? `${year}-01-01` : goal.startDate;
+  const nextMonthEnd = lastDayOfMonth(start, -1);
+  const sameDay = `${nextMonthEnd.slice(0, 7)}-${start.slice(8, 10)}`;
+  return sameDay < nextMonthEnd ? sameDay : nextMonthEnd;
+}
+
 /** Still open, with too little time left for monthly amounts to mean much. */
 export function isNearDeadline(p: Pick<GoalProjection, "monthsLeft" | "status">): boolean {
   return p.status !== "reached" && p.monthsLeft > 0 && p.monthsLeft < NEAR_DEADLINE_MONTHS;
@@ -252,7 +266,7 @@ export const GOAL_HOW_IT_WORKS: { title: string; body: string }[] = [
   },
   {
     title: "When you're behind",
-    body: `Tally shows how much more a month closes the gap and suggests trimming ${Math.round(CUT_SHARE * 100)}% from your biggest spending categories to find it. You'll get at most one heads-up a month while you're off track.`,
+    body: `Tally shows how much more a month closes the gap and suggests trimming ${Math.round(CUT_SHARE * 100)}% from your biggest spending categories to find it. Once your goal is a month old, you'll get at most one heads-up a month while you're off track.`,
   },
   {
     title: "What counts",

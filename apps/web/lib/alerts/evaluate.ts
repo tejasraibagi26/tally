@@ -18,7 +18,7 @@ import { loadAlertPreferences } from "@/lib/alerts/preferences";
 import { recordAndDeliver } from "@/lib/alerts/engine";
 import { formatCents } from "@tally/core/money";
 import { goalSummary } from "@/lib/goals";
-import { isNearDeadline } from "@tally/core/goalMath";
+import { goalAlertsFrom, isNearDeadline } from "@tally/core/goalMath";
 import { daysLeftLabel, deadlineLabel } from "@/lib/goalCopy";
 import { forecastFor } from "@/lib/forecast";
 import { safeToSpendFor } from "@/lib/safeToSpend";
@@ -159,13 +159,16 @@ export async function evaluateAfterTransactionSync(userId: string, plaidTransact
 
 /**
  * The year-end goal (lib/goals.ts) projecting short. Daily sweep only; the dedupe key holds the month, so it fires at
- * most once a month per goal.
+ * most once a month per goal, and not before the goal is a month old
+ * (goalAlertsFrom).
  */
 async function goalCandidates(userId: string): Promise<AlertCandidate[]> {
   const summary = await goalSummary(userId);
   if (!summary || summary.projection.status !== "off_track") return [];
   const { goal, projection: p } = summary;
-  const month = (await todayFor(userId)).slice(0, 7);
+  const today = await todayFor(userId);
+  if (today < goalAlertsFrom(goal)) return [];
+  const month = today.slice(0, 7);
   return [
     {
       type: "goal_off_track",

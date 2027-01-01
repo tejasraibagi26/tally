@@ -801,8 +801,11 @@
  * outline, --cat-tint / --cat-ink for icon circles, and violet split in two:
  * --brand-fill (bg-brand) for fills, --brand for links and chart lines.
  * --on-tone is text on a status-coloured button.
+ *
+ * 2.38.6: the off-track goal alert waits until the goal is a month old
+ * (goalAlertsFrom); it used to go out on Jan 1, the day next year's took over.
  */
-export const APP_VERSION = "2.38.5";
+export const APP_VERSION = "2.38.6";
 
 /**
  * A short (7-char) git commit SHA identifying the exact commit this build

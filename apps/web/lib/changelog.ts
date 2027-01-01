@@ -15,6 +15,11 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.38.6",
+    date: "2027-01-01",
+    changes: [{ kind: "fixed", text: "A new goal gets a month to settle in before Tally emails you that it's off track." }],
+  },
+  {
     version: "2.38.5",
     date: "2026-12-30",
     changes: [{ kind: "improved", text: "The new look is easier on the eyes in dark mode: cards stand out from the page, icons have richer color, and buttons are a deeper violet." }],

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultDeadline, lastReached, reachedLine, goalDaysLeft, goalSkipKey, isNearDeadline, leadsWithNextGoal, monthlyNeed, monthsLeft, netWorthPace, nextGoalYear, projectGoal, reachedMark, savingPace, suggestCuts, suggestTarget } from "./goalMath";
+import { defaultDeadline, lastReached, reachedLine, goalAlertsFrom, goalDaysLeft, goalSkipKey, isNearDeadline, leadsWithNextGoal, monthlyNeed, monthsLeft, netWorthPace, nextGoalYear, projectGoal, reachedMark, savingPace, suggestCuts, suggestTarget } from "./goalMath";
 
 describe("monthsLeft / defaultDeadline", () => {
   it("counts fractional months to the deadline and stops at 0", () => {
@@ -93,6 +93,22 @@ describe("near the deadline", () => {
     expect(monthlyNeed(goal("2026-08-01", 4_600_000))).toBeNull();
     expect(isNearDeadline(goal("2026-12-25", 4_600_000))).toBe(false);
     expect(goalDaysLeft(goal("2027-01-05"))).toBe(0);
+  });
+});
+
+describe("goalAlertsFrom", () => {
+  const from = (startDate: string, deadline = "2027-12-31") => goalAlertsFrom({ startDate, deadline });
+  it("waits a month from the day the goal starts", () => {
+    expect(from("2027-01-01")).toBe("2027-02-01");
+    expect(from("2027-06-15")).toBe("2027-07-15");
+    expect(from("2026-10-27", "2026-12-31")).toBe("2026-11-27");
+  });
+  it("counts a goal set in December for next year from Jan 1", () => {
+    expect(from("2026-12-20")).toBe("2027-02-01");
+    expect(from("2027-12-05")).toBe("2028-01-05");
+  });
+  it("stops at the end of a shorter month", () => {
+    expect(from("2027-01-31")).toBe("2027-02-28");
   });
 });
 
